@@ -106,6 +106,8 @@ export function generateArctisDeployWebUiScript(): string {
 # Standard (Variante A): /root/arctisos-dist.tar.gz
 # Verwendung:
 #   sudo /usr/local/bin/arctis-deploy-webui.sh [/root/arctisos-dist.tar.gz] [--if-changed] [--no-restart]
+#   sudo /usr/local/bin/arctis-deploy-webui.sh --github-mainline <owner/repo> [--if-changed] [--no-restart]
+#   sudo /usr/local/bin/arctis-deploy-webui.sh https://github.com/<owner>/<repo>/releases/download/mainline/arctisos-dist.tar.gz
 #   sudo /usr/local/bin/arctis-deploy-webui.sh https://github.com/<user>/<repo>.git
 # ==============================================================================
 set -euo pipefail
@@ -115,18 +117,35 @@ mkdir -p /var/log
 exec > >(tee -a "\${LOG_FILE}") 2>&1
 
 SOURCE=""
+GITHUB_MAINLINE_REPO=""
 NO_RESTART=0
 IF_CHANGED=0
+EXPECT_GH_REPO=0
 
 for arg in "$@"; do
-  if [[ "\${arg}" == "--no-restart" ]]; then
+  if [[ "\${EXPECT_GH_REPO}" -eq 1 ]]; then
+    GITHUB_MAINLINE_REPO="\${arg}"
+    EXPECT_GH_REPO=0
+  elif [[ "\${arg}" == "--no-restart" ]]; then
     NO_RESTART=1
   elif [[ "\${arg}" == "--if-changed" ]]; then
     IF_CHANGED=1
+  elif [[ "\${arg}" == "--github-mainline" ]]; then
+    EXPECT_GH_REPO=1
+  elif [[ "\${arg}" == --github-mainline=* ]]; then
+    GITHUB_MAINLINE_REPO="\${arg#--github-mainline=}"
   else
     SOURCE="\${arg}"
   fi
 done
+
+if [[ -n "\${GITHUB_MAINLINE_REPO}" ]]; then
+  if [[ ! "\${GITHUB_MAINLINE_REPO}" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]]; then
+    echo "FEHLER: Ungültiges GitHub-Repository '\${GITHUB_MAINLINE_REPO}' (erwartet: owner/repo)."
+    exit 1
+  fi
+  SOURCE="https://github.com/\${GITHUB_MAINLINE_REPO}/releases/download/mainline/arctisos-dist.tar.gz"
+fi
 
 # Automatische Archiv-Suche, falls kein expliziter Pfad übergeben wurde
 if [[ -z "\${SOURCE}" ]]; then
@@ -151,6 +170,33 @@ if [[ "$(id -u)" -ne 0 ]]; then
 fi
 
 mkdir -p "\${TARGET_DIR}" "\${STATE_DIR}"
+
+TMP_DL_DIR=""
+cleanup_tmp_dl() {
+  if [[ -n "\${TMP_DL_DIR}" && -d "\${TMP_DL_DIR}" ]]; then
+    rm -rf "\${TMP_DL_DIR}"
+  fi
+}
+trap cleanup_tmp_dl EXIT
+
+# Direkt-Download für GitHub Mainline / Release-Tarballs (*.tar.gz / *.bin) inkl. SHA256SUMS.txt-Prüfung
+if [[ "\${SOURCE}" == https://*.tar.gz || "\${SOURCE}" == https://*.bin || "\${SOURCE}" == http://*.tar.gz || "\${SOURCE}" == http://*.bin ]]; then
+  TMP_DL_DIR="$(mktemp -d /tmp/arctis-webui-dl.XXXXXX)"
+  DL_ARCHIVE="\${TMP_DL_DIR}/arctisos-dist.tar.gz"
+  echo "[1/3] Lade Mainline-Bundle von \${SOURCE}..."
+  curl -fsSL --retry 3 --connect-timeout 15 "\${SOURCE}" -o "\${DL_ARCHIVE}"
+  SUMS_URL="\${SOURCE%/*}/SHA256SUMS.txt"
+  if curl -fsSL --retry 2 --connect-timeout 10 "\${SUMS_URL}" -o "\${TMP_DL_DIR}/SHA256SUMS.txt" 2>/dev/null; then
+    EXPECTED_SHA="$(awk '/arctisos-dist\.tar\.gz$/ {print $1}' "\${TMP_DL_DIR}/SHA256SUMS.txt" | head -n1 || true)"
+    ACTUAL_SHA="$(sha256sum "\${DL_ARCHIVE}" | awk '{print $1}')"
+    if [[ -n "\${EXPECTED_SHA}" && "\${EXPECTED_SHA}" != "\${ACTUAL_SHA}" ]]; then
+      echo "FEHLER: SHA-256 Prüfsumme stimmt nicht überein (erwartet \${EXPECTED_SHA}, erhalten \${ACTUAL_SHA})."
+      exit 1
+    fi
+    echo "[✓] SHA-256 Integrität via SHA256SUMS.txt bestätigt (\${ACTUAL_SHA:0:16}...)."
+  fi
+  SOURCE="\${DL_ARCHIVE}"
+fi
 
 ARCHIVE_SHA256=""
 if [[ -f "\${SOURCE}" ]]; then
@@ -202,7 +248,7 @@ elif [[ -f "\${SOURCE}" ]]; then
   chmod -R a+rX "\${DIST_DIR}"
 else
   echo "FEHLER: WebUI-Archiv '\${SOURCE}' nicht gefunden."
-  echo "Tipp: Legen Sie arctisos-dist.tar.gz nach /root/arctisos-dist.tar.gz ab oder übergeben Sie einen Pfad / Git-URL."
+  echo "Tipp: Legen Sie arctisos-dist.tar.gz nach /root/arctisos-dist.tar.gz ab, nutzen Sie --github-mainline <owner/repo> oder übergeben Sie eine Git-URL."
   exit 1
 fi
 

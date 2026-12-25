@@ -77,6 +77,26 @@ Die Weboberfläche startet standardmäßig auf **`http://localhost:3000`**.
 
 ---
 
+## Mainline-Build Auslieferung via GitHub Releases
+
+Jeder Push auf `main` startet automatisch den Workflow `.github/workflows/mainline-release.yml` (zusätzlich manuell per *Actions → Mainline Build & GitHub Release* auslösbar) und liefert folgende geprüfte Artefakte direkt unter dem rolling Release-Tag **`mainline`** aus:
+
+- `arctisos-dist.tar.gz` — Produktions-WebGUI + Live-Arch-Host-Backend
+- `arctisos-webui-bundle.bin` — Roh-Binär-Alias ohne Content-Encoding-Umbau
+- `arctisos-webui-version.json` & `mainline-manifest.json` — Versions-, Commit- & SHA-256-Metadaten
+- `arctis-server.mjs` — Standalone Live-Host-Server
+- `SHA256SUMS.txt` — Kryptografische Prüfsummen für automatische Integritätsprüfung
+
+**1-Befehl Mainline-Update auf deinem Arch-Linux NAS-Host (inkl. SHA-256-Prüfung):**
+
+```bash
+sudo /usr/local/bin/arctis-deploy-webui.sh --github-mainline <dein-user>/arctisos-nas --if-changed
+```
+
+Für feste Stable-Releases genügt ein Git-Tag im Format `v3.16.0` (`git tag v3.16.0 && git push origin v3.16.0`) — der Workflow erzeugt dann automatisch das zugehörige Stable-GitHub-Release.
+
+---
+
 ## Live Arch-Linux Host-Betrieb
 
 Das enthaltene Backend `src/server/arctis-server.mjs` ist für den direkten Betrieb auf Arch-Linux-NAS-Hosts konzipiert:

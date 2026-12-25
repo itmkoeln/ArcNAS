@@ -1,0 +1,204 @@
+name: Mainline Build & GitHub Release
+
+on:
+  push:
+    branches: [main, master]
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Release channel to publish'
+        required: true
+        default: 'mainline'
+        type: choice
+        options:
+          - mainline
+          - stable
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mainline-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-deliver:
+    name: Build, Verify & Ship Mainline Artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Verify backend syntax & TypeScript types
+        run: |
+          node --check src/server/arctis-server.mjs
+          npm run lint
+
+      - name: Build production WebGUI & Live-Host bundles
+        run: npm run build
+
+      - name: Run automated backend & UI smoke test suite
+        run: npm test
+
+      - name: Package mainline artifacts & SHA-256 checksums
+        id: pkg
+        run: |
+          set -euo pipefail
+          mkdir -p release-artifacts
+
+          cp dist/arctisos-dist.tar.gz release-artifacts/arctisos-dist.tar.gz
+          cp dist/arctisos-webui-bundle.bin release-artifacts/arctisos-webui-bundle.bin
+          cp dist/webui-version.json release-artifacts/arctisos-webui-version.json
+          cp dist/arctis-server.mjs release-artifacts/arctis-server.mjs
+
+          APP_VERSION=$(node -e "console.log(JSON.parse(require('fs').readFileSync('dist/webui-version.json','utf8')).version)")
+          APP_CODENAME=$(node -e "console.log(JSON.parse(require('fs').readFileSync('dist/webui-version.json','utf8')).codename)")
+          BUILT_AT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('dist/webui-version.json','utf8')).builtAt)")
+
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then
+            RELEASE_TAG="${{ github.ref_name }}"
+            CHANNEL="stable"
+            IS_PRERELEASE="false"
+            RELEASE_TITLE="ArctisOS NAS ${RELEASE_TAG} — ${APP_CODENAME}"
+          elif [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ inputs.channel }}" == "stable" ]]; then
+            RELEASE_TAG="v${APP_VERSION}"
+            CHANNEL="stable"
+            IS_PRERELEASE="false"
+            RELEASE_TITLE="ArctisOS NAS v${APP_VERSION} — ${APP_CODENAME}"
+          else
+            RELEASE_TAG="mainline"
+            CHANNEL="mainline"
+            IS_PRERELEASE="true"
+            RELEASE_TITLE="ArctisOS NAS Mainline (v${APP_VERSION} · ${APP_CODENAME})"
+          fi
+
+          (
+            cd release-artifacts
+            sha256sum arctisos-dist.tar.gz arctisos-webui-bundle.bin arctisos-webui-version.json arctis-server.mjs > SHA256SUMS.txt
+          )
+
+          TAR_SHA=$(awk '/arctisos-dist\.tar\.gz$/ {print $1}' release-artifacts/SHA256SUMS.txt)
+          BIN_SHA=$(awk '/arctisos-webui-bundle\.bin$/ {print $1}' release-artifacts/SHA256SUMS.txt)
+          SRV_SHA=$(awk '/arctis-server\.mjs$/ {print $1}' release-artifacts/SHA256SUMS.txt)
+          TAR_BYTES=$(wc -c < release-artifacts/arctisos-dist.tar.gz | tr -d ' ')
+
+          CHANNEL="$CHANNEL" \
+          RELEASE_TAG="$RELEASE_TAG" \
+          APP_VERSION="$APP_VERSION" \
+          APP_CODENAME="$APP_CODENAME" \
+          BUILT_AT="$BUILT_AT" \
+          TAR_SHA="$TAR_SHA" \
+          BIN_SHA="$BIN_SHA" \
+          SRV_SHA="$SRV_SHA" \
+          TAR_BYTES="$TAR_BYTES" \
+          node -e '
+            const fs = require("fs");
+            const manifest = {
+              name: "ArctisOS NAS",
+              channel: process.env.CHANNEL,
+              releaseTag: process.env.RELEASE_TAG,
+              version: process.env.APP_VERSION,
+              codename: process.env.APP_CODENAME,
+              commit: process.env.GITHUB_SHA,
+              builtAt: process.env.BUILT_AT,
+              repository: process.env.GITHUB_REPOSITORY,
+              assets: {
+                "arctisos-dist.tar.gz": {
+                  sha256: process.env.TAR_SHA,
+                  bytes: Number(process.env.TAR_BYTES),
+                  url: `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/download/${process.env.RELEASE_TAG}/arctisos-dist.tar.gz`
+                },
+                "arctisos-webui-bundle.bin": {
+                  sha256: process.env.BIN_SHA,
+                  bytes: Number(process.env.TAR_BYTES),
+                  url: `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/download/${process.env.RELEASE_TAG}/arctisos-webui-bundle.bin`
+                },
+                "arctis-server.mjs": {
+                  sha256: process.env.SRV_SHA,
+                  url: `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/download/${process.env.RELEASE_TAG}/arctis-server.mjs`
+                }
+              }
+            };
+            fs.writeFileSync("release-artifacts/mainline-manifest.json", JSON.stringify(manifest, null, 2) + "\n");
+          '
+
+          cat <<EOF > release-notes.md
+          ## ${RELEASE_TITLE}
+
+          - **Kanal:** \`${CHANNEL}\`
+          - **Version:** \`v${APP_VERSION}\` (*${APP_CODENAME}*)
+          - **Commit:** \`${GITHUB_SHA}\`
+          - **Build-Zeitpunkt:** \`${BUILT_AT}\`
+          - **Bundle-SHA256 (\`arctisos-dist.tar.gz\`):** \`${TAR_SHA}\`
+
+          ### 1-Befehl Auslieferung auf dem Arch-Linux NAS-Host
+          \`\`\`bash
+          sudo /usr/local/bin/arctis-deploy-webui.sh --github-mainline ${GITHUB_REPOSITORY}
+          \`\`\`
+
+          ### Manuelle Verifikation & Installation
+          \`\`\`bash
+          curl -fsSL -O "https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/arctisos-dist.tar.gz"
+          curl -fsSL -O "https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/SHA256SUMS.txt"
+          sha256sum --ignore-missing -c SHA256SUMS.txt
+          sudo /usr/local/bin/arctis-deploy-webui.sh ./arctisos-dist.tar.gz
+          \`\`\`
+          EOF
+
+          {
+            echo "release_tag=${RELEASE_TAG}"
+            echo "channel=${CHANNEL}"
+            echo "is_prerelease=${IS_PRERELEASE}"
+            echo "release_title=${RELEASE_TITLE}"
+            echo "app_version=${APP_VERSION}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Upload GitHub Actions build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: arctisos-${{ steps.pkg.outputs.channel }}-v${{ steps.pkg.outputs.app_version }}
+          path: release-artifacts/
+          retention-days: 30
+
+      - name: Publish rolling mainline / stable GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ steps.pkg.outputs.release_tag }}
+          RELEASE_TITLE: ${{ steps.pkg.outputs.release_title }}
+          IS_PRERELEASE: ${{ steps.pkg.outputs.is_prerelease }}
+        run: |
+          set -euo pipefail
+          if [[ "${RELEASE_TAG}" == "mainline" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -f mainline "${GITHUB_SHA}"
+            git push origin refs/tags/mainline --force
+          fi
+
+          if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
+            gh release edit "${RELEASE_TAG}" \
+              --title "${RELEASE_TITLE}" \
+              --notes-file release-notes.md \
+              --prerelease="${IS_PRERELEASE}"
+            gh release upload "${RELEASE_TAG}" release-artifacts/* --clobber
+          else
+            PRERELEASE_FLAG=()
+            if [[ "${IS_PRERELEASE}" == "true" ]]; then
+              PRERELEASE_FLAG=(--prerelease)
+            fi
+            gh release create "${RELEASE_TAG}" release-artifacts/* \
+              --title "${RELEASE_TITLE}" \
+              --notes-file release-notes.md \
+              "${PRERELEASE_FLAG[@]}"
+          fi

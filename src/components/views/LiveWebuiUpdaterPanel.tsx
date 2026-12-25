@@ -60,9 +60,10 @@ const UPDATER_EXPERT_CHECKLIST = [
 ];
 
 const UPDATER_CLI_COMMANDS = [
+  { label: 'Aktuellen GitHub Mainline-Build inkl. SHA-256 Prüfung ausrollen', cmd: 'sudo /usr/local/bin/arctis-deploy-webui.sh --github-mainline <owner/repo> --if-changed' },
   { label: 'SHA-256 Prüfsumme der aktiven index.html prüfen', cmd: 'sha256sum /opt/archvault-webui/dist/index.html' },
   { label: 'Inhalt eines WebGUI-Bundles sicher prüfen', cmd: 'tar -tzf arctisos-dist.tar.gz | head -n 30' },
-  { label: 'ArctisOS Daemon nach manuellem Rollback neu laden', cmd: 'sudo systemctl restart arctisos-webui.service && sudo systemctl status arctisos-webui.service' },
+  { label: 'ArctisOS Daemon nach manuellem Rollback neu laden', cmd: 'sudo systemctl restart archvault-webui.service && sudo systemctl status archvault-webui.service' },
   { label: 'Lokalen WebGUI-Endpunkt per HTTP-Header testen', cmd: 'curl -I http://127.0.0.1:3000/' },
 ];
 
