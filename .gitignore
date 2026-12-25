@@ -5,10 +5,14 @@ dist/
 coverage/
 *.tsbuildinfo
 
-# Generated WebUI distribution bundles (rebuilt automatically via `npm run build`)
+# Generated WebUI distribution bundles & temporary ISO build directories
 public/arctisos-dist.tar.gz
 public/arctisos-webui-bundle.bin
 public/arctisos-webui-version.json
+archiso-build/
+iso-download-artifacts/
+iso-release-upload/
+release-artifacts/
 
 # Environment & secrets
 .env

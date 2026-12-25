@@ -1,0 +1,287 @@
+name: ArctisOS Mainline Offline ISO Download
+
+on:
+  push:
+    branches: [main, master]
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      kernel_flavor:
+        description: 'Arch Linux Kernel'
+        required: true
+        default: 'linux'
+        type: choice
+        options:
+          - linux
+          - linux-lts
+          - linux-zen
+      root_fs:
+        description: 'Root-Dateisystem'
+        required: true
+        default: 'Btrfs'
+        type: choice
+        options:
+          - Btrfs
+          - ZFS
+          - XFS
+      compression:
+        description: 'SquashFS-Kompression'
+        required: true
+        default: 'xz'
+        type: choice
+        options:
+          - xz
+          - zstd
+          - lz4
+      locale:
+        description: 'Systemsprache (Locale)'
+        required: true
+        default: 'de_DE.UTF-8'
+        type: string
+      keymap:
+        description: 'Tastaturlayout (Keymap)'
+        required: true
+        default: 'de-latin1'
+        type: string
+      timezone:
+        description: 'Zeitzone'
+        required: true
+        default: 'Europe/Berlin'
+        type: string
+      offline_iso:
+        description: 'Alle Offline-ISO-Pakete (Pacman-Repo + K3s-Airgap + RustFS + WebGUI) einbetten'
+        required: true
+        default: true
+        type: boolean
+      publish_release:
+        description: 'ISO direkt unter GitHub Releases (mainline-iso) ausliefern'
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: arctisos-iso-download-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-arctisos-iso:
+    name: Build & Publish ArctisOS Mainline Offline ISO (Btrfs · XZ · DE-DE)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Free GitHub runner disk space for Offline Archiso build
+        run: |
+          df -h
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /opt/ghc \
+            /usr/local/lib/android \
+            /usr/local/share/boost \
+            /opt/hostedtoolcache/CodeQL || true
+          docker system prune -af || true
+          df -h
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+
+      - name: Build ArctisOS WebGUI & Live-Host bundle
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: npm run build
+
+      - name: Generate ArctisOS Mainline Offline Archiso profile
+        id: gen
+        env:
+          INPUT_KERNEL: ${{ inputs.kernel_flavor || 'linux' }}
+          INPUT_ROOTFS: ${{ inputs.root_fs || 'Btrfs' }}
+          INPUT_COMPRESSION: ${{ inputs.compression || 'xz' }}
+          INPUT_LOCALE: ${{ inputs.locale || 'de_DE.UTF-8' }}
+          INPUT_KEYMAP: ${{ inputs.keymap || 'de-latin1' }}
+          INPUT_TIMEZONE: ${{ inputs.timezone || 'Europe/Berlin' }}
+          INPUT_OFFLINE: ${{ github.event_name != 'workflow_dispatch' || inputs.offline_iso }}
+        run: |
+          set -euo pipefail
+          node scripts/generate-mainline-archiso.mjs \
+            --out archiso-build \
+            --kernel "${INPUT_KERNEL}" \
+            --rootfs "${INPUT_ROOTFS}" \
+            --compression "${INPUT_COMPRESSION}" \
+            --locale "${INPUT_LOCALE}" \
+            --keymap "${INPUT_KEYMAP}" \
+            --timezone "${INPUT_TIMEZONE}" \
+            --offline "${INPUT_OFFLINE}" \
+            --bundle dist/arctisos-dist.tar.gz
+
+          APP_VERSION=$(node -e "console.log(JSON.parse(require('fs').readFileSync('archiso-build/iso-profile-manifest.json','utf8')).version)")
+          APP_CODENAME=$(node -e "console.log(JSON.parse(require('fs').readFileSync('archiso-build/iso-profile-manifest.json','utf8')).codename)")
+          {
+            echo "app_version=${APP_VERSION}"
+            echo "app_codename=${APP_CODENAME}"
+            echo "kernel=${INPUT_KERNEL}"
+            echo "rootfs=${INPUT_ROOTFS}"
+            echo "compression=${INPUT_COMPRESSION}"
+            echo "locale=${INPUT_LOCALE}"
+            echo "timezone=${INPUT_TIMEZONE}"
+            echo "offline=${INPUT_OFFLINE}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build bootable ArctisOS Offline ISO (Arch Linux Docker + mkarchiso)
+        run: |
+          set -euo pipefail
+          cd archiso-build
+          chmod +x build-iso.sh docker-build-entry.sh
+          bash build-iso.sh
+          ls -lh out/
+
+      - name: Prepare ISO download package & SHA-256 checksums
+        id: pack
+        run: |
+          set -euo pipefail
+          mkdir -p iso-download-artifacts iso-release-upload
+
+          ISO_FILE="$(find archiso-build/out -maxdepth 1 -type f -name '*.iso' | head -n 1)"
+          if [[ -z "${ISO_FILE}" || ! -f "${ISO_FILE}" ]]; then
+            echo "FEHLER: Keine .iso Datei unter archiso-build/out/ erzeugt!"
+            ls -la archiso-build/out/ || true
+            exit 1
+          fi
+
+          ISO_BASENAME="$(basename "${ISO_FILE}")"
+          ISO_BYTES="$(wc -c < "${ISO_FILE}" | tr -d ' ')"
+          ISO_MIB="$(( ISO_BYTES / 1024 / 1024 ))"
+
+          cp -f "${ISO_FILE}" "iso-download-artifacts/${ISO_BASENAME}"
+          cp -f archiso-build/iso-profile-manifest.json iso-download-artifacts/iso-profile-manifest.json
+          cp -f dist/arctisos-dist.tar.gz iso-download-artifacts/arctisos-dist.tar.gz
+
+          (
+            cd iso-download-artifacts
+            sha256sum "${ISO_BASENAME}" arctisos-dist.tar.gz iso-profile-manifest.json > SHA256SUMS.txt
+          )
+          ISO_SHA256="$(awk -v f="${ISO_BASENAME}" '$2 == f {print $1}' iso-download-artifacts/SHA256SUMS.txt)"
+
+          # GitHub Releases enforces a hard 2 GiB (2,147,483,648 bytes) per-asset cap.
+          # If the Offline ISO exceeds 1.95 GiB, split cleanly for Releases while keeping the full single ISO in Actions Artifacts.
+          MAX_SINGLE_ASSET=2093796556
+          IS_SPLIT="false"
+          cp -f iso-download-artifacts/iso-profile-manifest.json iso-release-upload/iso-profile-manifest.json
+          cp -f iso-download-artifacts/SHA256SUMS.txt iso-release-upload/SHA256SUMS.txt
+
+          if [[ "${ISO_BYTES}" -le "${MAX_SINGLE_ASSET}" ]]; then
+            cp -f "${ISO_FILE}" "iso-release-upload/${ISO_BASENAME}"
+          else
+            IS_SPLIT="true"
+            split -b 1800M -d -a 2 "${ISO_FILE}" "iso-release-upload/${ISO_BASENAME}.part-"
+            (
+              cd iso-release-upload
+              sha256sum "${ISO_BASENAME}".part-* >> SHA256SUMS.txt
+            )
+          fi
+
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then
+            RELEASE_TAG="${{ github.ref_name }}-iso"
+            IS_PRERELEASE="false"
+            RELEASE_TITLE="ArctisOS NAS v${{ steps.gen.outputs.app_version }} (${{ steps.gen.outputs.app_codename }}) — Offline ISO"
+          else
+            RELEASE_TAG="mainline-iso"
+            IS_PRERELEASE="true"
+            RELEASE_TITLE="ArctisOS NAS Mainline Offline ISO (v${{ steps.gen.outputs.app_version }} · ${{ steps.gen.outputs.app_codename }})"
+          fi
+
+          cat <<EOF > iso-release-notes.md
+          ## ${RELEASE_TITLE}
+
+          | Einstellung | Wert |
+          | --- | --- |
+          | **ArctisOS Version** | \`v${{ steps.gen.outputs.app_version }}\` (*${{ steps.gen.outputs.app_codename }}*) |
+          | **Kanal / Kernel** | \`Mainline\` (\`${{ steps.gen.outputs.kernel }}\`) |
+          | **Root-Dateisystem** | \`${{ steps.gen.outputs.rootfs }}\` |
+          | **SquashFS-Kompression** | \`${{ steps.gen.outputs.compression }}\` |
+          | **Sprache & Tastatur** | \`${{ steps.gen.outputs.locale }}\` · \`de-latin1\` (DE-DE Deutsch) |
+          | **Zeitzone** | \`${{ steps.gen.outputs.timezone }}\` |
+          | **Offline-ISO-Stack** | \`${{ steps.gen.outputs.offline }}\` (Lokales Pacman-Repo, K3s Airgap, RustFS S3, Live WebGUI \`arctisos-dist.tar.gz\`, alle NIC-/Chipset-/GPU-/Hypervisor-Treiber, SecureBoot-Shim, PXE, Auto-Heal & Rescue-Failback) |
+          | **ISO-Datei** | \`${ISO_BASENAME}\` (${ISO_MIB} MiB) |
+          | **SHA-256** | \`${ISO_SHA256}\` |
+          | **Commit** | \`${GITHUB_SHA}\` |
+
+          EOF
+
+          if [[ "${IS_SPLIT}" == "true" ]]; then
+            cat <<EOF >> iso-release-notes.md
+          ### ISO zusammensetzen (da Offline-ISO > 2 GiB GitHub-Release-Limit)
+          \`\`\`bash
+          cat ${ISO_BASENAME}.part-* > ${ISO_BASENAME}
+          sha256sum --ignore-missing -c SHA256SUMS.txt
+          \`\`\`
+          *(Alternativ steht die ungeteilte Einzel-ISO direkt unter **Actions → ArctisOS Mainline Offline ISO Download → Artifacts** zum Download bereit.)*
+          EOF
+          else
+            cat <<EOF >> iso-release-notes.md
+          ### Integrität prüfen & auf USB-Stick schreiben
+          \`\`\`bash
+          sha256sum --ignore-missing -c SHA256SUMS.txt
+          sudo dd bs=4M if=${ISO_BASENAME} of=/dev/sdX status=progress oflag=sync
+          \`\`\`
+          EOF
+          fi
+
+          {
+            echo "iso_basename=${ISO_BASENAME}"
+            echo "iso_mib=${ISO_MIB}"
+            echo "release_tag=${RELEASE_TAG}"
+            echo "release_title=${RELEASE_TITLE}"
+            echo "is_prerelease=${IS_PRERELEASE}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Upload full ArctisOS Mainline Offline ISO artifact (Direct Download)
+        uses: actions/upload-artifact@v4
+        with:
+          name: arctisos-mainline-offline-iso-v${{ steps.gen.outputs.app_version }}-btrfs-xz-de
+          path: iso-download-artifacts/
+          retention-days: 30
+          compression-level: 0
+
+      - name: Publish ArctisOS Mainline Offline ISO to GitHub Releases
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.publish_release }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ steps.pack.outputs.release_tag }}
+          RELEASE_TITLE: ${{ steps.pack.outputs.release_title }}
+          IS_PRERELEASE: ${{ steps.pack.outputs.is_prerelease }}
+        run: |
+          set -euo pipefail
+          if [[ "${RELEASE_TAG}" == "mainline-iso" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -f mainline-iso "${GITHUB_SHA}"
+            git push origin refs/tags/mainline-iso --force
+          fi
+
+          if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
+            gh release edit "${RELEASE_TAG}" \
+              --title "${RELEASE_TITLE}" \
+              --notes-file iso-release-notes.md \
+              --prerelease="${IS_PRERELEASE}"
+            gh release upload "${RELEASE_TAG}" iso-release-upload/* --clobber
+          else
+            PRERELEASE_FLAG=()
+            if [[ "${IS_PRERELEASE}" == "true" ]]; then
+              PRERELEASE_FLAG=(--prerelease)
+            fi
+            gh release create "${RELEASE_TAG}" iso-release-upload/* \
+              --title "${RELEASE_TITLE}" \
+              --notes-file iso-release-notes.md \
+              "${PRERELEASE_FLAG[@]}"
+          fi

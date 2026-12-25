@@ -77,23 +77,30 @@ Die Weboberfläche startet standardmäßig auf **`http://localhost:3000`**.
 
 ---
 
-## Mainline-Build Auslieferung via GitHub Releases
+## Mainline-Build & Offline-ISO Auslieferung via GitHub Actions
 
-Jeder Push auf `main` startet automatisch den Workflow `.github/workflows/mainline-release.yml` (zusätzlich manuell per *Actions → Mainline Build & GitHub Release* auslösbar) und liefert folgende geprüfte Artefakte direkt unter dem rolling Release-Tag **`mainline`** aus:
+Das Repository enthält zwei aufeinander abgestimmte Auslieferungs-Workflows im Tab **Actions**:
 
-- `arctisos-dist.tar.gz` — Produktions-WebGUI + Live-Arch-Host-Backend
-- `arctisos-webui-bundle.bin` — Roh-Binär-Alias ohne Content-Encoding-Umbau
-- `arctisos-webui-version.json` & `mainline-manifest.json` — Versions-, Commit- & SHA-256-Metadaten
-- `arctis-server.mjs` — Standalone Live-Host-Server
-- `SHA256SUMS.txt` — Kryptografische Prüfsummen für automatische Integritätsprüfung
+1. **`ArctisOS Mainline Offline ISO Download`** (`.github/workflows/arctisos-iso-download.yml`):
+   Baut vollautomatisch im privilegierten Arch-Linux-Docker-Container (`mkarchiso`) eine bootfähige **ArctisOS NAS Mainline Offline-ISO** mit allen Standardvorgaben:
+   - **Version**: automatisch synchron (`v3.16.0` · *Glacia Hematopo*)
+   - **Kernel**: Arch Linux **Mainline** (`linux`)
+   - **Root-Dateisystem**: **Btrfs**
+   - **SquashFS-Kompression**: **XZ**
+   - **Sprache & Zeitzone**: **DE-DE Deutsch** (`de_DE.UTF-8` / `de-latin1`) · **`Europe/Berlin`**
+   - **Alle Offline-ISO-Optionen aktiv**: Lokales Pacman-Offline-Repo, K3s Airgap-Bundle, RustFS S3-Binary, eingebettete Live-WebGUI (`arctisos-dist.tar.gz`), SecureBoot-Shim, Hypervisor-Agents, NIC-/Chipset-/GPU-Treiber, PXE-Hooks, `mkinitcpio` Auto-Heal, In-Place-Upgrade & Rescue-Failback.
+   - **Downloads**: ungeteilte Einzel-ISO unter **Actions → Artifacts** sowie direkt unter **Releases → `mainline-iso`** inklusive `SHA256SUMS.txt` (automatische Split-Behandlung bei > 2 GiB GitHub-Release-Limit).
 
-**1-Befehl Mainline-Update auf deinem Arch-Linux NAS-Host (inkl. SHA-256-Prüfung):**
+2. **`Mainline Build & GitHub Release`** (`.github/workflows/mainline-release.yml`):
+   Baut, testet und liefert das schlanke WebGUI- & Live-Host-Bundle (`arctisos-dist.tar.gz`, `arctisos-webui-bundle.bin`, `arctis-server.mjs`, `SHA256SUMS.txt`) unter **Releases → `mainline`** aus.
+
+**1-Befehl Mainline-WebGUI-Update auf deinem Arch-Linux NAS-Host (inkl. SHA-256-Prüfung):**
 
 ```bash
 sudo /usr/local/bin/arctis-deploy-webui.sh --github-mainline <dein-user>/arctisos-nas --if-changed
 ```
 
-Für feste Stable-Releases genügt ein Git-Tag im Format `v3.16.0` (`git tag v3.16.0 && git push origin v3.16.0`) — der Workflow erzeugt dann automatisch das zugehörige Stable-GitHub-Release.
+Für feste Stable-Releases genügt ein Git-Tag im Format `v3.16.0` (`git tag v3.16.0 && git push origin v3.16.0`).
 
 ---
 
