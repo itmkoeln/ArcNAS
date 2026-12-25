@@ -1,0 +1,2244 @@
+/**
+ * ArctisOS NAS v2.99.0 „Polusa Garolo“ — Automated Backend Core-Engine Test Suite
+ *
+ * Zero-dependency test suite using Node.js native `node:test` + `node:assert/strict`.
+ * Runs an isolated instance of `src/server/arctis-server.mjs` against a temporary
+ * `ARCTIS_STATE_DIR` on an ephemeral loopback port (`127.0.0.1:0`) with zero mutations
+ * to any host files.
+ */
+import test, { after, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const SERVER_PATH = path.join(ROOT, 'src/server/arctis-server.mjs');
+
+let stateDir = '';
+let snapshotRootDir = '';
+let dockerStacksDir = '';
+let tlsScanDir = '';
+let serverProc = null;
+let baseUrl = '';
+let adminToken = '';
+let nonRootToken = '';
+
+async function startIsolatedServer() {
+  stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'arctis-test-state-'));
+  snapshotRootDir = path.join(stateDir, 'snap-root');
+  dockerStacksDir = path.join(stateDir, 'docker-stacks');
+  tlsScanDir = path.join(stateDir, 'tls-certs');
+  fs.mkdirSync(path.join(snapshotRootDir, 'tank', '.zfs', 'snapshot', 'auto-2026-12-21'), { recursive: true });
+  fs.writeFileSync(
+    path.join(snapshotRootDir, 'tank', '.zfs', 'snapshot', 'auto-2026-12-21', 'report.txt'),
+    'ARCTIS_SNAPSHOT_RESTORE_PAYLOAD_V295\n',
+    'utf8'
+  );
+  fs.mkdirSync(dockerStacksDir, { recursive: true });
+  fs.mkdirSync(tlsScanDir, { recursive: true });
+
+  return await new Promise((resolve, reject) => {
+    const proc = spawn(process.execPath, [SERVER_PATH], {
+      cwd: ROOT,
+      env: {
+        ...process.env,
+        PORT: '0',
+        HOST: '127.0.0.1',
+        ARCTIS_STATE_DIR: stateDir,
+        ARCTIS_WEBUI_DIR: ROOT,
+        ARCTIS_SNAPSHOT_ROOT: snapshotRootDir,
+        ARCTIS_DOCKER_STACKS_DIR: dockerStacksDir,
+        ARCTIS_TLS_SCAN_DIR: tlsScanDir,
+        ARCTIS_TEST_MODE: '1',
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    serverProc = proc;
+
+    let stdoutAcc = '';
+    let stderrAcc = '';
+    const timeout = setTimeout(() => {
+      reject(new Error(`Server boot timed out.\nSTDOUT:\n${stdoutAcc}\nSTDERR:\n${stderrAcc}`));
+    }, 15000);
+
+    proc.stdout.on('data', (chunk) => {
+      stdoutAcc += String(chunk);
+      const match = stdoutAcc.match(/Aktiv auf http:\/\/127\.0\.0\.1:(\d+)/);
+      if (match) {
+        clearTimeout(timeout);
+        baseUrl = `http://127.0.0.1:${match[1]}`;
+        resolve();
+      }
+    });
+
+    proc.stderr.on('data', (chunk) => {
+      stderrAcc += String(chunk);
+    });
+
+    proc.on('exit', (code) => {
+      clearTimeout(timeout);
+      if (!baseUrl) {
+        reject(new Error(`Server exited prematurely with code ${code}.\nSTDERR:\n${stderrAcc}`));
+      }
+    });
+  });
+}
+
+async function apiFetch(reqPath, { method = 'GET', token = null, body = undefined } = {}) {
+  const headers = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const res = await fetch(`${baseUrl}${reqPath}`, {
+    method,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  const text = await res.text();
+  let json = null;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    // non-json response
+  }
+  return { status: res.status, headers: res.headers, text, json };
+}
+
+async function readSseEvents(urlPath, { expectedEvents = 2, timeoutMs = 6000, headers = {} } = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const events = [];
+  let contentType = '';
+  let status = 0;
+
+  try {
+    const res = await fetch(`${baseUrl}${urlPath}`, {
+      method: 'GET',
+      headers: { Accept: 'text/event-stream', ...headers },
+      signal: controller.signal,
+    });
+    status = res.status;
+    contentType = res.headers.get('content-type') || '';
+    if (!res.ok || !res.body) {
+      return { status, contentType, events };
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder('utf-8');
+    let buffer = '';
+    let currentEvent = 'message';
+
+    while (events.length < expectedEvents) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() ?? '';
+      for (const raw of lines) {
+        const line = raw.trimEnd();
+        if (!line) {
+          currentEvent = 'message';
+          continue;
+        }
+        if (line.startsWith(':')) continue;
+        if (line.startsWith('event:')) {
+          currentEvent = line.slice(6).trim();
+        } else if (line.startsWith('data:')) {
+          const payload = JSON.parse(line.slice(5).trim());
+          events.push({ event: currentEvent, data: payload });
+          if (events.length >= expectedEvents) {
+            controller.abort();
+            break;
+          }
+        }
+      }
+    }
+  } catch (err) {
+    if (err?.name !== 'AbortError') throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+  return { status, contentType, events };
+}
+
+before(async () => {
+  await startIsolatedServer();
+});
+
+after(async () => {
+  if (serverProc && !serverProc.killed) {
+    serverProc.kill('SIGTERM');
+    await new Promise((resolve) => {
+      const t = setTimeout(resolve, 1500);
+      serverProc.once('exit', () => {
+        clearTimeout(t);
+        resolve();
+      });
+    });
+  }
+  if (stateDir && fs.existsSync(stateDir)) {
+    fs.rmSync(stateDir, { recursive: true, force: true });
+  }
+});
+
+test('1. Release version & codename sync across package.json, server & releaseHistory', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  const serverSrc = fs.readFileSync(SERVER_PATH, 'utf8');
+  const rhSrc = fs.readFileSync(path.join(ROOT, 'src/data/releaseHistory.ts'), 'utf8');
+
+  const srvVer = serverSrc.match(/const\s+API_VERSION\s*=\s*['"]([^'"]+)['"]/)?.[1];
+  const srvCodename = serverSrc.match(/const\s+CODENAME\s*=\s*['"]([^'"]+)['"]/)?.[1];
+  const rhVersions = [...rhSrc.matchAll(/version:\s*['"](\d+\.\d+\.\d+)['"]/g)].map((m) => m[1]);
+  const latestRhVer = rhVersions[rhVersions.length - 1];
+
+  assert.equal(pkg.version, '3.16.0');
+  assert.equal(srvVer, pkg.version);
+  assert.equal(latestRhVer, pkg.version);
+  assert.equal(srvCodename, 'Glacia Hematopo');
+});
+
+test('2. Live inventory endpoint returns valid host schema & v3.15.0 apiVersion', async () => {
+  const res = await apiFetch('/api/system/inventory');
+  assert.equal(res.status, 200);
+  assert.equal(res.json?.apiVersion, '3.16.0');
+  assert.ok(typeof res.json?.hostname === 'string' && res.json.hostname.length > 0);
+  assert.ok(Array.isArray(res.json?.disks));
+  assert.ok(Array.isArray(res.json?.pools));
+});
+
+test('3. Unauthenticated access to protected APIs & SSE streams is strictly denied (401)', async () => {
+  const endpoints = [
+    { path: '/api/jobs/list', method: 'GET' },
+    { path: '/api/ui/preferences', method: 'GET' },
+    { path: '/api/stream/ticket', method: 'POST', body: { stream: 'system' } },
+    { path: '/api/system/stream', method: 'GET' },
+    { path: '/api/jobs/stream', method: 'GET' },
+    { path: '/api/files/list?path=/', method: 'GET' },
+    { path: '/api/alerts/rules', method: 'GET' },
+    { path: '/api/alerts/test', method: 'POST', body: {} },
+    { path: '/api/inbox/status', method: 'GET' },
+  ];
+  for (const ep of endpoints) {
+    const res = await apiFetch(ep.path, { method: ep.method, body: ep.body });
+    assert.equal(res.status, 401, `Expected 401 on ${ep.method} ${ep.path}, got ${res.status}`);
+  }
+});
+
+test('4. Auth setup, root-context login & non-root RBAC enforcement', async () => {
+  const setupRes = await apiFetch('/api/auth/setup', {
+    method: 'POST',
+    body: {
+      passcode: 'TestPass#2026!',
+      rootContext: true,
+    },
+  });
+  assert.equal(setupRes.status, 200, `Expected 200 on /api/auth/setup, got ${setupRes.status}: ${setupRes.text}`);
+  assert.equal(setupRes.json?.ok, true);
+  assert.equal(setupRes.json?.rootContext, true);
+  assert.ok(typeof setupRes.json?.token === 'string' && setupRes.json.token.length >= 24);
+  adminToken = setupRes.json.token;
+
+  // Login without rootContext and confirm privileged job action rejects with 403 ROOT_CONTEXT_REQUIRED
+  const stdLogin = await apiFetch('/api/auth/login', {
+    method: 'POST',
+    body: {
+      passcode: 'TestPass#2026!',
+      rootContext: false,
+    },
+  });
+  assert.equal(stdLogin.status, 200, `Expected 200 on /api/auth/login, got ${stdLogin.status}: ${stdLogin.text}`);
+  assert.equal(stdLogin.json?.rootContext, false);
+  nonRootToken = stdLogin.json.token;
+
+  const blocked = await apiFetch('/api/jobs/action', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { action: 'clear_finished' },
+  });
+  assert.equal(blocked.status, 403);
+  assert.equal(blocked.json?.error, 'ROOT_CONTEXT_REQUIRED');
+});
+
+test('5. Single-use SSE stream tickets enforce scope binding and reject replay', async () => {
+  const ticketRes = await apiFetch('/api/stream/ticket', {
+    method: 'POST',
+    token: adminToken,
+    body: { stream: 'system' },
+  });
+  assert.equal(ticketRes.status, 200);
+  assert.equal(ticketRes.json?.ok, true);
+  assert.equal(ticketRes.json?.ttlSec, 30);
+  const ticket = ticketRes.json.ticket;
+  assert.ok(typeof ticket === 'string' && ticket.length >= 24);
+
+  // Scope mismatch: 'system' ticket must NOT work on '/api/jobs/stream' (and consumes/invalidates ticket!)
+  const wrongScope = await apiFetch(`/api/jobs/stream?ticket=${encodeURIComponent(ticket)}`);
+  assert.equal(wrongScope.status, 401);
+
+  // Replay attempt of the same ticket on '/api/system/stream' must ALSO fail (401)
+  const replay = await apiFetch(`/api/system/stream?ticket=${encodeURIComponent(ticket)}`);
+  assert.equal(replay.status, 401);
+});
+
+test('6. /api/system/stream pushes real-time ready + telemetry SSE frames via single-use ticket', async () => {
+  const ticketRes = await apiFetch('/api/stream/ticket', {
+    method: 'POST',
+    token: adminToken,
+    body: { stream: 'system' },
+  });
+  assert.equal(ticketRes.status, 200);
+
+  const sse = await readSseEvents(`/api/system/stream?ticket=${encodeURIComponent(ticketRes.json.ticket)}`, {
+    expectedEvents: 2,
+    timeoutMs: 5000,
+  });
+  assert.equal(sse.status, 200);
+  assert.match(sse.contentType, /text\/event-stream/i);
+  assert.equal(sse.events[0]?.event, 'ready');
+  assert.equal(sse.events[0]?.data?.version, '3.16.0');
+  assert.equal(sse.events[0]?.data?.intervalMs, 1000);
+  assert.equal(sse.events[1]?.event, 'telemetry');
+  assert.ok(typeof sse.events[1]?.data?.memoryUsedPct === 'number');
+  assert.ok(typeof sse.events[1]?.data?.current?.cpuUsagePct === 'number');
+});
+
+test('7. /api/jobs/stream streams live job_log + job_update events and rejects unsafe pool names', async () => {
+  // Input hardening check: shell-metacharacter ZFS pool name MUST fail
+  const badPool = await apiFetch('/api/jobs/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'quick_job', kind: 'zfs_scrub', poolName: '../bad;rm -rf /' },
+  });
+  assert.ok(badPool.status >= 400 && badPool.status < 500, `Expected 4xx on unsafe poolName, got ${badPool.status}`);
+
+  // Open live /api/jobs/stream via single-use ticket
+  const ticketRes = await apiFetch('/api/stream/ticket', {
+    method: 'POST',
+    token: adminToken,
+    body: { stream: 'jobs' },
+  });
+  assert.equal(ticketRes.status, 200);
+
+  const streamPromise = readSseEvents(`/api/jobs/stream?ticket=${encodeURIComponent(ticketRes.json.ticket)}`, {
+    expectedEvents: 4,
+    timeoutMs: 6000,
+  });
+
+  // Trigger a live preflight_scan job shortly after connecting
+  await new Promise((r) => setTimeout(r, 150));
+  const launch = await apiFetch('/api/jobs/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'quick_job', kind: 'preflight_scan' },
+  });
+  assert.equal(launch.status, 200);
+  assert.equal(launch.json?.ok, true);
+  assert.ok(launch.json?.job?.id);
+
+  const sse = await streamPromise;
+  assert.equal(sse.status, 200);
+  const eventNames = sse.events.map((e) => e.event);
+  assert.ok(eventNames.includes('ready'), `Missing ready event in ${JSON.stringify(eventNames)}`);
+  assert.ok(eventNames.includes('snapshot'), `Missing snapshot event in ${JSON.stringify(eventNames)}`);
+  assert.ok(
+    eventNames.includes('job_update') || eventNames.includes('job_log'),
+    `Expected live job_update/job_log event in ${JSON.stringify(eventNames)}`
+  );
+
+  // Wait briefly for quick preflight job completion, then clear_finished
+  await new Promise((r) => setTimeout(r, 400));
+  const cleared = await apiFetch('/api/jobs/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'clear_finished' },
+  });
+  assert.equal(cleared.status, 200);
+  assert.equal(cleared.json?.ok, true);
+});
+
+test('8. UI preferences persist experienceMode (daily/expert) and sanitize invalid sections', async () => {
+  const initial = await apiFetch('/api/ui/preferences', { token: adminToken });
+  assert.equal(initial.status, 200);
+  assert.equal(initial.json?.experienceMode, 'daily');
+
+  const saved = await apiFetch('/api/ui/preferences', {
+    method: 'POST',
+    token: adminToken,
+    body: {
+      experienceMode: 'expert',
+      pinnedFavorites: ['dashboard', 'security', '../../evil'],
+      compactMode: true,
+      viewRole: 'admin',
+      workspaceProfile: 'all',
+      hiddenSections: ['dashboard', 'pxe', 'not-a-real-section'],
+      recentSections: ['storage'],
+    },
+  });
+  assert.equal(saved.status, 200);
+  assert.equal(saved.json?.experienceMode, 'expert');
+  assert.deepEqual(saved.json?.pinnedFavorites, ['dashboard', 'security']);
+  assert.deepEqual(saved.json?.hiddenSections, ['pxe']);
+
+  const reloaded = await apiFetch('/api/ui/preferences', { token: adminToken });
+  assert.equal(reloaded.status, 200);
+  assert.equal(reloaded.json?.experienceMode, 'expert');
+});
+
+test('9. File-manager path confinement blocks directory traversal attempts', async () => {
+  const traversal = await apiFetch('/api/files/list?path=/etc/shadow', { token: adminToken });
+  assert.ok(
+    traversal.status === 400 || traversal.status === 403,
+    `Expected 400/403 for restricted path /etc/shadow, got ${traversal.status}`
+  );
+  const dotDot = await apiFetch('/api/files/list?path=/mnt/../../etc/passwd', { token: adminToken });
+  assert.ok(
+    dotDot.status === 400 || dotDot.status === 403,
+    `Expected 400/403 for traversal path, got ${dotDot.status}`
+  );
+});
+
+test('10. Alerting rules GET defaults, root-context RBAC & threshold persistence', async () => {
+  const initial = await apiFetch('/api/alerts/rules', { token: adminToken });
+  assert.equal(initial.status, 200);
+  assert.equal(initial.json?.ok, true);
+  assert.equal(initial.json?.rules?.cpuWarnPct, 88);
+
+  // Non-root must be denied (403 ROOT_CONTEXT_REQUIRED)
+  const denied = await apiFetch('/api/alerts/rules', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { cpuWarnPct: 75 },
+  });
+  assert.equal(denied.status, 403);
+  assert.equal(denied.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  // Root updates and clamps thresholds safely
+  const updated = await apiFetch('/api/alerts/rules', {
+    method: 'POST',
+    token: adminToken,
+    body: {
+      enabled: true,
+      cpuWarnPct: 82,
+      ramWarnPct: 120, // should clamp to 100
+      nvmeWarnC: 64,
+      poolWarnPct: 80,
+      cooldownMinutes: 10,
+      alertOnJobFailed: true,
+      channels: {
+        webPush: true,
+        webhookEnabled: false,
+        webhookUrl: '',
+        webhookFormat: 'discord',
+      },
+    },
+  });
+  assert.equal(updated.status, 200);
+  assert.equal(updated.json?.rules?.cpuWarnPct, 82);
+  assert.equal(updated.json?.rules?.ramWarnPct, 100);
+  assert.equal(updated.json?.rules?.nvmeWarnC, 64);
+  assert.equal(updated.json?.rules?.channels?.webhookFormat, 'discord');
+
+  const reloaded = await apiFetch('/api/alerts/rules', { token: adminToken });
+  assert.equal(reloaded.status, 200);
+  assert.equal(reloaded.json?.rules?.cpuWarnPct, 82);
+  assert.equal(reloaded.json?.rules?.nvmeWarnC, 64);
+});
+
+test('11. Alert webhook validation blocks insecure schemes, loopback, private & metadata URLs', async () => {
+  const blockedUrls = [
+    'http://hooks.example.com/alert',
+    'https://127.0.0.1/hook',
+    'https://localhost/hook',
+    'https://169.254.169.254/latest/meta-data',
+    'https://192.168.1.10/webhook',
+    'https://10.0.0.5/webhook',
+    'https://user:secret@hooks.example.com/alert',
+    'file:///etc/passwd',
+    'not-a-url',
+  ];
+  for (const url of blockedUrls) {
+    const res = await apiFetch('/api/alerts/rules', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        channels: {
+          webhookEnabled: true,
+          webhookUrl: url,
+          webhookFormat: 'generic',
+        },
+      },
+    });
+    assert.equal(res.status, 400, `Expected 400 for blocked webhook URL "${url}", got ${res.status}`);
+  }
+
+  // Valid external HTTPS URL is accepted (keep webhookEnabled false so test 12 stays offline)
+  const valid = await apiFetch('/api/alerts/rules', {
+    method: 'POST',
+    token: adminToken,
+    body: {
+      channels: {
+        webhookEnabled: false,
+        webhookUrl: 'https://hooks.example.com/arctis-test',
+        webhookFormat: 'slack',
+      },
+    },
+  });
+  assert.equal(valid.status, 200);
+  assert.equal(valid.json?.rules?.channels?.webhookUrl, 'https://hooks.example.com/arctis-test');
+});
+
+test('12. Live alert test endpoint records a real incident retrievable via /api/events/timeline', async () => {
+  const nonRootDenied = await apiFetch('/api/alerts/test', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { title: 'Blocked' },
+  });
+  assert.equal(nonRootDenied.status, 403);
+
+  const testTitle = 'Sandbox Alert Test v2.93.0';
+  const dispatched = await apiFetch('/api/alerts/test', {
+    method: 'POST',
+    token: adminToken,
+    body: { title: testTitle, detail: 'Automatisierter Testlauf der Alerting-Zentrale.' },
+  });
+  assert.equal(dispatched.status, 200);
+  assert.equal(dispatched.json?.ok, true);
+  assert.equal(dispatched.json?.webhook?.attempted, false);
+
+  const timeline = await apiFetch('/api/events/timeline', { token: adminToken });
+  assert.equal(timeline.status, 200);
+  const events = Array.isArray(timeline.json?.events) ? timeline.json.events : [];
+  assert.ok(
+    events.some((ev) => ev.title === testTitle),
+    'Expected recorded test alert incident in /api/events/timeline'
+  );
+});
+
+test('13. Auth status, Hardware-2FA status & invalid TOTP rejection', async () => {
+  const authStatus = await apiFetch('/api/auth/status');
+  assert.equal(authStatus.status, 200);
+  assert.equal(authStatus.json?.configured, true);
+
+  const hw2fa = await apiFetch('/api/hardware-2fa/status', { token: adminToken });
+  assert.equal(hw2fa.status, 200);
+  assert.equal(hw2fa.json?.ok, true);
+
+  const badTotp = await apiFetch('/api/auth/login/verify-totp', {
+    method: 'POST',
+    body: { challengeId: 'invalid-challenge', code: '000000' },
+  });
+  assert.ok(badTotp.status === 400 || badTotp.status === 401, `Expected 400/401 on invalid TOTP, got ${badTotp.status}`);
+});
+
+test('14. Notification inbox status & acknowledge_all action succeed cleanly', async () => {
+  const inbox = await apiFetch('/api/inbox/status', { token: adminToken });
+  assert.equal(inbox.status, 200);
+  assert.equal(inbox.json?.ok, true);
+  assert.ok(Array.isArray(inbox.json?.items));
+
+  const ackAll = await apiFetch('/api/inbox/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'acknowledge_all' },
+  });
+  assert.equal(ackAll.status, 200);
+  assert.equal(ackAll.json?.ok, true);
+  assert.equal(ackAll.json?.status?.unreadCount, 0);
+});
+
+test('15. Firewall-live & Docker-Compose-live status endpoints & RBAC hardening', async () => {
+  const fw = await apiFetch('/api/firewall-live/status', { token: adminToken });
+  assert.equal(fw.status, 200);
+  assert.equal(fw.json?.ok, true);
+
+  const compose = await apiFetch('/api/docker-compose-live/status', { token: adminToken });
+  assert.equal(compose.status, 200);
+  assert.equal(compose.json?.ok, true);
+
+  const blockedCompose = await apiFetch('/api/docker-compose-live/action', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { action: 'deploy', stackName: '../evil;id' },
+  });
+  assert.ok(
+    blockedCompose.status === 400 || blockedCompose.status === 403,
+    `Expected 400/403 on unauthorized compose action, got ${blockedCompose.status}`
+  );
+});
+
+test('16. /api/events/stream SSE endpoint connects and emits initial incident snapshot', async () => {
+  const sse = await readSseEvents('/api/events/stream', {
+    expectedEvents: 1,
+    timeoutMs: 4000,
+    headers: { Authorization: `Bearer ${adminToken}` },
+  });
+  assert.equal(sse.status, 200);
+  assert.match(sse.contentType, /text\/event-stream/i);
+  assert.ok(sse.events.length >= 1, 'Expected at least 1 initial SSE event from /api/events/stream');
+});
+
+test('17. Fleet node-action endpoint enforces RBAC, validates actions & executes local probe', async () => {
+  const localProbe = await apiFetch('/api/fleet/node-action', {
+    method: 'POST',
+    token: adminToken,
+    body: { nodeId: 'local-primary', action: 'probe_telemetry' },
+  });
+  assert.equal(localProbe.status, 200);
+  assert.equal(localProbe.json?.ok, true);
+  assert.equal(localProbe.json?.nodeId, 'local-primary');
+
+  const invalidAction = await apiFetch('/api/fleet/node-action', {
+    method: 'POST',
+    token: adminToken,
+    body: { nodeId: 'local-primary', action: 'rm_rf_root' },
+  });
+  assert.equal(invalidAction.status, 400);
+
+  const nonRootBlocked = await apiFetch('/api/fleet/node-action', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { nodeId: 'local-primary', action: 'zfs_scrub' },
+  });
+  assert.equal(nonRootBlocked.status, 403);
+  assert.equal(nonRootBlocked.json?.error, 'ROOT_CONTEXT_REQUIRED');
+});
+
+test('18. Systemd-Timer scheduler exposes expanded v2.93.0 Scrub/Snapshot/Backup/TRIM presets', async () => {
+  const res = await apiFetch('/api/systemd-timers-live/status', { token: adminToken });
+  assert.equal(res.status, 200);
+  assert.equal(res.json?.ok, true);
+  const keys = (res.json?.taskPresets || []).map((p) => p.key);
+  for (const requiredKey of ['zfs_scrub', 'btrfs_scrub', 'snapshot_auto', 'backup_sync', 'nvme_fstrim', 'pacman_check']) {
+    assert.ok(keys.includes(requiredKey), `Missing systemd-timer preset "${requiredKey}"`);
+  }
+});
+
+test('19. Config Time-Machine lifecycle: snapshot, diff, 1-click rollback with safety backup, delete & RBAC', async () => {
+  // Non-root cannot create snapshots or rollback
+  const nonRootSnap = await apiFetch('/api/config/timemachine/snapshot', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { label: 'Blocked' },
+  });
+  assert.equal(nonRootSnap.status, 403);
+  assert.equal(nonRootSnap.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  // Create baseline snapshot A
+  const snapA = await apiFetch('/api/config/timemachine/snapshot', {
+    method: 'POST',
+    token: adminToken,
+    body: {
+      label: 'Basis-Konfiguration A',
+      note: 'Ausgangszustand fuer Zeitreise-Test',
+      payload: {
+        hostname: 'arctis-test-a',
+        pools: [{ name: 'tank', raid: 'raidz1' }],
+        smbShares: [{ name: 'media' }],
+        users: [{ username: 'admin' }],
+        isoBuilder: { kernelFlavor: 'linux-lts' },
+      },
+    },
+  });
+  assert.equal(snapA.status, 200);
+  assert.equal(snapA.json?.ok, true);
+  const idA = snapA.json?.snapshot?.id;
+  assert.ok(idA && idA.startsWith('cfg-'), 'Expected generated cfg-* snapshot ID');
+  assert.equal(snapA.json?.snapshot?.sha256?.length, 64);
+
+  // Create modified snapshot B
+  const snapB = await apiFetch('/api/config/timemachine/snapshot', {
+    method: 'POST',
+    token: adminToken,
+    body: {
+      label: 'Geaenderte Konfiguration B',
+      payload: {
+        hostname: 'arctis-test-b',
+        pools: [{ name: 'tank', raid: 'raidz1' }, { name: 'fastnvme', raid: 'mirror' }],
+        smbShares: [{ name: 'media' }, { name: 'backups' }],
+        users: [{ username: 'admin' }],
+        isoBuilder: { kernelFlavor: 'linux-zen' },
+      },
+    },
+  });
+  assert.equal(snapB.status, 200);
+  const idB = snapB.json?.snapshot?.id;
+
+  // List snapshots
+  const listRes = await apiFetch('/api/config/timemachine', { token: adminToken });
+  assert.equal(listRes.status, 200);
+  assert.ok(listRes.json?.snapshots?.some((s) => s.id === idA));
+  assert.ok(listRes.json?.snapshots?.some((s) => s.id === idB));
+
+  // Diff A vs B must detect hostname, pools, smbShares & kernelFlavor changes
+  const diffRes = await apiFetch('/api/config/timemachine/diff', {
+    method: 'POST',
+    token: adminToken,
+    body: { fromId: idA, toId: idB },
+  });
+  assert.equal(diffRes.status, 200);
+  assert.ok(diffRes.json?.diff?.totalChanges >= 3, `Expected >=3 diff entries, got ${diffRes.json?.diff?.totalChanges}`);
+  assert.ok(
+    diffRes.json?.diff?.entries?.some((e) => e.path === 'hostname' && e.before === 'arctis-test-a' && e.after === 'arctis-test-b'),
+    'Expected hostname change in config diff'
+  );
+
+  // Rollback to A must create automatic safety snapshot and restore payload A
+  const rbRes = await apiFetch('/api/config/timemachine/rollback', {
+    method: 'POST',
+    token: adminToken,
+    body: { id: idA, currentPayload: { hostname: 'arctis-test-b', pools: [] } },
+  });
+  assert.equal(rbRes.status, 200);
+  assert.equal(rbRes.json?.restoredId, idA);
+  assert.equal(rbRes.json?.restoredPayload?.hostname, 'arctis-test-a');
+  assert.ok(rbRes.json?.safetySnapshotId, 'Expected automatic auto-pre-rollback safety snapshot ID');
+  assert.ok(
+    rbRes.json?.state?.snapshots?.some((s) => s.id === rbRes.json.safetySnapshotId && s.tag === 'auto-pre-rollback'),
+    'Safety snapshot must be tagged auto-pre-rollback'
+  );
+
+  // Delete snapshot B cleanly
+  const delRes = await apiFetch('/api/config/timemachine/snapshot', {
+    method: 'DELETE',
+    token: adminToken,
+    body: { id: idB },
+  });
+  assert.equal(delRes.status, 200);
+  assert.equal(delRes.json?.deletedId, idB);
+  assert.ok(!delRes.json?.state?.snapshots?.some((s) => s.id === idB));
+});
+
+test('20. Drive-Bay SMART quick-check validates device paths & enforces root RBAC', async () => {
+  const nonRoot = await apiFetch('/api/storage/drive-bays/action', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { action: 'smart_quick_check', devicePath: '/dev/sda' },
+  });
+  assert.equal(nonRoot.status, 403);
+  assert.equal(nonRoot.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  // Shell injection / invalid path must be strictly rejected with 400
+  const badPath = await apiFetch('/api/storage/drive-bays/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'smart_quick_check', devicePath: '/dev/sda; id' },
+  });
+  assert.equal(badPath.status, 400);
+
+  // Valid block device path executes cleanly and returns structured smartCheck payload
+  const okCheck = await apiFetch('/api/storage/drive-bays/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'smart_quick_check', devicePath: '/dev/nvme0n1' },
+  });
+  assert.equal(okCheck.status, 200);
+  assert.equal(okCheck.json?.ok, true);
+  assert.equal(okCheck.json?.smartCheck?.devicePath, '/dev/nvme0n1');
+  assert.ok(typeof okCheck.json?.smartCheck?.summary === 'string' && okCheck.json.smartCheck.summary.length > 0);
+});
+
+test('21. Snapshot File Browser & Single-File Restore enforces path confinement, RBAC & safe_folder copy', async () => {
+  // Unauthenticated blocked
+  const unauth = await apiFetch('/api/snapshots/browse');
+  assert.equal(unauth.status, 401);
+
+  // Path traversal strictly rejected
+  const traversal = await apiFetch(`/api/snapshots/browse?path=${encodeURIComponent(`${snapshotRootDir}/../etc`)}`, {
+    token: adminToken,
+  });
+  assert.equal(traversal.status, 400);
+
+  // Discover sandboxed ZFS snapshot & browse file entry
+  const browse = await apiFetch('/api/snapshots/browse', { token: adminToken });
+  assert.equal(browse.status, 200);
+  assert.equal(browse.json?.ok, true);
+  const snap = (browse.json?.snapshots || []).find((s) => s.snapshotName === 'auto-2026-12-21');
+  assert.ok(snap, 'Expected sandboxed auto-2026-12-21 snapshot to be discovered');
+
+  const dirList = await apiFetch(`/api/snapshots/browse?path=${encodeURIComponent(snap.path)}`, {
+    token: adminToken,
+  });
+  assert.equal(dirList.status, 200);
+  const fileEntry = (dirList.json?.entries || []).find((e) => e.name === 'report.txt');
+  assert.ok(fileEntry, 'Expected report.txt inside snapshot directory');
+
+  // Non-root cannot restore files
+  const nonRootRestore = await apiFetch('/api/snapshots/restore-file', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { sourcePath: fileEntry.path, mode: 'safe_folder' },
+  });
+  assert.equal(nonRootRestore.status, 403);
+  assert.equal(nonRootRestore.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  // Root restores into _restored/ with exact payload
+  const restoreRes = await apiFetch('/api/snapshots/restore-file', {
+    method: 'POST',
+    token: adminToken,
+    body: { sourcePath: fileEntry.path, mode: 'safe_folder' },
+  });
+  assert.equal(restoreRes.status, 200);
+  assert.equal(restoreRes.json?.ok, true);
+  assert.ok(restoreRes.json?.restoredPath?.includes('_restored'));
+  assert.equal(fs.readFileSync(restoreRes.json.restoredPath, 'utf8'), 'ARCTIS_SNAPSHOT_RESTORE_PAYLOAD_V295\n');
+});
+
+test('22. Security TLS Certificate Expiry Audit enforces auth and returns valid audit schema', async () => {
+  const unauth = await apiFetch('/api/security/tls-audit');
+  assert.equal(unauth.status, 401);
+
+  const res = await apiFetch('/api/security/tls-audit', { token: adminToken });
+  assert.equal(res.status, 200);
+  assert.equal(res.json?.ok, true);
+  assert.ok(Array.isArray(res.json?.certificates));
+  assert.ok(typeof res.json?.summary?.total === 'number');
+  assert.ok(Array.isArray(res.json?.scanDirs) && res.json.scanDirs.includes(tlsScanDir));
+});
+
+test('23. Docker Stack-Studio .env save/read enforces root RBAC, key sanitization & 0600 permissions', async () => {
+  // Non-root cannot write .env
+  const nonRootSave = await apiFetch('/api/docker-compose-live/action', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { action: 'save_env', stackName: 'immich-test', entries: [{ key: 'TZ', value: 'Europe/Berlin' }] },
+  });
+  assert.equal(nonRootSave.status, 403);
+  assert.equal(nonRootSave.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  // Invalid .env key name rejected
+  const badKey = await apiFetch('/api/docker-compose-live/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'save_env', stackName: 'immich-test', entries: [{ key: 'BAD;KEY', value: '123' }] },
+  });
+  assert.equal(badKey.status, 400);
+
+  // Valid save writes 0600 .env file and read_env returns exact values
+  const saveOk = await apiFetch('/api/docker-compose-live/action', {
+    method: 'POST',
+    token: adminToken,
+    body: {
+      action: 'save_env',
+      stackName: 'immich-test',
+      entries: [
+        { key: 'TZ', value: 'Europe/Berlin' },
+        { key: 'DB_PASSWORD', value: 'arctis-secret-295' },
+      ],
+    },
+  });
+  assert.equal(saveOk.status, 200);
+  assert.equal(saveOk.json?.ok, true);
+  const envFilePath = path.join(dockerStacksDir, 'immich-test', '.env');
+  assert.ok(fs.existsSync(envFilePath), 'Expected .env file to be created inside stack directory');
+  const mode = fs.statSync(envFilePath).mode & 0o777;
+  assert.equal(mode, 0o600, `Expected 0600 mode on .env, got ${mode.toString(8)}`);
+
+  const readBack = await apiFetch('/api/docker-compose-live/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'read_env', stackName: 'immich-test' },
+  });
+  assert.equal(readBack.status, 200);
+  assert.equal(readBack.json?.entries?.length, 2);
+  assert.equal(readBack.json?.entries?.find((e) => e.key === 'DB_PASSWORD')?.value, 'arctis-secret-295');
+});
+
+test('24. Unified Log, Audit & Incident Search enforces auth and filters real audit & incident records', async () => {
+  const unauth = await apiFetch('/api/logs/unified-search?q=test');
+  assert.equal(unauth.status, 401);
+
+  const res = await apiFetch('/api/logs/unified-search?source=audit&limit=50', { token: adminToken });
+  assert.equal(res.status, 200);
+  assert.equal(res.json?.ok, true);
+  assert.ok(Array.isArray(res.json?.items) && res.json.items.length > 0, 'Expected real audit entries from prior tests');
+  assert.ok(res.json.items.every((it) => it.source === 'audit'), 'Source filter must return only audit items');
+
+  const queryRes = await apiFetch('/api/logs/unified-search?q=immich-test&source=all', { token: adminToken });
+  assert.equal(queryRes.status, 200);
+  assert.ok(
+    queryRes.json?.items?.some((it) => String(it.target || '').includes('immich-test') || String(it.message || '').includes('immich-test')),
+    'Expected query "immich-test" to match Docker Stack-Studio audit record'
+  );
+});
+
+test('25. Nginx Reverse-Proxy Reachability Probe blocks SSRF metadata targets and measures valid HTTP latency', async () => {
+  const unauth = await apiFetch('/api/nginx-proxy/action', {
+    method: 'POST',
+    body: { action: 'probe_vhost', targetUrl: `${baseUrl}/api/system/inventory` },
+  });
+  assert.equal(unauth.status, 401);
+
+  // SSRF metadata endpoint must be strictly rejected with 400
+  const ssrfBlocked = await apiFetch('/api/nginx-proxy/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'probe_vhost', targetUrl: 'http://169.254.169.254/latest/meta-data/' },
+  });
+  assert.equal(ssrfBlocked.status, 400);
+  assert.match(String(ssrfBlocked.json?.error || ''), /blockiert|unzulässig|nicht zulässig/i);
+
+  // Valid loopback HTTP probe returns reachable=true, statusCode=200 & measured latencyMs
+  const okProbe = await apiFetch('/api/nginx-proxy/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'probe_vhost', targetUrl: `${baseUrl}/api/system/inventory` },
+  });
+  assert.equal(okProbe.status, 200);
+  assert.equal(okProbe.json?.ok, true);
+  assert.equal(okProbe.json?.probeResult?.reachable, true);
+  assert.equal(okProbe.json?.probeResult?.statusCode, 200);
+  assert.ok(okProbe.json?.probeResult?.latencyMs >= 1);
+});
+
+test('26. Energy UPS Shutdown Dry-Run verifies 5-step chain safely without poweroff & Restore-Drills status responds', async () => {
+  const dryRun = await apiFetch('/api/energy-wol/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'ups_dry_run', batteryThresholdPct: 25, graceSeconds: 60 },
+  });
+  assert.equal(dryRun.status, 200);
+  assert.equal(dryRun.json?.ok, true);
+  assert.equal(dryRun.json?.dryRunReport?.dryRunOnly, true);
+  assert.equal(dryRun.json?.dryRunReport?.actuallyPoweredOff, false);
+  assert.equal(dryRun.json?.dryRunReport?.batteryThresholdPct, 25);
+  assert.equal(dryRun.json?.dryRunReport?.steps?.length, 5);
+
+  const drills = await apiFetch('/api/restore-drills/status', { token: adminToken });
+  assert.equal(drills.status, 200);
+  assert.equal(drills.json?.ok, true);
+  assert.ok(Array.isArray(drills.json?.targets));
+  assert.ok(Array.isArray(drills.json?.history));
+});
+
+test('27. Arch Maintenance Package Risk-Check enforces auth and returns structured risk classification', async () => {
+  const unauth = await apiFetch('/api/maintenance-pilot/risk-check');
+  assert.equal(unauth.status, 401);
+
+  const res = await apiFetch('/api/maintenance-pilot/risk-check', { token: adminToken });
+  assert.equal(res.status, 200);
+  assert.equal(res.json?.ok, true);
+  assert.ok(['none', 'low', 'high', 'critical'].includes(res.json?.riskLevel));
+  assert.equal(typeof res.json?.counts?.total, 'number');
+  assert.equal(typeof res.json?.counts?.critical, 'number');
+  assert.equal(typeof res.json?.counts?.high, 'number');
+  assert.equal(typeof res.json?.counts?.low, 'number');
+  assert.equal(typeof res.json?.rebootRequired, 'boolean');
+  assert.ok(Array.isArray(res.json?.packages));
+});
+
+test('28. Live Client-Traffic Snapshot & Interactive IPS Blocklist enforce RBAC, anti-lockout & persistence', async () => {
+  // Read-only traffic_snapshot allowed for authenticated non-root user
+  const snap = await apiFetch('/api/firewall-live/action', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { action: 'traffic_snapshot' },
+  });
+  assert.equal(snap.status, 200);
+  assert.equal(snap.json?.ok, true);
+  assert.ok(Array.isArray(snap.json?.trafficSnapshot?.clients));
+  assert.ok(Array.isArray(snap.json?.trafficSnapshot?.interfaces));
+
+  // Mutating ban_ip strictly requires root RBAC
+  const nonRootBan = await apiFetch('/api/firewall-live/action', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { action: 'ban_ip', ip: '198.51.100.77', reason: 'Test' },
+  });
+  assert.equal(nonRootBan.status, 403);
+  assert.equal(nonRootBan.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  // Anti-lockout strictly blocks loopback 127.0.0.1
+  const selfBlock = await apiFetch('/api/firewall-live/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'ban_ip', ip: '127.0.0.1', reason: 'Self-lockout test' },
+  });
+  assert.equal(selfBlock.status, 400);
+  assert.match(String(selfBlock.json?.error || ''), /Anti-Aussperr-Schutz/i);
+
+  // Ban valid external documentation IP & verify persistence in firewall status
+  const banOk = await apiFetch('/api/firewall-live/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'ban_ip', ip: '198.51.100.77', reason: 'Port-Scan Test', durationHours: 12 },
+  });
+  assert.equal(banOk.status, 200);
+  assert.equal(banOk.json?.ok, true);
+  assert.ok(
+    (banOk.json?.status?.blockedIps || []).some((b) => b.ip === '198.51.100.77'),
+    'Expected 198.51.100.77 in persisted IPS blocklist'
+  );
+
+  // Unban IP cleanly
+  const unbanOk = await apiFetch('/api/firewall-live/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'unban_ip', ip: '198.51.100.77' },
+  });
+  assert.equal(unbanOk.status, 200);
+  assert.equal(unbanOk.json?.ok, true);
+  assert.ok(
+    !(unbanOk.json?.status?.blockedIps || []).some((b) => b.ip === '198.51.100.77'),
+    'Expected 198.51.100.77 to be removed from IPS blocklist'
+  );
+});
+
+test('29. LAN & Pool Bottleneck Check enforces auth and returns 1G/2.5G/10G verdict report', async () => {
+  const unauth = await apiFetch('/api/storage-bench/action', {
+    method: 'POST',
+    body: { action: 'lan_bottleneck_check' },
+  });
+  assert.equal(unauth.status, 401);
+
+  const res = await apiFetch('/api/storage-bench/action', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { action: 'lan_bottleneck_check' },
+  });
+  assert.equal(res.status, 200);
+  assert.equal(res.json?.ok, true);
+  const report = res.json?.bottleneckReport;
+  assert.ok(report, 'Expected bottleneckReport in lan_bottleneck_check response');
+  assert.ok(['network', 'storage', 'balanced'].includes(report.bottleneck));
+  assert.ok(typeof report.maxLinkMbps === 'number' && report.maxLinkMbps > 0);
+  assert.ok(typeof report.theoreticalLanMbPerSec === 'number' && report.theoreticalLanMbPerSec > 0);
+  assert.ok(Array.isArray(report.nicLinks));
+  assert.ok(Array.isArray(report.targets) && report.targets.length === 3);
+  assert.ok(Array.isArray(report.recommendations) && report.recommendations.length >= 1);
+});
+
+test('30. ZFS Offsite 3-2-1 Replication enforces root RBAC and persists bandwidth schedule & quiet window', async () => {
+  const nonRootSave = await apiFetch('/api/zfs-offsite/action', {
+    method: 'POST',
+    token: nonRootToken,
+    body: {
+      action: 'save_job',
+      label: 'Test Offsite',
+      sourceDataset: 'tank/fotos',
+      remoteUser: 'zfsrepl',
+      remoteHost: '10.66.66.20',
+      remotePort: 22,
+      remoteDataset: 'backup/fotos',
+      bandwidthLimitMbps: 120,
+      schedulePreset: 'nightly',
+      quietWindow: '22:00-06:00',
+      compressionMode: 'zstd',
+    },
+  });
+  assert.equal(nonRootSave.status, 403);
+  assert.equal(nonRootSave.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const saveOk = await apiFetch('/api/zfs-offsite/action', {
+    method: 'POST',
+    token: adminToken,
+    body: {
+      action: 'save_job',
+      label: 'Norda Korvo 3-2-1 Sync',
+      sourceDataset: 'tank/fotos',
+      remoteUser: 'zfsrepl',
+      remoteHost: '10.66.66.20',
+      remotePort: 22,
+      remoteDataset: 'backup/fotos',
+      bandwidthLimitMbps: 120,
+      schedulePreset: 'nightly',
+      quietWindow: '22:00-06:00',
+      compressionMode: 'zstd',
+    },
+  });
+  assert.equal(saveOk.status, 200);
+  assert.equal(saveOk.json?.ok, true);
+  const savedJob = saveOk.json?.job;
+  assert.ok(savedJob && savedJob.id, 'Expected saved ZFS offsite job');
+  assert.equal(savedJob.bandwidthLimitMbps, 120);
+  assert.equal(savedJob.schedulePreset, 'nightly');
+  assert.equal(savedJob.quietWindow, '22:00-06:00');
+  assert.equal(savedJob.compressionMode, 'zstd');
+
+  const delOk = await apiFetch('/api/zfs-offsite/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'delete_job', id: savedJob.id },
+  });
+  assert.equal(delOk.status, 200);
+  assert.ok(!(delOk.json?.status?.jobs || []).some((j) => j.id === savedJob.id));
+});
+
+test('31. v2.99.0 USB Cold-Backup Vault RBAC, LUKS/Auto-Plug metadata & SHA-256 receipt_summary', async () => {
+  const unauth = await apiFetch('/api/usb-cold-vault/status');
+  assert.equal(unauth.status, 401);
+
+  const statusRes = await apiFetch('/api/usb-cold-vault/status', { token: nonRootToken });
+  assert.equal(statusRes.status, 200);
+  assert.equal(statusRes.json?.ok, true);
+
+  const nonRootSave = await apiFetch('/api/usb-cold-vault/action', {
+    method: 'POST',
+    token: nonRootToken,
+    body: {
+      action: 'save_job',
+      label: 'Polusa Garolo Tresor',
+      sourcePath: '/srv/fotos',
+      targetUuid: '8B4E-92F1-4A10-C8D2',
+      luksEncrypted: true,
+      autoTriggerOnPlug: true,
+    },
+  });
+  assert.equal(nonRootSave.status, 403);
+  assert.equal(nonRootSave.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const saveOk = await apiFetch('/api/usb-cold-vault/action', {
+    method: 'POST',
+    token: adminToken,
+    body: {
+      action: 'save_job',
+      label: 'Polusa Garolo Tresor',
+      sourcePath: '/srv/fotos',
+      targetUuid: '8B4E-92F1-4A10-C8D2',
+      verifyChecksum: true,
+      autoUnmount: true,
+      luksEncrypted: true,
+      autoTriggerOnPlug: true,
+      retentionLabel: 'Offsite Tresor A',
+    },
+  });
+  assert.equal(saveOk.status, 200);
+  assert.equal(saveOk.json?.ok, true);
+  const created = (saveOk.json?.status?.jobs || []).find((j) => j.label === 'Polusa Garolo Tresor');
+  assert.ok(created && created.id, 'Expected persisted USB Cold Vault job');
+  assert.equal(created.luksEncrypted, true);
+  assert.equal(created.autoTriggerOnPlug, true);
+  assert.equal(created.retentionLabel, 'Offsite Tresor A');
+
+  // Read-only receipt_summary works for non-root authenticated users and returns a 64-char SHA-256 digest
+  const receiptRes = await apiFetch('/api/usb-cold-vault/action', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { action: 'receipt_summary' },
+  });
+  assert.equal(receiptRes.status, 200);
+  assert.equal(receiptRes.json?.ok, true);
+  assert.match(receiptRes.json?.receiptSummary?.receiptId || '', /^ARCTIS-USB-[A-F0-9]{10}$/);
+  assert.match(receiptRes.json?.receiptSummary?.latestReceiptHash || '', /^[a-f0-9]{64}$/);
+
+  const delRes = await apiFetch('/api/usb-cold-vault/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'delete_job', id: created.id },
+  });
+  assert.equal(delRes.status, 200);
+  assert.ok(!(delRes.json?.status?.jobs || []).some((j) => j.id === created.id));
+});
+
+test('32. v3.0.0 Docker Backup Vault manifest_summary allows non-root read-only SHA-256 export & enforces root RBAC on create_backup', async () => {
+  const unauth = await apiFetch('/api/docker-backup/status');
+  assert.equal(unauth.status, 401);
+
+  const manifestRes = await apiFetch('/api/docker-backup/action', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { action: 'manifest_summary' },
+  });
+  assert.equal(manifestRes.status, 200);
+  assert.equal(manifestRes.json?.ok, true);
+  assert.match(manifestRes.json?.manifestSummary?.manifestId || '', /^ARCTIS-DOCKBAK-\d{8}-[A-F0-9]{8}$/);
+  assert.match(manifestRes.json?.manifestSummary?.sha256Digest || '', /^[a-f0-9]{64}$/);
+  assert.equal(typeof manifestRes.json?.manifestSummary?.backupCount, 'number');
+
+  const nonRootCreate = await apiFetch('/api/docker-backup/action', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { action: 'create_backup', containerName: 'immich_server' },
+  });
+  assert.equal(nonRootCreate.status, 403);
+  assert.equal(nonRootCreate.json?.error, 'ROOT_CONTEXT_REQUIRED');
+});
+
+test('33. v3.0.0 Local LAN-HTTPS-CA trust_guide returns OS client trust commands & enforces root RBAC on issue_leaf', async () => {
+  const unauth = await apiFetch('/api/local-ca/status');
+  assert.equal(unauth.status, 401);
+
+  const trustRes = await apiFetch('/api/local-ca/action', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { action: 'trust_guide' },
+  });
+  assert.equal(trustRes.status, 200);
+  assert.equal(trustRes.json?.ok, true);
+  assert.match(trustRes.json?.trustGuide?.commands?.windowsPowerShell || '', /certutil -addstore/);
+  assert.match(trustRes.json?.trustGuide?.commands?.macosTerminal || '', /security add-trusted-cert/);
+  assert.match(trustRes.json?.trustGuide?.commands?.archLinux || '', /trust anchor --store/);
+
+  const nonRootIssue = await apiFetch('/api/local-ca/action', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { action: 'issue_leaf', domains: ['*.nas.local', 'nas.local'] },
+  });
+  assert.equal(nonRootIssue.status, 403);
+  assert.equal(nonRootIssue.json?.error, 'ROOT_CONTEXT_REQUIRED');
+});
+
+test('34. v3.1.0 SMART & NVMe Wear Guard health_report allows non-root SHA-256 export & enforces root RBAC on save_schedule', async () => {
+  const unauth = await apiFetch('/api/smart-wear/status');
+  assert.equal(unauth.status, 401);
+
+  const reportRes = await apiFetch('/api/smart-wear/action', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { action: 'health_report' },
+  });
+  assert.equal(reportRes.status, 200);
+  assert.equal(reportRes.json?.ok, true);
+  assert.match(reportRes.json?.healthReport?.reportId || '', /^SMART-RPT-[A-Z0-9]+$/);
+  assert.match(reportRes.json?.healthReport?.sha256Digest || '', /^[a-f0-9]{64}$/);
+  assert.equal(reportRes.json?.healthReport?.version, '3.16.0');
+  assert.equal(reportRes.json?.healthReport?.codename, 'Glacia Hematopo');
+  assert.ok(Array.isArray(reportRes.json?.healthReport?.disks));
+
+  const nonRootSched = await apiFetch('/api/smart-wear/action', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { action: 'save_schedule', enabled: true, shortCadence: 'weekly', longCadence: 'monthly' },
+  });
+  assert.equal(nonRootSched.status, 403);
+  assert.equal(nonRootSched.json?.error, 'ROOT_CONTEXT_REQUIRED');
+});
+
+test('35. v3.1.0 SSH-Bastion audit_report allows non-root SHA-256 export & enforces root RBAC on harden_ssh_dropin', async () => {
+  const unauth = await apiFetch('/api/ssh-bastion/status');
+  assert.equal(unauth.status, 401);
+
+  const reportRes = await apiFetch('/api/ssh-bastion/action', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { action: 'audit_report' },
+  });
+  assert.equal(reportRes.status, 200);
+  assert.equal(reportRes.json?.ok, true);
+  assert.match(reportRes.json?.auditReport?.reportId || '', /^SSH-AUDIT-[A-Z0-9]+$/);
+  assert.match(reportRes.json?.auditReport?.sha256Digest || '', /^[a-f0-9]{64}$/);
+  assert.equal(typeof reportRes.json?.auditReport?.auditScore, 'number');
+  assert.equal(reportRes.json?.auditReport?.version, '3.16.0');
+  assert.equal(reportRes.json?.auditReport?.codename, 'Glacia Hematopo');
+
+  const nonRootHarden = await apiFetch('/api/ssh-bastion/action', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { action: 'harden_ssh_dropin', enable: true },
+  });
+  assert.equal(nonRootHarden.status, 403);
+  assert.equal(nonRootHarden.json?.error, 'ROOT_CONTEXT_REQUIRED');
+});
+
+test('36. v3.2.0 Live I/O Detective io_report allows non-root SHA-256 export & enforces root RBAC on close_smb_pid', async () => {
+  const unauth = await apiFetch('/api/io-detective/status');
+  assert.equal(unauth.status, 401);
+
+  const reportRes = await apiFetch('/api/io-detective/action', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { action: 'io_report' },
+  });
+  assert.equal(reportRes.status, 200);
+  assert.equal(reportRes.json?.ok, true);
+  assert.match(reportRes.json?.ioReport?.reportId || '', /^io-[a-z0-9]+$/);
+  assert.match(reportRes.json?.ioReport?.sha256Digest || '', /^[a-f0-9]{64}$/);
+  assert.equal(reportRes.json?.ioReport?.version, '3.16.0');
+  assert.equal(reportRes.json?.ioReport?.codename, 'Glacia Hematopo');
+  assert.equal(typeof reportRes.json?.ioReport?.smbSessionCount, 'number');
+
+  const nonRootKill = await apiFetch('/api/io-detective/action', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { action: 'close_smb_pid', pid: 999999 },
+  });
+  assert.equal(nonRootKill.status, 403);
+  assert.equal(nonRootKill.json?.error, 'ROOT_CONTEXT_REQUIRED');
+});
+
+test('37. v3.2.0 Live WebGUI Updater integrity_check allows non-root SHA-256 check & enforces root RBAC on rollback', async () => {
+  const unauth = await apiFetch('/api/webui-updater/status');
+  assert.equal(unauth.status, 401);
+
+  const chkRes = await apiFetch('/api/webui-updater/action', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { action: 'integrity_check' },
+  });
+  assert.equal(chkRes.status, 200);
+  assert.equal(chkRes.json?.ok, true);
+  assert.match(chkRes.json?.integrityReport?.checkId || '', /^webui-chk-[a-z0-9]+$/);
+  assert.match(chkRes.json?.integrityReport?.sha256Digest || '', /^[a-f0-9]{64}$/);
+  assert.equal(chkRes.json?.integrityReport?.activeVersion, '3.16.0');
+  assert.equal(chkRes.json?.integrityReport?.activeCodename, 'Glacia Hematopo');
+
+  const nonRootRollback = await apiFetch('/api/webui-updater/action', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { action: 'rollback', id: 'rollback-v3.1.0-test.tar.gz' },
+  });
+  assert.equal(nonRootRollback.status, 403);
+  assert.equal(nonRootRollback.json?.error, 'ROOT_CONTEXT_REQUIRED');
+});
+
+test('38. v3.3.0 Hardware Audit hardware_report allows non-root SHA-256 export & Enclosure LED enforces root RBAC', async () => {
+  const unauth = await apiFetch('/api/hardware-audit/status');
+  assert.equal(unauth.status, 401);
+
+  const rptRes = await apiFetch('/api/hardware-audit/bundle', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { action: 'hardware_report', redactIps: true },
+  });
+  assert.equal(rptRes.status, 200);
+  assert.equal(rptRes.json?.ok, true);
+  assert.match(rptRes.json?.hardwareReport?.reportId || '', /^HWAUDIT-\d{8}-[A-F0-9]{6}$/);
+  assert.match(rptRes.json?.hardwareReport?.sha256 || '', /^[a-f0-9]{64}$/);
+  assert.equal(rptRes.json?.hardwareReport?.version, '3.16.0');
+  assert.equal(rptRes.json?.hardwareReport?.codename, 'Glacia Hematopo');
+  assert.match(rptRes.json?.hardwareReport?.reportText || '', /ArctisOS NAS v3\.16\.0 \(Glacia Hematopo\)/);
+
+  const nonRootLed = await apiFetch('/api/enclosure-bmc/led', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { devicePath: '/dev/sda', ledState: 'locate' },
+  });
+  assert.equal(nonRootLed.status, 403);
+  assert.equal(nonRootLed.json?.error, 'ROOT_CONTEXT_REQUIRED');
+});
+
+test('39. v3.3.0 Bit-Rot Guard integrity_report allows non-root SHA-256 export & enforces root RBAC on seal/repair', async () => {
+  const unauth = await apiFetch('/api/bitrot-guard/status');
+  assert.equal(unauth.status, 401);
+
+  const rptRes = await apiFetch('/api/bitrot-guard/scan', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { action: 'integrity_report' },
+  });
+  assert.equal(rptRes.status, 200);
+  assert.equal(rptRes.json?.ok, true);
+  assert.match(rptRes.json?.integrityReport?.reportId || '', /^BITROT-\d{8}-[A-F0-9]{6}$/);
+  assert.match(rptRes.json?.integrityReport?.sha256 || '', /^[a-f0-9]{64}$/);
+  assert.equal(rptRes.json?.integrityReport?.version, '3.16.0');
+  assert.equal(rptRes.json?.integrityReport?.codename, 'Glacia Hematopo');
+  assert.match(rptRes.json?.integrityReport?.reportText || '', /ArctisOS NAS v3\.16\.0 \(Glacia Hematopo\)/);
+
+  const nonRootSeal = await apiFetch('/api/bitrot-guard/scan', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { action: 'seal' },
+  });
+  assert.equal(nonRootSeal.status, 403);
+  assert.equal(nonRootSeal.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const nonRootRepair = await apiFetch('/api/bitrot-guard/scan', {
+    method: 'POST',
+    token: nonRootToken,
+    body: { action: 'repair' },
+  });
+  assert.equal(nonRootRepair.status, 403);
+  assert.equal(nonRootRepair.json?.error, 'ROOT_CONTEXT_REQUIRED');
+});
+
+test('40. v2.99.0 Zero-Trust active session inventory & revoke-others RBAC without token leakage', async () => {
+  const unauth = await apiFetch('/api/hardware-2fa/sessions');
+  assert.equal(unauth.status, 401);
+
+  const listRes = await apiFetch('/api/hardware-2fa/sessions', { token: adminToken });
+  assert.equal(listRes.status, 200);
+  assert.equal(listRes.json?.ok, true);
+  assert.ok(Array.isArray(listRes.json?.sessions) && listRes.json.sessions.length >= 2);
+  assert.ok(listRes.json.sessions.some((s) => s.isCurrent === true));
+  // Ensure raw bearer tokens are NEVER exposed in the API payload
+  const rawPayload = JSON.stringify(listRes.json);
+  assert.ok(!rawPayload.includes(adminToken), 'Admin bearer token must never be leaked');
+  assert.ok(!rawPayload.includes(nonRootToken), 'Non-root bearer token must never be leaked');
+
+  // Non-root cannot revoke other sessions
+  const nonRootRevoke = await apiFetch('/api/hardware-2fa/sessions/revoke-others', {
+    method: 'POST',
+    token: nonRootToken,
+    body: {},
+  });
+  assert.equal(nonRootRevoke.status, 403);
+  assert.equal(nonRootRevoke.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  // Root revokes all other sessions while keeping its own active
+  const revokeOk = await apiFetch('/api/hardware-2fa/sessions/revoke-others', {
+    method: 'POST',
+    token: adminToken,
+    body: {},
+  });
+  assert.equal(revokeOk.status, 200);
+  assert.equal(revokeOk.json?.ok, true);
+  assert.ok(revokeOk.json?.revokedCount >= 1);
+  assert.equal(revokeOk.json?.remainingCount, 1);
+
+  // Revoked non-root session must now get 401, while adminToken remains valid (200)
+  const revokedCheck = await apiFetch('/api/hardware-2fa/sessions', { token: nonRootToken });
+  assert.equal(revokedCheck.status, 401);
+  const adminStillValid = await apiFetch('/api/hardware-2fa/sessions', { token: adminToken });
+  assert.equal(adminStillValid.status, 200);
+  assert.equal(adminStillValid.json?.sessions?.length, 1);
+});
+
+test('41. Default login performs root (sudo -i) elevation with the same password unless rootContext: false', async () => {
+  // Login omitting rootContext & sudoPassword must default to rootContext: true using the same passcode
+  const defaultRootLogin = await apiFetch('/api/auth/login', {
+    method: 'POST',
+    body: {
+      passcode: 'TestPass#2026!',
+    },
+  });
+  assert.equal(defaultRootLogin.status, 200, `Expected 200 on default login, got ${defaultRootLogin.status}: ${defaultRootLogin.text}`);
+  assert.equal(defaultRootLogin.json?.ok, true);
+  assert.equal(defaultRootLogin.json?.rootContext, true);
+  assert.ok(typeof defaultRootLogin.json?.token === 'string' && defaultRootLogin.json.token.length >= 24);
+
+  // Privileged action must succeed immediately with the default root token
+  const privRes = await apiFetch('/api/jobs/action', {
+    method: 'POST',
+    token: defaultRootLogin.json.token,
+    body: { action: 'clear_finished' },
+  });
+  assert.equal(privRes.status, 200);
+
+  // Dropping rootContext via /api/auth/elevate and re-elevating using only passcode (same password)
+  const dropRes = await apiFetch('/api/auth/elevate', {
+    method: 'POST',
+    token: defaultRootLogin.json.token,
+    body: { rootContext: false },
+  });
+  assert.equal(dropRes.status, 200);
+  assert.equal(dropRes.json?.rootContext, false);
+
+  const reElevateRes = await apiFetch('/api/auth/elevate', {
+    method: 'POST',
+    token: defaultRootLogin.json.token,
+    body: { rootContext: true, passcode: 'TestPass#2026!' },
+  });
+  assert.equal(reElevateRes.status, 200);
+  assert.equal(reElevateRes.json?.rootContext, true);
+});
+
+test('42. v3.12.0 Glacia Mergulo: Desktop Circle Dock state sync & SHA-256 Evidence Vault persistence + root RBAC', async () => {
+  const unauthDock = await apiFetch('/api/circle-dock/state');
+  assert.equal(unauthDock.status, 401);
+  const unauthVault = await apiFetch('/api/evidence-vault/list');
+  assert.equal(unauthVault.status, 401);
+
+  // Fresh non-root token for RBAC verification
+  const stdLogin = await apiFetch('/api/auth/login', {
+    method: 'POST',
+    body: { passcode: 'TestPass#2026!', rootContext: false },
+  });
+  assert.equal(stdLogin.status, 200);
+  const stdToken = stdLogin.json.token;
+
+  // Circle Dock GET & POST state persistence
+  const dockGet = await apiFetch('/api/circle-dock/state', { token: stdToken });
+  assert.equal(dockGet.status, 200);
+  assert.equal(dockGet.json?.ok, true);
+  assert.equal(dockGet.json?.version, '3.16.0');
+  assert.equal(dockGet.json?.codename, 'Glacia Hematopo');
+
+  const dockSave = await apiFetch('/api/circle-dock/state', {
+    method: 'POST',
+    token: stdToken,
+    body: {
+      mode: 'recent',
+      xPct: 68,
+      yPct: 48,
+      rotationDeg: 72,
+      visible: true,
+      collapsed: false,
+      favoriteIds: ['fav-sre-command-center', 'fav-storage'],
+      recentItems: [
+        {
+          id: 'nav-storage',
+          label: 'Speicher & Pools',
+          section: 'storage',
+          visitedAt: '2026-12-24T10:00:00.000Z',
+          hits: 5,
+        },
+      ],
+    },
+  });
+  assert.equal(dockSave.status, 200);
+  assert.equal(dockSave.json?.state?.mode, 'recent');
+  assert.equal(dockSave.json?.state?.rotationDeg, 72);
+  assert.equal(dockSave.json?.state?.xPct, 68);
+
+  const dockReload = await apiFetch('/api/circle-dock/state', { token: stdToken });
+  assert.equal(dockReload.status, 200);
+  assert.equal(dockReload.json?.state?.rotationDeg, 72);
+
+  // Evidence Vault record, verify, export_bundle & root-only delete
+  const recRes = await apiFetch('/api/evidence-vault/action', {
+    method: 'POST',
+    token: stdToken,
+    body: {
+      action: 'record',
+      kind: 'sla-ledger',
+      title: 'SLA-Prüfbericht 30T',
+      filename: 'arctisos-sla-30d.txt',
+      summary: '99.98% Verfügbarkeit',
+      contentText: 'ArctisOS NAS v3.12.0 (Glacia Mergulo) SLA-Nachweis OK',
+    },
+  });
+  assert.equal(recRes.status, 200);
+  assert.equal(recRes.json?.ok, true);
+  assert.match(recRes.json?.entry?.sha256 || '', /^[a-f0-9]{64}$/);
+  const recId = recRes.json.entry.id;
+
+  const verifyRes = await apiFetch('/api/evidence-vault/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'verify', id: recId },
+  });
+  assert.equal(verifyRes.status, 200);
+  assert.equal(verifyRes.json?.verified, true);
+
+  const bundleRes = await apiFetch('/api/evidence-vault/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'export_bundle' },
+  });
+  assert.equal(bundleRes.status, 200);
+  assert.match(bundleRes.json?.sha256 || '', /^[a-f0-9]{64}$/);
+
+  const nonRootDel = await apiFetch('/api/evidence-vault/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'delete', id: recId },
+  });
+  assert.equal(nonRootDel.status, 403);
+  assert.equal(nonRootDel.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const rootDel = await apiFetch('/api/evidence-vault/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'delete', id: recId },
+  });
+  assert.equal(rootDel.status, 200);
+  assert.equal(rootDel.json?.ok, true);
+});
+
+test('43. v3.12.0 Real Arch-Host APIs for DR-Simulator, /etc/arctisos Diff & Fleet Compliance Drift + root RBAC', async () => {
+  const stdLogin = await apiFetch('/api/auth/login', {
+    method: 'POST',
+    body: { passcode: 'TestPass#2026!', rootContext: false },
+  });
+  assert.equal(stdLogin.status, 200);
+  const stdToken = stdLogin.json.token;
+
+  // 1. DR-Simulator status & SHA-256 report + root RBAC
+  const drStatus = await apiFetch('/api/dr-simulator/status', { token: stdToken });
+  assert.equal(drStatus.status, 200);
+  assert.equal(drStatus.json?.version, '3.16.0');
+  assert.equal(drStatus.json?.codename, 'Glacia Hematopo');
+
+  const drReport = await apiFetch('/api/dr-simulator/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'dr_report', scenarioId: 'boot-nvme-loss' },
+  });
+  assert.equal(drReport.status, 200);
+  assert.match(drReport.json?.sha256 || '', /^[a-f0-9]{64}$/);
+
+  const drNonRootMut = await apiFetch('/api/dr-simulator/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'snapshot_dr_manifest' },
+  });
+  assert.equal(drNonRootMut.status, 403);
+  assert.equal(drNonRootMut.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  // 2. /etc/arctisos Config Diff status, dry_run_validate + root RBAC on create_snapshot
+  const etcStatus = await apiFetch('/api/etc-config-diff/status', { token: stdToken });
+  assert.equal(etcStatus.status, 200);
+  assert.match(etcStatus.json?.liveSha256 || '', /^[a-f0-9]{64}$/);
+
+  const etcDry = await apiFetch('/api/etc-config-diff/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'dry_run_validate' },
+  });
+  assert.equal(etcDry.status, 200);
+  assert.equal(etcDry.json?.ok, true);
+
+  const etcNonRootSnap = await apiFetch('/api/etc-config-diff/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'create_snapshot', label: 'Non-Root Versuch' },
+  });
+  assert.equal(etcNonRootSnap.status, 403);
+  assert.equal(etcNonRootSnap.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const etcRootSnap = await apiFetch('/api/etc-config-diff/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'create_snapshot', label: 'Root-Pre-Upgrade-v312' },
+  });
+  assert.equal(etcRootSnap.status, 200);
+  assert.match(etcRootSnap.json?.snapshot?.sha256 || '', /^[a-f0-9]{64}$/);
+
+  // 3. Fleet Compliance status, fleet_report + root RBAC on register_peer
+  const fleetStatus = await apiFetch('/api/fleet-compliance/status?baseline=studio-production', {
+    token: stdToken,
+  });
+  assert.equal(fleetStatus.status, 200);
+  assert.ok(Array.isArray(fleetStatus.json?.nodes) && fleetStatus.json.nodes.length >= 1);
+
+  const fleetRpt = await apiFetch('/api/fleet-compliance/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'fleet_report', baselineId: 'studio-production' },
+  });
+  assert.equal(fleetRpt.status, 200);
+  assert.match(fleetRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+
+  const fleetNonRootPeer = await apiFetch('/api/fleet-compliance/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'register_peer', hostname: 'arctis-branch-09', endpoint: '10.66.66.99:3000' },
+  });
+  assert.equal(fleetNonRootPeer.status, 403);
+  assert.equal(fleetNonRootPeer.json?.error, 'ROOT_CONTEXT_REQUIRED');
+});
+
+test('44. v3.13.0 Norda Arenario: Circle Dock 2.0 HUD/Stacks/Glass state persistence & v3.13 Evidence Vault kinds', async () => {
+  const stdLogin = await apiFetch('/api/auth/login', {
+    method: 'POST',
+    body: { passcode: 'TestPass#2026!', rootContext: false },
+  });
+  assert.equal(stdLogin.status, 200);
+  const stdToken = stdLogin.json.token;
+
+  const saveRes = await apiFetch('/api/circle-dock/state', {
+    method: 'POST',
+    token: stdToken,
+    body: {
+      mode: 'stacks',
+      hudEnabled: true,
+      glassPreset: 'obsidian',
+      activeSubRingId: 'stack-security',
+      xPct: 76,
+      yPct: 52,
+      rotationDeg: 108,
+      visible: true,
+      collapsed: false,
+      favoriteIds: ['fav-dataset-tree', 'fav-pacman-cve', 'fav-net-composer'],
+    },
+  });
+  assert.equal(saveRes.status, 200);
+  assert.equal(saveRes.json?.ok, true);
+  assert.equal(saveRes.json?.state?.mode, 'stacks');
+  assert.equal(saveRes.json?.state?.hudEnabled, true);
+  assert.equal(saveRes.json?.state?.glassPreset, 'obsidian');
+  assert.equal(saveRes.json?.state?.activeSubRingId, 'stack-security');
+
+  const getRes = await apiFetch('/api/circle-dock/state', { token: stdToken });
+  assert.equal(getRes.status, 200);
+  assert.equal(getRes.json?.version, '3.16.0');
+  assert.equal(getRes.json?.codename, 'Glacia Hematopo');
+  assert.equal(getRes.json?.state?.glassPreset, 'obsidian');
+  assert.equal(getRes.json?.state?.activeSubRingId, 'stack-security');
+
+  // Record a v3.13.0 dataset-tree evidence entry
+  const evRes = await apiFetch('/api/evidence-vault/action', {
+    method: 'POST',
+    token: stdToken,
+    body: {
+      action: 'record',
+      kind: 'dataset-tree',
+      title: 'ZFS/Btrfs Dataset-Baum v3.13.0',
+      filename: 'arctisos-dataset-tree.txt',
+      summary: 'Dataset-Baum & Snapshot-Zeitstrahl verifiziert',
+      contentText: 'ArctisOS NAS v3.13.0 (Norda Arenario) Dataset-Baum OK',
+    },
+  });
+  assert.equal(evRes.status, 200);
+  assert.equal(evRes.json?.entry?.kind, 'dataset-tree');
+  assert.match(evRes.json?.entry?.sha256 || '', /^[a-f0-9]{64}$/);
+});
+
+test('45. v3.13.0 Real Arch-Host APIs for Dataset Tree, Pacman CVE Radar & WireGuard/nftables Composer + root RBAC', async () => {
+  // 1. Unauthenticated access must be rejected (401)
+  assert.equal((await apiFetch('/api/dataset-tree/status')).status, 401);
+  assert.equal((await apiFetch('/api/pacman-cve/status')).status, 401);
+  assert.equal((await apiFetch('/api/net-composer/status')).status, 401);
+
+  const stdLogin = await apiFetch('/api/auth/login', {
+    method: 'POST',
+    body: { passcode: 'TestPass#2026!', rootContext: false },
+  });
+  assert.equal(stdLogin.status, 200);
+  const stdToken = stdLogin.json.token;
+
+  // 2. Dataset Tree status, SHA-256 report + root RBAC on snapshot_dataset
+  const dsStatus = await apiFetch('/api/dataset-tree/status', { token: stdToken });
+  assert.equal(dsStatus.status, 200);
+  assert.equal(dsStatus.json?.version, '3.16.0');
+  assert.equal(dsStatus.json?.codename, 'Glacia Hematopo');
+  assert.ok(Array.isArray(dsStatus.json?.datasets));
+
+  const dsReport = await apiFetch('/api/dataset-tree/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'dataset_report' },
+  });
+  assert.equal(dsReport.status, 200);
+  assert.match(dsReport.json?.sha256 || '', /^[a-f0-9]{64}$/);
+
+  const dsNonRootSnap = await apiFetch('/api/dataset-tree/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'snapshot_dataset', datasetName: 'tank/media', label: 'test-snap' },
+  });
+  assert.equal(dsNonRootSnap.status, 403);
+  assert.equal(dsNonRootSnap.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  // 3. Pacman & CVE Radar status, SHA-256 report + root RBAC on pre_update_snapshot
+  const cveStatus = await apiFetch('/api/pacman-cve/status', { token: stdToken });
+  assert.equal(cveStatus.status, 200);
+  assert.equal(cveStatus.json?.version, '3.16.0');
+  assert.equal(cveStatus.json?.codename, 'Glacia Hematopo');
+  assert.ok(Array.isArray(cveStatus.json?.packages));
+  assert.ok(Array.isArray(cveStatus.json?.preUpdateSnapshots));
+
+  const cveReport = await apiFetch('/api/pacman-cve/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'cve_report' },
+  });
+  assert.equal(cveReport.status, 200);
+  assert.match(cveReport.json?.sha256 || '', /^[a-f0-9]{64}$/);
+
+  const cveNonRootSnap = await apiFetch('/api/pacman-cve/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'pre_update_snapshot', label: 'pre-syu-test' },
+  });
+  assert.equal(cveNonRootSnap.status, 403);
+  assert.equal(cveNonRootSnap.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  // 4. WireGuard & nftables Composer status, SHA-256 report + root RBAC on add_wg_peer & stage_nft_ruleset
+  const netStatus = await apiFetch('/api/net-composer/status', { token: stdToken });
+  assert.equal(netStatus.status, 200);
+  assert.equal(netStatus.json?.version, '3.16.0');
+  assert.equal(netStatus.json?.codename, 'Glacia Hematopo');
+  assert.ok(Array.isArray(netStatus.json?.livePeers));
+  assert.ok(Array.isArray(netStatus.json?.customPeers));
+
+  const netReport = await apiFetch('/api/net-composer/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'composer_report' },
+  });
+  assert.equal(netReport.status, 200);
+  assert.match(netReport.json?.sha256 || '', /^[a-f0-9]{64}$/);
+
+  const netNonRootPeer = await apiFetch('/api/net-composer/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'add_wg_peer', peerName: 'iphone-admin', allowedIp: '10.66.66.42/32' },
+  });
+  assert.equal(netNonRootPeer.status, 403);
+  assert.equal(netNonRootPeer.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const netNonRootStage = await apiFetch('/api/net-composer/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'stage_nft_ruleset', rulesetText: 'table inet arctis_filter { chain input { type filter hook input priority 0; policy drop; } }' },
+  });
+  assert.equal(netNonRootStage.status, 403);
+  assert.equal(netNonRootStage.json?.error, 'ROOT_CONTEXT_REQUIRED');
+});
+
+test('46. v3.14.0 Polusa Cepfo: Desktop Workspace Profiles state persistence & v3.14 Evidence Vault kinds', async () => {
+  assert.equal((await apiFetch('/api/workspace-profiles/state')).status, 401);
+
+  const login = await apiFetch('/api/auth/login', {
+    method: 'POST',
+    body: { passcode: 'TestPass#2026!', rootContext: false },
+  });
+  assert.equal(login.status, 200);
+  const token = login.json.token;
+
+  const postWs = await apiFetch('/api/workspace-profiles/state', {
+    method: 'POST',
+    token,
+    body: {
+      activeProfileId: 'ws-custom-test',
+      profiles: [
+        {
+          id: 'ws-custom-test',
+          name: 'Storage & Syncoid',
+          description: 'Custom Split Layout',
+          primarySection: 'storage',
+          splitSection: 'snapshots',
+          splitRatio: '60-40',
+          dockMode: 'stacks',
+          dockSubRingId: 'stack-storage',
+          dockGlassPreset: 'obsidian',
+          dockHudEnabled: true,
+        },
+      ],
+    },
+  });
+  assert.equal(postWs.status, 200);
+  assert.equal(postWs.json?.version, '3.16.0');
+  assert.equal(postWs.json?.codename, 'Glacia Hematopo');
+  assert.equal(postWs.json?.activeProfileId, 'ws-custom-test');
+
+  const getWs = await apiFetch('/api/workspace-profiles/state', { token });
+  assert.equal(getWs.status, 200);
+  assert.equal(getWs.json?.activeProfileId, 'ws-custom-test');
+  assert.equal(getWs.json?.profiles?.[0]?.name, 'Storage & Syncoid');
+
+  // Record a v3.14.0 zfs-replication evidence entry
+  const evRes = await apiFetch('/api/evidence-vault/action', {
+    method: 'POST',
+    token,
+    body: {
+      action: 'record',
+      kind: 'zfs-replication',
+      title: 'ZFS-Replikation v3.14.0',
+      filename: 'arctisos-zfs-replication-test.txt',
+      summary: '2 aktive Jobs · Syncoid',
+      contentText: 'ArctisOS NAS v3.14.0 (Polusa Cepfo) ZFS-Replikation OK',
+    },
+  });
+  assert.equal(evRes.status, 200);
+  assert.equal(evRes.json?.record?.kind, 'zfs-replication');
+});
+
+test('47. v3.14.0 Real Arch-Host APIs for ZFS Replication, Compose Studio, Backup Drill, Thermal/UPS & Rule Engine + root RBAC', async () => {
+  // 1. Unauthenticated access must be rejected (401)
+  assert.equal((await apiFetch('/api/zfs-replication/status')).status, 401);
+  assert.equal((await apiFetch('/api/compose-studio/status')).status, 401);
+  assert.equal((await apiFetch('/api/backup-drill/status')).status, 401);
+  assert.equal((await apiFetch('/api/thermal-ups/status')).status, 401);
+  assert.equal((await apiFetch('/api/rule-engine/status')).status, 401);
+
+  const stdLogin = await apiFetch('/api/auth/login', {
+    method: 'POST',
+    body: { passcode: 'TestPass#2026!', rootContext: false },
+  });
+  assert.equal(stdLogin.status, 200);
+  const stdToken = stdLogin.json.token;
+  nonRootToken = stdToken;
+
+  // 2. ZFS Replication
+  const replStatus = await apiFetch('/api/zfs-replication/status', { token: stdToken });
+  assert.equal(replStatus.status, 200);
+  assert.equal(replStatus.json?.version, '3.16.0');
+  assert.equal(replStatus.json?.codename, 'Glacia Hematopo');
+  assert.ok(Array.isArray(replStatus.json?.jobs));
+  const replRpt = await apiFetch('/api/zfs-replication/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'sync_report' },
+  });
+  assert.equal(replRpt.status, 200);
+  assert.match(replRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  const replDeny = await apiFetch('/api/zfs-replication/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'trigger_sync', sourceDataset: 'tank/finanzen', targetSpec: 'zfs-sync@offsite:backup/finanzen' },
+  });
+  assert.equal(replDeny.status, 403);
+  assert.equal(replDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  // 3. Docker Compose Studio
+  const compStatus = await apiFetch('/api/compose-studio/status', { token: stdToken });
+  assert.equal(compStatus.status, 200);
+  assert.ok(Array.isArray(compStatus.json?.revisions));
+  const compRpt = await apiFetch('/api/compose-studio/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'compose_report' },
+  });
+  assert.equal(compRpt.status, 200);
+  assert.match(compRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  const compDeny = await apiFetch('/api/compose-studio/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'rollback_stack', stackName: 'media-hub', targetRevision: 'rev-1' },
+  });
+  assert.equal(compDeny.status, 403);
+  assert.equal(compDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  // 4. Backup Restore Drill
+  const drillStatus = await apiFetch('/api/backup-drill/status', { token: stdToken });
+  assert.equal(drillStatus.status, 200);
+  assert.ok(Array.isArray(drillStatus.json?.drills));
+  const drillRpt = await apiFetch('/api/backup-drill/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'drill_report' },
+  });
+  assert.equal(drillRpt.status, 200);
+  assert.match(drillRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  const drillDeny = await apiFetch('/api/backup-drill/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'run_drill', engine: 'zfs-clone', sourceLabel: 'tank/finanzen@latest' },
+  });
+  assert.equal(drillDeny.status, 403);
+  assert.equal(drillDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  // 5. Thermal & UPS Guard
+  const thStatus = await apiFetch('/api/thermal-ups/status', { token: stdToken });
+  assert.equal(thStatus.status, 200);
+  assert.ok(Array.isArray(thStatus.json?.fanCurve?.points));
+  const thRpt = await apiFetch('/api/thermal-ups/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'thermal_report' },
+  });
+  assert.equal(thRpt.status, 200);
+  assert.match(thRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  const thDeny = await apiFetch('/api/thermal-ups/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'save_ups_policy', shutdownBatteryPct: 25, shutdownRuntimeMin: 6 },
+  });
+  assert.equal(thDeny.status, 403);
+  assert.equal(thDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  // 6. If-Then Rule Engine
+  const ruleStatus = await apiFetch('/api/rule-engine/status', { token: stdToken });
+  assert.equal(ruleStatus.status, 200);
+  assert.ok(Array.isArray(ruleStatus.json?.rules));
+  const ruleDry = await apiFetch('/api/rule-engine/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'dry_run', ruleName: 'Pool-Guard', matched: false },
+  });
+  assert.equal(ruleDry.status, 200);
+  const ruleDeny = await apiFetch('/api/rule-engine/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'execute_rule', ruleId: 'rule-pool-guard', ruleName: 'Pool-Guard' },
+  });
+  assert.equal(ruleDeny.status, 403);
+  assert.equal(ruleDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+});
+
+test('48. v3.15.0 Arktika Harlekeno: Desktop Glass Widgets state persistence & v3.15 Evidence Vault kinds', async () => {
+  // Unauthenticated access MUST be rejected
+  const unauth = await apiFetch('/api/desktop-widgets/state');
+  assert.equal(unauth.status, 401);
+
+  const getInitial = await apiFetch('/api/desktop-widgets/state', { token: adminToken });
+  assert.equal(getInitial.status, 200);
+  assert.equal(getInitial.json?.version, '3.16.0');
+  assert.equal(getInitial.json?.codename, 'Glacia Hematopo');
+
+  const postWidgets = await apiFetch('/api/desktop-widgets/state', {
+    method: 'POST',
+    token: adminToken,
+    body: {
+      enabled: true,
+      glassPreset: 'crystal',
+      pinnedSplitTabs: ['dashboard', 'storage', 'docker', 'network'],
+      widgets: [
+        { id: 'storage-health', xPct: 5, yPct: 12, visible: true, compact: false },
+        { id: 'power-thermals', xPct: 5, yPct: 38, visible: true, compact: true },
+      ],
+    },
+  });
+  assert.equal(postWidgets.status, 200);
+  assert.equal(postWidgets.json?.glassPreset, 'crystal');
+  assert.equal(postWidgets.json?.pinnedSplitTabs?.length, 4);
+  assert.equal(postWidgets.json?.widgets?.length, 2);
+
+  // Record a v3.15.0 proxy-acme evidence entry
+  const evRes = await apiFetch('/api/evidence-vault/action', {
+    method: 'POST',
+    token: adminToken,
+    body: {
+      action: 'record',
+      kind: 'proxy-acme',
+      title: 'Reverse-Proxy & ACME Audit v3.15.0',
+      filename: 'proxy-acme-v315.txt',
+      summary: '4 Routen geprüft',
+      contentText: 'ArctisOS NAS v3.15.0 (Arktika Harlekeno) Reverse-Proxy OK',
+    },
+  });
+  assert.equal(evRes.status, 200);
+  assert.equal(evRes.json?.record?.kind, 'proxy-acme');
+});
+
+test('49. v3.15.0 Real Arch-Host APIs for Reverse Proxy/ACME, SMB/NFSv4/S3, RBAC/SFTP, Boot/Journald & Power/Burn-In + root RBAC', async () => {
+  // Reuse non-root standard session from Test 47 to verify 403 ROOT_CONTEXT_REQUIRED without hitting login rate limit
+  const stdToken = nonRootToken;
+  assert.ok(stdToken);
+
+  // 1. Reverse Proxy & ACME-TLS
+  const prxStatus = await apiFetch('/api/proxy-acme/status', { token: stdToken });
+  assert.equal(prxStatus.status, 200);
+  assert.equal(prxStatus.json?.version, '3.16.0');
+  assert.equal(prxStatus.json?.codename, 'Glacia Hematopo');
+  const prxRpt = await apiFetch('/api/proxy-acme/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'proxy_report' },
+  });
+  assert.equal(prxRpt.status, 200);
+  assert.match(prxRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  const prxDeny = await apiFetch('/api/proxy-acme/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'save_route', domain: 'app.lan.local', upstream: '127.0.0.1:8080', scope: 'lan' },
+  });
+  assert.equal(prxDeny.status, 403);
+  assert.equal(prxDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  // Port-3000 WAN guard (must reject even as admin)
+  const port3000Wan = await apiFetch('/api/proxy-acme/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'save_route', domain: 'bad.example.com', upstream: '127.0.0.1:3000', scope: 'wan-rate-limited' },
+  });
+  assert.equal(port3000Wan.status, 400);
+
+  // 2. SMB, NFSv4-ACL & S3 Storage
+  const s3Status = await apiFetch('/api/protocol-s3/status', { token: stdToken });
+  assert.equal(s3Status.status, 200);
+  const s3Rpt = await apiFetch('/api/protocol-s3/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'protocol_report' },
+  });
+  assert.equal(s3Rpt.status, 200);
+  assert.match(s3Rpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  const s3Deny = await apiFetch('/api/protocol-s3/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'create_bucket', bucketName: 'audit-worm', quotaGb: 500, objectLock: true },
+  });
+  assert.equal(s3Deny.status, 403);
+  assert.equal(s3Deny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  // 3. Multi-User RBAC, Time-Bound Shares & SFTP Chroot
+  const rbacStatus = await apiFetch('/api/rbac-sftp/status', { token: stdToken });
+  assert.equal(rbacStatus.status, 200);
+  const rbacRpt = await apiFetch('/api/rbac-sftp/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'rbac_report' },
+  });
+  assert.equal(rbacRpt.status, 200);
+  assert.match(rbacRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  const rbacDeny = await apiFetch('/api/rbac-sftp/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'save_role_member', username: 'ops1', role: 'operator', quotaGb: 500 },
+  });
+  assert.equal(rbacDeny.status, 403);
+  assert.equal(rbacDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  // 4. Systemd Boot Analyzer & Live Journald Correlator
+  const bootStatus = await apiFetch('/api/boot-journal/status', { token: stdToken });
+  assert.equal(bootStatus.status, 200);
+  const bootQuery = await apiFetch('/api/boot-journal/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'query_journal', priority: 'warning' },
+  });
+  assert.equal(bootQuery.status, 200);
+  const bootDeny = await apiFetch('/api/boot-journal/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'restart_unit', unit: 'smbd.service' },
+  });
+  assert.equal(bootDeny.status, 403);
+  assert.equal(bootDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  // 5. Energy, Power Cost & SMART Burn-In Lab
+  const pwrStatus = await apiFetch('/api/power-burnin/status', { token: stdToken });
+  assert.equal(pwrStatus.status, 200);
+  const pwrRpt = await apiFetch('/api/power-burnin/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'power_report' },
+  });
+  assert.equal(pwrRpt.status, 200);
+  assert.match(pwrRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  const pwrDeny = await apiFetch('/api/power-burnin/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'start_burnin', device: '/dev/sda', mode: 'smart-extended' },
+  });
+  assert.equal(pwrDeny.status, 403);
+  assert.equal(pwrDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+});
+
+test('50. v3.16.0 Glacia Hematopo: Unauthenticated 401 checks & new Evidence Vault kinds', async () => {
+  for (const route of [
+    '/api/selfhosted-catalog/status',
+    '/api/vfio-studio/status',
+    '/api/block-target/status',
+    '/api/ha-failover/status',
+    '/api/canary-freeze/status',
+  ]) {
+    const res = await apiFetch(route);
+    assert.equal(res.status, 401, `${route} must require authentication`);
+  }
+
+  for (const kind of ['selfhosted-catalog', 'vfio-studio', 'block-target', 'ha-failover', 'canary-freeze']) {
+    const ev = await apiFetch('/api/evidence-vault/action', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        action: 'record',
+        kind,
+        title: `v3.16.0 ${kind} Audit`,
+        filename: `${kind}-v316.txt`,
+        summary: `Verifiziert für v3.16.0 Glacia Hematopo`,
+        contentText: `ArctisOS NAS v3.16.0 (Glacia Hematopo) ${kind} OK`,
+      },
+    });
+    assert.equal(ev.status, 200);
+    assert.equal(ev.json?.record?.kind, kind);
+  }
+});
+
+test('51. v3.16.0 Real Arch-Host APIs for Self-Hosted App Catalog/GPU, VFIO, Block-Target, HA-Failover & Canary-Freeze + root RBAC + safety guards', async () => {
+  const stdToken = nonRootToken;
+  assert.ok(stdToken);
+
+  // 1. Self-Hosted App Catalog & GPU
+  const catStatus = await apiFetch('/api/selfhosted-catalog/status', { token: stdToken });
+  assert.equal(catStatus.status, 200);
+  assert.equal(catStatus.json?.version, '3.16.0');
+  assert.equal(catStatus.json?.codename, 'Glacia Hematopo');
+  const catRpt = await apiFetch('/api/selfhosted-catalog/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'catalog_report' },
+  });
+  assert.equal(catRpt.status, 200);
+  assert.match(catRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  const catDeny = await apiFetch('/api/selfhosted-catalog/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'deploy_blueprint', appId: 'jellyfin', domain: 'media.lan.local', gpuProfile: 'intel-quicksync' },
+  });
+  assert.equal(catDeny.status, 403);
+  assert.equal(catDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+  const catDeploy = await apiFetch('/api/selfhosted-catalog/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'deploy_blueprint', appId: 'jellyfin', domain: 'media.lan.local', gpuProfile: 'intel-quicksync' },
+  });
+  assert.equal(catDeploy.status, 200);
+  assert.equal(catDeploy.json?.deployment?.appId, 'jellyfin');
+
+  // 2. IOMMU & VFIO Studio + Primary Boot Device Guard
+  const vfioStatus = await apiFetch('/api/vfio-studio/status', { token: stdToken });
+  assert.equal(vfioStatus.status, 200);
+  const vfioRpt = await apiFetch('/api/vfio-studio/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'vfio_report' },
+  });
+  assert.equal(vfioRpt.status, 200);
+  assert.match(vfioRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  const vfioDeny = await apiFetch('/api/vfio-studio/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'stage_vfio_binding', pciAddress: '0000:01:00.0', pciId: '10de:2504', mode: 'vfio-exclusive' },
+  });
+  assert.equal(vfioDeny.status, 403);
+  assert.equal(vfioDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+  const vfioBootGuard = await apiFetch('/api/vfio-studio/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'stage_vfio_binding', pciAddress: '0000:00:02.0', pciId: '8086:a780', mode: 'vfio-exclusive', isPrimaryHostBoot: true },
+  });
+  assert.equal(vfioBootGuard.status, 400);
+
+  // 3. iSCSI & NVMe-oF Block-Storage Target Studio + Mounted ZVOL Guard
+  const blkStatus = await apiFetch('/api/block-target/status', { token: stdToken });
+  assert.equal(blkStatus.status, 200);
+  const blkRpt = await apiFetch('/api/block-target/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'target_report' },
+  });
+  assert.equal(blkRpt.status, 200);
+  assert.match(blkRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  const blkDeny = await apiFetch('/api/block-target/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'save_target', protocol: 'iscsi', qualifier: 'iqn.2026-01.lan.arctis:vm1', backingZvol: '/dev/zvol/tank/vm1', sizeGb: 200 },
+  });
+  assert.equal(blkDeny.status, 403);
+  assert.equal(blkDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+  const blkMountedGuard = await apiFetch('/api/block-target/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'save_target', protocol: 'iscsi', qualifier: 'iqn.2026-01.lan.arctis:bad', backingZvol: '/dev/zvol/tank/bad', currentlyMounted: true },
+  });
+  assert.equal(blkMountedGuard.status, 400);
+
+  // 4. Keepalived-VIP & 2-Node HA Failover Cockpit + Split-Brain Quorum Guard
+  const haStatus = await apiFetch('/api/ha-failover/status', { token: stdToken });
+  assert.equal(haStatus.status, 200);
+  const haRpt = await apiFetch('/api/ha-failover/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'ha_report' },
+  });
+  assert.equal(haRpt.status, 200);
+  assert.match(haRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  const haDeny = await apiFetch('/api/ha-failover/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'run_failover_drill', targetNode: 'arctis-nas-02.lan' },
+  });
+  assert.equal(haDeny.status, 403);
+  assert.equal(haDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+  const haSplitBrainGuard = await apiFetch('/api/ha-failover/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'run_failover_drill', targetNode: 'arctis-nas-02.lan', quorumOnline: false },
+  });
+  assert.equal(haSplitBrainGuard.status, 400);
+
+  // 5. Ransomware-Canary & Snapshot-Freeze Guard + Path Traversal Guard
+  const cnrStatus = await apiFetch('/api/canary-freeze/status', { token: stdToken });
+  assert.equal(cnrStatus.status, 200);
+  const cnrRpt = await apiFetch('/api/canary-freeze/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'canary_report' },
+  });
+  assert.equal(cnrRpt.status, 200);
+  assert.match(cnrRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  const cnrDeny = await apiFetch('/api/canary-freeze/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'trigger_freeze_drill', dataset: 'tank/finanzen' },
+  });
+  assert.equal(cnrDeny.status, 403);
+  assert.equal(cnrDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+  const cnrPathGuard = await apiFetch('/api/canary-freeze/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'deploy_canary', sharePath: '/tank/../etc/shadow' },
+  });
+  assert.equal(cnrPathGuard.status, 400);
+});
+
+
+
+
+
+
+
+

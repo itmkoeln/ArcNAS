@@ -1,0 +1,35 @@
+# Dependencies & build output
+node_modules/
+build/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Generated WebUI distribution bundles (rebuilt automatically via `npm run build`)
+public/arctisos-dist.tar.gz
+public/arctisos-webui-bundle.bin
+public/arctisos-webui-version.json
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Editor, IDE & OS metadata
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+
+# Local tooling / workspace metadata
+.aistudio/

@@ -1,0 +1,6 @@
+{
+  "name": "ArchVault NAS",
+  "description": "Moderne Arch-Linux-NAS-Weboberfläche zur zentralen Verwaltung von ZFS, Btrfs, XFS, SMB3 Multichannel, SFTPS, WireGuard, Docker, SmartCtl, Cloud-Backups, Virtualisierungs-Clients und AD/LDAP/RADIUS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
