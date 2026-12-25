@@ -14232,6 +14232,289 @@ export const runLiveDailyFocusAction = (token: string | null, body: Record<strin
     errorFallback: 'Alltags-Fokus-Aktion fehlgeschlagen.',
   });
 
+// v3.19.0 Arktika Limozo: Snapshot-Diff, Wartungs-Autopilot, Energie/PV & WireGuard-Mesh Flotte
+export interface LiveSnapshotDiffStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  lastDiff: {
+    dataset: string;
+    baseSnapshot: string;
+    targetSnapshot: string;
+    deletedCount: number;
+    modifiedCount: number;
+    addedCount: number;
+    reclaimableMb: number;
+  };
+  restores: Array<{ id: string; snapshot: string; filePath: string; restoreDir: string; restoredAtIso: string }>;
+}
+
+export const fetchLiveSnapshotDiffStatus = (token: string | null) =>
+  apiJsonRequest<LiveSnapshotDiffStatusResponse>('/api/snapshot-diff/status', token, {
+    errorFallback: 'Snapshot-Diff-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveSnapshotDiffAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/snapshot-diff/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Snapshot-Diff-Aktion fehlgeschlagen.',
+  });
+
+export interface LiveMaintenanceAutopilotStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  policy: {
+    enabled: boolean;
+    quietStart: string;
+    quietEnd: string;
+    blockDuringActiveIo: boolean;
+    autoHealLocksAndUnits: boolean;
+    scrubDayOfMonth: number;
+    smartShortWeekday: string;
+    backupVerifyHours: number;
+  };
+  healRuns: Array<{ id: string; checkedChecks: number; remediatedCount: number; status: string; checkedAtIso: string }>;
+}
+
+export const fetchLiveMaintenanceAutopilotStatus = (token: string | null) =>
+  apiJsonRequest<LiveMaintenanceAutopilotStatusResponse>('/api/maintenance-autopilot/status', token, {
+    errorFallback: 'Wartungs-Autopilot-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveMaintenanceAutopilotAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/maintenance-autopilot/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Wartungs-Autopilot-Aktion fehlgeschlagen.',
+  });
+
+export interface LiveEnergyPvStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  policy: {
+    spindownMinutes: number;
+    nvmeApstEnabled: boolean;
+    cpuGovernor: 'powersave' | 'schedutil' | 'ondemand' | 'performance';
+    pvSurplusEnabled: boolean;
+    pvSurplusThresholdW: number;
+    currentPvSurplusW: number;
+    deferScrubUntilPv: boolean;
+    deferBackupUntilPv: boolean;
+    tariffEurPerKwh: number;
+  };
+}
+
+export const fetchLiveEnergyPvStatus = (token: string | null) =>
+  apiJsonRequest<LiveEnergyPvStatusResponse>('/api/energy-pv/status', token, {
+    errorFallback: 'Energie- & PV-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveEnergyPvAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/energy-pv/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Energie- & PV-Aktion fehlgeschlagen.',
+  });
+
+export interface LiveFleetMeshStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  peers: Array<{
+    id: string;
+    name: string;
+    role: 'hub' | 'spoke';
+    wgAddress: string;
+    endpointHost: string;
+    endpointPort: number;
+    version: string;
+    online: boolean;
+    latencyMs: number;
+  }>;
+  rollouts: Array<{
+    id: string;
+    repo: string;
+    releaseTag: string;
+    strategy: 'canary' | 'rolling';
+    haltOnError: boolean;
+    targetPeerCount: number;
+    stagedAtIso: string;
+  }>;
+}
+
+export const fetchLiveFleetMeshStatus = (token: string | null) =>
+  apiJsonRequest<LiveFleetMeshStatusResponse>('/api/fleet-mesh/status', token, {
+    errorFallback: 'WireGuard-Mesh-Flottenstatus konnte nicht geladen werden.',
+  });
+
+export const runLiveFleetMeshAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/fleet-mesh/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'WireGuard-Mesh-Flottenaktion fehlgeschlagen.',
+  });
+
+// v3.20.0 Norda Podicepo: NVMe/PCIe/ZFS-ARC, Local Fulltext Search, Family Quotas, Global Activity Timeline & Mobile Emergency Ops
+export interface LiveHwNvmeZfsStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  tuning: {
+    arcMaxGb: number;
+    arcMinGb: number;
+    primarycache: 'all' | 'metadata' | 'none';
+    l2arcWriteMaxMb: number;
+    l2arcNoprefetch: boolean;
+    prefetchEnabled: boolean;
+  };
+  nvmeDevices: Array<{
+    device: string;
+    model: string;
+    pcieLinkCurrent: string;
+    pcieLinkMax: string;
+    wearPct: number;
+    tbwWrittenTb: number;
+    tbwRatedTb: number;
+    tempC: number;
+    criticalWarning: number;
+  }>;
+  arcHitRatioPct: number;
+}
+
+export const fetchLiveHwNvmeZfsStatus = (token: string | null) =>
+  apiJsonRequest<LiveHwNvmeZfsStatusResponse>('/api/hw-nvme-zfs/status', token, {
+    errorFallback: 'NVMe-/PCIe-/ZFS-ARC-Diagnose konnte nicht geladen werden.',
+  });
+
+export const runLiveHwNvmeZfsAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/hw-nvme-zfs/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'NVMe-/ZFS-ARC-Aktion fehlgeschlagen.',
+  });
+
+export interface LiveLocalSearchStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  scopes: string[];
+  indexedFiles: number;
+  ocrEnabled: boolean;
+  exifEnabled: boolean;
+  lastIndexedAtIso: string;
+}
+
+export const fetchLiveLocalSearchStatus = (token: string | null) =>
+  apiJsonRequest<LiveLocalSearchStatusResponse>('/api/local-search/status', token, {
+    errorFallback: 'Lokaler Suchindex-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveLocalSearchAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/local-search/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Lokale Suchindex-Aktion fehlgeschlagen.',
+  });
+
+export interface LiveFamilyQuotasStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  members: Array<{
+    id: string;
+    username: string;
+    role: 'admin' | 'family' | 'team' | 'guest';
+    dataset: string;
+    quotaGb: number;
+    usedGb: number;
+    softLimitPct: number;
+    smbEnabled: boolean;
+  }>;
+}
+
+export const fetchLiveFamilyQuotasStatus = (token: string | null) =>
+  apiJsonRequest<LiveFamilyQuotasStatusResponse>('/api/family-quotas/status', token, {
+    errorFallback: 'Familien- & Team-Kontingente konnten nicht geladen werden.',
+  });
+
+export const runLiveFamilyQuotasAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/family-quotas/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Kontingent-Aktion fehlgeschlagen.',
+  });
+
+export interface LiveActivityTimelineStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  retentionDays: number;
+  events: Array<{
+    id: string;
+    tsIso: string;
+    category: 'storage' | 'security' | 'network' | 'backup' | 'hardware' | 'quota';
+    severity: 'info' | 'warn' | 'critical';
+    actor: string;
+    summary: string;
+  }>;
+}
+
+export const fetchLiveActivityTimelineStatus = (token: string | null) =>
+  apiJsonRequest<LiveActivityTimelineStatusResponse>('/api/activity-timeline/status', token, {
+    errorFallback: 'Live-Aktivitäts-Zeitstrahl konnte nicht geladen werden.',
+  });
+
+export const runLiveActivityTimelineAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/activity-timeline/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Zeitstrahl-Aktion fehlgeschlagen.',
+  });
+
+export interface LiveMobileEmergencyStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  smbIsolated: boolean;
+  scrubPaused: boolean;
+  lastAction: { op: string; executedAtIso: string } | null;
+}
+
+export const fetchLiveMobileEmergencyStatus = (token: string | null) =>
+  apiJsonRequest<LiveMobileEmergencyStatusResponse>('/api/mobile-emergency-ops/status', token, {
+    errorFallback: 'Mobiler Notfallstatus konnte nicht geladen werden.',
+  });
+
+export const runLiveMobileEmergencyAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/mobile-emergency-ops/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Mobile Schnellaktion fehlgeschlagen.',
+  });
+
+
+
 
 
 

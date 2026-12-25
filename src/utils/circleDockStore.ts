@@ -555,6 +555,86 @@ export const CIRCLE_DOCK_SUBRINGS: CircleDockSubRing[] = [
         iconKey: 'network',
         kind: 'stack-item',
       },
+      {
+        id: 'ops-snapshot-diff',
+        label: 'Snapshot-Diff & Dateisuche',
+        shortLabel: 'Snap-Diff',
+        description: 'Gelöschte und geänderte Dateien zwischen ZFS/Btrfs-Snapshots finden & wiederherstellen.',
+        section: 'snapshots',
+        customEvent: 'arctis:open-snapshot-diff',
+        iconKey: 'storage',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-maintenance-autopilot',
+        label: 'Wartungs-Autopilot',
+        shortLabel: 'Autopilot',
+        description: 'Autonome Scrubs, SMART-Tests & Selbstheilung mit Ruhezeiten und I/O-Schutz.',
+        section: 'system',
+        customEvent: 'arctis:open-maintenance-autopilot',
+        iconKey: 'shield',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-energy-pv',
+        label: 'Energie, Spindown & PV',
+        shortLabel: 'Energie/PV',
+        description: 'HDD-Spindown, NVMe APST, CPU-Governor & Solar-PV-Überschuss-Laststeuerung.',
+        section: 'sensors',
+        customEvent: 'arctis:open-energy-pv',
+        iconKey: 'sensors',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-fleet-mesh',
+        label: 'WireGuard-Mesh Flotte',
+        shortLabel: 'Mesh-Flotte',
+        description: 'Multi-NAS WireGuard-Mesh überwachen und zentral per Canary/Rolling patchen.',
+        section: 'network',
+        customEvent: 'arctis:open-fleet-mesh',
+        iconKey: 'network',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-hw-nvme-zfs',
+        label: 'NVMe, PCIe & ZFS-ARC',
+        shortLabel: 'NVMe/ARC',
+        description: 'NVMe SMART-Wear/TBW, PCIe-Link-Breiten & ZFS-ARC-Tuning im Detail prüfen.',
+        section: 'smartctl',
+        customEvent: 'arctis:open-hw-nvme-zfs',
+        iconKey: 'sensors',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-local-search',
+        label: 'Lokale Volltextsuche',
+        shortLabel: 'Volltext',
+        description: 'Offline OCR/EXIF-Suche über Fotos, PDFs und SMB-Freigaben.',
+        section: 'files',
+        customEvent: 'arctis:open-local-search',
+        iconKey: 'files',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-family-quotas',
+        label: 'Familien- & Team-Kontingente',
+        shortLabel: 'Kontingente',
+        description: 'Rollenbasierte ZFS/Btrfs-Speicherlimits mit Soft-Limit-Warnung verwalten.',
+        section: 'shares',
+        customEvent: 'arctis:open-family-quotas',
+        iconKey: 'users',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-activity-timeline',
+        label: 'Live-Aktivitäts-Zeitstrahl',
+        shortLabel: 'Zeitstrahl',
+        description: 'Globaler Echtzeit- und Audit-Zeitstrahl für Speicher, Hardware & Sicherheit.',
+        section: 'operations',
+        customEvent: 'arctis:open-activity-timeline',
+        iconKey: 'sla',
+        kind: 'stack-item',
+      },
     ],
   },
 ];
@@ -758,6 +838,10 @@ export function mapSectionToCircleIcon(
   if (customEvent === 'arctis:open-dataset-tree') return 'tree';
   if (customEvent === 'arctis:open-pacman-cve') return 'cve';
   if (customEvent === 'arctis:open-net-composer') return 'wireguard';
+  if (customEvent === 'arctis:open-hw-nvme-zfs') return 'sensors';
+  if (customEvent === 'arctis:open-local-search') return 'files';
+  if (customEvent === 'arctis:open-family-quotas') return 'users';
+  if (customEvent === 'arctis:open-activity-timeline') return 'sla';
   if (customEvent === 'arctis:toggle-split-view') return 'split';
   switch (section) {
     case 'storage':

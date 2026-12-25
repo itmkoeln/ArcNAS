@@ -2,8 +2,11 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
+  Camera,
   CheckCircle2,
+  Clock,
   Compass,
+  Cpu,
   HardDrive,
   Lock,
   Power,
@@ -13,6 +16,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Smartphone,
+  Wifi,
   X,
 } from 'lucide-react';
 import { NasState } from '../../types/nas';
@@ -20,12 +24,22 @@ import {
   executeHostAction,
   fetchLiveFleetStatus,
   fetchLiveIncidentTimeline,
+  fetchLiveMobileEmergencyStatus,
   FleetStatusResponse,
   LiveConnectionMode,
   LiveIncidentTimelineResponse,
+  LiveMobileEmergencyStatusResponse,
   runLiveBootLifecycleAction,
+  runLiveMobileEmergencyAction,
   runLiveStorageOpsAction,
 } from '../../utils/liveHostClient';
+import {
+  MobileQuickOpId,
+  buildMobileQuickOpsEvidenceReport,
+  evaluateMobileQuickReadiness,
+  validateWolMacAddress,
+} from '../../utils/mobileQuickOpsEngine';
+import { appendEvidenceRecord } from '../../utils/evidenceVaultStore';
 import { PWAInstallButton } from '../PWAInstallButton';
 import { useI18n } from '../../i18n/LanguageContext';
 import type { GuidedWorkflowId } from '../GuidedWorkflowWizardModal';
@@ -68,6 +82,10 @@ export const MobileEmergencyView: React.FC<MobileEmergencyViewProps> = ({
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [incidents, setIncidents] = useState<LiveIncidentTimelineResponse | null>(null);
   const [fleet, setFleet] = useState<FleetStatusResponse | null>(null);
+  const [mobileOps, setMobileOps] = useState<LiveMobileEmergencyStatusResponse | null>(null);
+  const [smbIsolated, setSmbIsolated] = useState(false);
+  const [scrubPaused, setScrubPaused] = useState(false);
+  const [wolMac, setWolMac] = useState('AA:BB:CC:DD:EE:FF');
   const [powerConfirm, setPowerConfirm] = useState<'reboot' | 'shutdown' | null>(null);
   const [confirmHostInput, setConfirmHostInput] = useState('');
   const [drillSummary, setDrillSummary] = useState<string | null>(null);
@@ -75,12 +93,18 @@ export const MobileEmergencyView: React.FC<MobileEmergencyViewProps> = ({
   const refreshLive = useCallback(async () => {
     if (!isLive || !adminToken) return;
     try {
-      const [inc, fl] = await Promise.all([
+      const [inc, fl, mob] = await Promise.all([
         fetchLiveIncidentTimeline(adminToken).catch(() => null),
         fetchLiveFleetStatus(adminToken).catch(() => null),
+        fetchLiveMobileEmergencyStatus(adminToken).catch(() => null),
       ]);
       if (inc) setIncidents(inc);
       if (fl) setFleet(fl);
+      if (mob?.ok) {
+        setMobileOps(mob);
+        setSmbIsolated(Boolean(mob.smbIsolated));
+        setScrubPaused(Boolean(mob.scrubPaused));
+      }
     } catch {
       // Non-fatal in emergency console
     }
@@ -89,6 +113,66 @@ export const MobileEmergencyView: React.FC<MobileEmergencyViewProps> = ({
   useEffect(() => {
     void refreshLive();
   }, [refreshLive]);
+
+  const readiness = evaluateMobileQuickReadiness(state, smbIsolated, scrubPaused);
+
+  const handleMobileQuickOp = async (op: MobileQuickOpId) => {
+    if (op === 'wol_wake' && !validateWolMacAddress(wolMac)) {
+      onNotify('Ungültige MAC-Adresse für Wake-on-LAN (Format AA:BB:CC:DD:EE:FF).');
+      return;
+    }
+    if (!isLive) {
+      if (op === 'smb_panic_isolate') {
+        const next = !smbIsolated;
+        setSmbIsolated(next);
+        onNotify(next ? 'SMB-Notfall-Isolierung aktiviert (Vorschau).' : 'SMB-Isolierung aufgehoben (Vorschau).');
+      } else if (op === 'scrub_pause_toggle') {
+        const next = !scrubPaused;
+        setScrubPaused(next);
+        onNotify(next ? 'ZFS-Scrub pausiert (Vorschau).' : 'ZFS-Scrub fortgesetzt (Vorschau).');
+      } else if (op === 'quick_snapshot') {
+        onNotify(`Sofort-Snapshot für ${firstZfsPool?.name || 'tank'} ausgelöst (Vorschau).`);
+      } else if (op === 'wol_wake') {
+        onNotify(`Wake-on-LAN Magic Packet an ${wolMac.trim()} gesendet (Vorschau).`);
+      }
+      return;
+    }
+    if (!adminToken) {
+      onRequireAuth?.();
+      return;
+    }
+    setBusyKey(`mob-${op}`);
+    try {
+      const payload: Record<string, unknown> = { action: 'trigger_quick_action', op };
+      if (op === 'wol_wake') payload.macAddress = wolMac.trim();
+      if (op === 'quick_snapshot' && firstZfsPool) payload.pool = firstZfsPool.name;
+      const res = await runLiveMobileEmergencyAction(adminToken, payload);
+      const nextState = (res.state || {}) as { smbIsolated?: boolean; scrubPaused?: boolean };
+      if (typeof nextState.smbIsolated === 'boolean') setSmbIsolated(nextState.smbIsolated);
+      if (typeof nextState.scrubPaused === 'boolean') setScrubPaused(nextState.scrubPaused);
+      onNotify(String(res.message || `Mobile Schnellaktion ${op} ausgeführt.`));
+      void refreshLive();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Mobile Schnellaktion fehlgeschlagen.';
+      if (msg === 'AUTH_REQUIRED' || msg === 'ROOT_CONTEXT_REQUIRED') onRequireAuth?.();
+      else onNotify(msg);
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  const handleArchiveMobileReadiness = () => {
+    const report = buildMobileQuickOpsEvidenceReport(state.hostname, readiness);
+    appendEvidenceRecord({
+      kind: 'mobile-quick-ops',
+      title: `Mobile Notfall-Bereitschaft (${state.hostname})`,
+      hostname: state.hostname,
+      filename: report.filename,
+      summary: `${readiness.overallLabel} · ${readiness.onlinePools}/${readiness.totalPools} Pools · Max ${readiness.maxDiskTempC} °C`,
+      contentText: report.text,
+    });
+    onNotify(`Mobiler Notfall-Nachweis mit SHA-256 ${report.sha256.slice(0, 12)}… archiviert.`);
+  };
 
   const handleServiceAction = async (unit: string, action: 'restart' | 'stop' | 'start') => {
     if (!isLive) {
@@ -408,6 +492,120 @@ export const MobileEmergencyView: React.FC<MobileEmergencyViewProps> = ({
                   <span>{drillSummary}</span>
                 </div>
               )}
+            </div>
+
+            {/* v3.20.0 Touch-Schnellsteuerung & Tiefendiagnose-Direktzugriff */}
+            <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0A0A0A] p-4 lg:p-5 space-y-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <h2 className="text-sm font-semibold">Mobile Schnellsteuerung &amp; Notfall-Isolierung</h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums mt-0.5">
+                    {readiness.overallLabel} · Max. {readiness.maxDiskTempC} °C
+                    {mobileOps?.lastAction ? ` · Letzte Aktion: ${mobileOps.lastAction.op}` : ''}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => window.dispatchEvent(new CustomEvent('arctis:open-hw-nvme-zfs'))}
+                    className="min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-white/15 text-xs font-medium inline-flex items-center gap-1.5 hover:bg-slate-100 dark:hover:bg-white/10 whitespace-nowrap"
+                  >
+                    <Cpu className="w-3.5 h-3.5 text-sky-500" />
+                    NVMe &amp; ZFS-ARC
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => window.dispatchEvent(new CustomEvent('arctis:open-activity-timeline'))}
+                    className="min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-white/15 text-xs font-medium inline-flex items-center gap-1.5 hover:bg-slate-100 dark:hover:bg-white/10 whitespace-nowrap"
+                  >
+                    <Clock className="w-3.5 h-3.5 text-emerald-500" />
+                    Live-Zeitstrahl
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleArchiveMobileReadiness}
+                    className="min-h-[44px] px-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-black text-xs font-semibold inline-flex items-center gap-1.5 hover:opacity-90 whitespace-nowrap"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    SHA-256 Nachweis
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                <button
+                  type="button"
+                  disabled={busyKey === 'mob-quick_snapshot'}
+                  onClick={() => void handleMobileQuickOp('quick_snapshot')}
+                  className="min-h-[48px] px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/10 text-left flex items-center gap-2.5 transition-colors"
+                >
+                  <Camera className="w-4 h-4 text-sky-500 shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold truncate">Sofort-Snapshot</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      {firstZfsPool ? `Sicherung ${firstZfsPool.name}` : 'ZFS Pool sichern'}
+                    </div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={busyKey === 'mob-smb_panic_isolate'}
+                  onClick={() => void handleMobileQuickOp('smb_panic_isolate')}
+                  className={`min-h-[48px] px-3.5 py-2.5 rounded-xl border text-left flex items-center gap-2.5 transition-colors ${
+                    smbIsolated
+                      ? 'border-rose-500 bg-rose-500/20 text-rose-700 dark:text-rose-200'
+                      : 'border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20'
+                  }`}
+                >
+                  <Lock className="w-4 h-4 text-rose-500 shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold truncate">
+                      {smbIsolated ? 'SMB-Isolierung aufheben' : 'SMB-Panik-Isolierung'}
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      {smbIsolated ? 'Freigaben gesperrt' : 'Freigaben sofort sperren'}
+                    </div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={busyKey === 'mob-scrub_pause_toggle'}
+                  onClick={() => void handleMobileQuickOp('scrub_pause_toggle')}
+                  className="min-h-[48px] px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/10 text-left flex items-center gap-2.5 transition-colors"
+                >
+                  <HardDrive className="w-4 h-4 text-amber-500 shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold truncate">
+                      {scrubPaused ? 'Scrub fortsetzen' : 'Scrub pausieren'}
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      {scrubPaused ? 'Aktuell pausiert' : 'I/O-Last sofort senken'}
+                    </div>
+                  </div>
+                </button>
+
+                <div className="flex items-center gap-1.5 min-h-[48px] px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.04]">
+                  <Wifi className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <input
+                    type="text"
+                    value={wolMac}
+                    onChange={(e) => setWolMac(e.target.value)}
+                    aria-label="Wake-on-LAN MAC-Adresse"
+                    placeholder="AA:BB:CC:DD:EE:FF"
+                    className="min-w-0 flex-1 bg-transparent text-xs font-mono text-slate-900 dark:text-white focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    disabled={busyKey === 'mob-wol_wake'}
+                    onClick={() => void handleMobileQuickOp('wol_wake')}
+                    className="min-h-[36px] px-2.5 rounded-lg bg-[#0077e6] text-white text-[11px] font-semibold whitespace-nowrap shrink-0"
+                  >
+                    WoL
+                  </button>
+                </div>
+              </div>
             </div>
 
             {/* Quick Incident Stream Preview */}

@@ -108,6 +108,14 @@ export interface SreCommandCenterModalProps {
       | 'observability-stack'
       | 'zero-trust-siem'
       | 'live-topology'
+      | 'snapshot-diff'
+      | 'maintenance-autopilot'
+      | 'energy-pv'
+      | 'fleet-mesh'
+      | 'hw-nvme-zfs'
+      | 'local-search'
+      | 'family-quotas'
+      | 'activity-timeline'
   ) => void;
   onNotify?: (message: string, type?: 'success' | 'info' | 'warning' | 'error') => void;
   connectionMode?: string;
@@ -1632,6 +1640,150 @@ export const SreCommandCenterModal: React.FC<SreCommandCenterModalProps> = ({
                   className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
                 >
                   Live-Topologie öffnen
+                </button>
+              </div>
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <ShieldCheck className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>Snapshot-Diff &amp; Dateisuche</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    ZFS/Btrfs Snapshot-Unterschiede durchsuchen und gelöschte Dateien sicher mit SHA-256 Nachweis wiederherstellen.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('snapshot-diff')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  Snapshot-Diff öffnen
+                </button>
+              </div>
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <ShieldCheck className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>Wartungs-Autopilot &amp; Ruhezeiten</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    Autonome Scrubs, SMART-Tests und Selbstheilung mit Ruhezeiten-Planer und SMB/KVM I/O-Schutz.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('maintenance-autopilot')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  Autopilot öffnen
+                </button>
+              </div>
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <ShieldCheck className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>Energie, Spindown &amp; PV-Last</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    HDD-Spindown, NVMe APST, CPU-Governor und Solar-PV-Überschuss-Steuerung für stromsparenden NAS-Betrieb.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('energy-pv')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  Energie/PV öffnen
+                </button>
+              </div>
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <ShieldCheck className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>Multi-NAS WireGuard-Mesh</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    Mehrere ArctisOS-Hosts über WireGuard-Mesh prüfen und zentral per Canary-/Rolling-Update aktualisieren.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('fleet-mesh')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  Flotten-Mesh öffnen
+                </button>
+              </div>
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <ShieldCheck className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>NVMe-SMART, PCIe &amp; ZFS-ARC</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    NVMe-Wear/TBW-Prognose, PCIe-Lane-Engpass-Audit und ZFS-ARC-/L2ARC-Feintuning mit modprobe-Export.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('hw-nvme-zfs')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  NVMe &amp; ZFS-ARC öffnen
+                </button>
+              </div>
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <Search className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>Lokale Volltextsuche (OCR/EXIF)</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    100 % lokale Offline-Suche für Fotos, PDFs und Freigaben mit sicherem Bereichs-Reindex.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('local-search')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  Volltextsuche öffnen
+                </button>
+              </div>
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <Users className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>Familien- &amp; Team-Kontingente</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    Rollenbasierte ZFS/Btrfs-Speicherlimits mit Soft-Limit-Warnungen und Schutz vor Admin-Aussperrung.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('family-quotas')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  Kontingente öffnen
+                </button>
+              </div>
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <Activity className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>Live-Aktivitäts-Zeitstrahl</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    Globaler Live-Audit-Stream über Hardware-, Speicher-, Sicherheits- und Kontingent-Ereignisse.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('activity-timeline')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  Zeitstrahl öffnen
                 </button>
               </div>
             </div>

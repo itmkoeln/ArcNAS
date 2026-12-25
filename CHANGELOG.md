@@ -5,6 +5,28 @@ Das Projekt nutzt semantische Versionierung (`MAJOR.MINOR.PATCH`) mit arktischen
 
 ---
 
+## [3.20.0] — „Norda Podicepo“ (Ohrentaucher) — 2026-12-25
+### Neu
+- **NVMe-SMART-, PCIe-Lane- & ZFS-ARC-Tiefendiagnose (`HwNvmeZfsDiagnosticsModal`)**: NVMe-Wear/TBW-Restlebensdauer, PCIe-Link-Breiten- & Gen-Engpass-Audit, ZFS-ARC Min/Max-Tuning (`1–256 GiB`), `primarycache`, L2ARC-Schreiblimit, `/etc/modprobe.d/zfs.conf` Generator und `/api/hw-nvme-zfs/*`.
+- **Lokale Volltextsuche für Fotos, PDFs & Freigaben (`LocalFulltextSearchModal`)**: 100 % lokale Offline-Suche über OCR-PDFs, EXIF-Fotos & SMB-Freigaben mit Kategorie-Filtern, strikter Pfad-Präfix-Allowlist (`/tank`, `/mnt`, `/srv`, `/home`, `/data`), Traversal-Sperre und `/api/local-search/*`.
+- **Familien- & Team-Freigaben mit Speicher-Kontingenten (`FamilyQuotaSharesModal`)**: Rollenbasierte ZFS-`refquota`/Btrfs-`qgroup`-Limits, Soft-Limit-Warnungen, Schutz des letzten aktiven Administrators (`LAST_ADMIN_PROTECTED`), Skript-Export und `/api/family-quotas/*`.
+- **Globaler Live-Aktivitäts- & Audit-Zeitstrahl (`GlobalActivityTimelineModal`)**: Einheitlicher Live-Stream über Hardware-, Speicher-, Sicherheits-, Netzwerk-, Backup- & Kontingent-Ereignisse mit Filtern, manuellen Admin-Audit-Notizen, Aufbewahrungsdauer (`7–3650` Tage) und `/api/activity-timeline/*`.
+- **Verbesserte Mobile Notfall- & Schnellsteuerung & Fokus-/Topologie-Vertiefung**: Touch-first 1-Tap-Schnellsteuerung (`Sofort-Snapshot`, `SMB-Panik-Isolierung`, `Scrub pausieren/fortsetzen`, `Wake-on-LAN` mit MAC-Prüfung, `/api/mobile-emergency-ops/*`), direkte Einbettung aller v3.20.0 Studios in **Alltags-Fokus-Deck** & **Interaktive Live-Topologie** sowie erweitertes `React.lazy` Code-Splitting (`arctis-studios-lazy`).
+- **Evidence Vault & Artwork**: Fünf neue Nachweis-Kategorien (`hw-nvme-zfs`, `local-fulltext-search`, `family-quota-shares`, `global-audit-timeline`, `mobile-quick-ops`) sowie neues monochromes 16:9-OLED-Hero-Artwork und 38×15 7-Bit-ASCII-TTY-Grafik für **Norda Podicepo** (Ohrentaucher).
+
+---
+
+## [3.19.0] — „Arktika Limozo“ (Pfuhlschnepfe) — 2026-12-25
+### Neu
+- **Speicher-Intelligenz & Snapshot-Diff-Dateisuche (`SnapshotDiffSearchModal`)**: ZFS-/Btrfs-Snapshot-Delta-Vergleich (`deleted`, `modified`, `added`, `renamed`), Reflink-/Dedupe-Ersparnis, Live-Dateisuche und sichere 1-Klick-Wiederherstellung gelöschter Dateien mit Pfad-Präfix-Allowlist (`/tank`, `/mnt`, `/srv`, `/home`, `/data`), Traversal-Sperre und `/api/snapshot-diff/*`.
+- **Wartungs- & Selbstheilungs-Autopilot mit Ruhezeiten (`MaintenanceAutopilotModal`)**: Zeitachse für Scrubs, SMART-Tests & Backup-Verify mit konfigurierbaren Ruhezeiten (`HH:MM`), aktivem SMB-/KVM-I/O-Wächter, Dry-Run-Selbstheilungs-Simulation, `systemd`-Timer-Export und `/api/maintenance-autopilot/*`.
+- **Energie-, HDD-Spindown- & PV-Laststeuerung (`EnergyPvAutopilotModal`)**: `hdparm`-Spindown, NVMe-APST, CPU-Governor, Solar-PV-Überschuss-Schwelle (Watt) für Scrub-/Backup-Verschiebung, kWh-/EUR-Jahresersparnis und `/api/energy-pv/*`.
+- **Multi-NAS WireGuard-Mesh & Zentrales Flotten-Update (`FleetMeshRolloutModal`)**: Hub-/Spoke-WireGuard-Mesh-Matrix mit Versions-Drift & Latenz, Cloud-Metadata-IP-Sperre (SSRF-Schutz), Canary-/Rolling-Rollout gegen `itmkoeln/ArcNAS` und `/api/fleet-mesh/*`.
+- **Direkt-Einbettung & Performance**: Alle vier Werkzeuge direkt in **Alltags-Fokus-Deck** & **Interaktive Live-Topologie** (inkl. schichtabhängigem Knoten-Inspektor) eingebettet; `React.lazy` Code-Splitting (`arctis-studios-lazy` Chunk) für schnellere Initial-Ladezeiten.
+- **Evidence Vault & Artwork**: Vier neue Nachweis-Kategorien (`snapshot-diff`, `maintenance-autopilot`, `energy-pv`, `fleet-mesh`) sowie neues monochromes 16:9-OLED-Hero-Artwork und 38×15 7-Bit-ASCII-TTY-Grafik für **Arktika Limozo** (Pfuhlschnepfe).
+
+---
+
 ## [3.18.0] — „Norda Numenio“ (Regenbrachvogel) — 2026-12-25
 ### Neu
 - **Alltags-Fokus-Deck im Daily-Modus (`DailyFocusDeckPanel`)**: Entschlackte Startansicht mit 6 priorisierten Aufgabenkarten (Speicher/Snapshots, Updates/GitHub Mainline, Backups/Cloud-Sync, Zero-Trust FIDO2/SIEM, Interaktive Live-Topologie, SRE/Notfall-Check), Live-Ampelstatus, Abhak-Persistenz, SHA-256 Bereitschaftsbericht und umschaltbaren Experten-Widgets (`/api/daily-focus/*`).

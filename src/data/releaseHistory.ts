@@ -67,6 +67,8 @@ import releaseArktikaHarlekenoImg from '../assets/images/release_arktika_harleke
 import releaseGlaciaHematopoImg from '../assets/images/release_glacia_hematopo_1798185952520.jpg';
 import releasePolusaRisoImg from '../assets/images/release_polusa_riso_1798194781455.jpg';
 import releaseNordaNumenioImg from '../assets/images/release_norda_numenio_1798200373973.jpg';
+import releaseArktikaLimozoImg from '../assets/images/release_arktika_limozo_1798205033206.jpg';
+import releaseNordaPodicepoImg from '../assets/images/release_norda_podicepo_1798207943950.jpg';
 
 const HISTORICAL_RELEASE_THUMBS = import.meta.glob<string>(
   '../assets/images/releases/*.jpg',
@@ -3686,6 +3688,82 @@ const RAW_RELEASES_ASC: ReleaseIterationRaw[] = [
       {
         title:
           'Release-Artwork & TTY-Konsole v3.18.0 „Norda Numenio“ (Regenbrachvogel): Neues monochromes 16:9-OLED-Hero-Artwork, 38×15 7-Bit-ASCII-TTY-Grafik, vollständige Integration in Befehlspalette (Strg+K), Favoriten, Circle Dock 2.0 & SRE-Schaltzentrale sowie aktualisierte 4-Sprachen-Übersetzungen (DE/EN/FR/IT)',
+        category: 'Diagnose & UI',
+      },
+    ],
+  },
+  {
+    version: '3.19.0',
+    codename: 'Arktika Limozo',
+    animalNameDe: 'Pfuhlschnepfe',
+    mascotImage: releaseArktikaLimozoImg,
+    isWidescreenHero: true,
+    date: '25.12.2026',
+    channel: 'Stable',
+    summary:
+      'Feature-Release v3.19.0 „Arktika Limozo“ (Pfuhlschnepfe): Speicher-Intelligenz & Snapshot-Diff-Dateisuche mit 1-Klick-Wiederherstellung gelöschter Dateien, Autonomer Wartungs- & Selbstheilungs-Autopilot mit Ruhezeiten, Energie-/HDD-Spindown- & PV-Laststeuerung, Multi-NAS WireGuard-Mesh & zentrales Flotten-Update (alle vier direkt im Alltags-Fokus-Deck und in der Interaktiven Live-Topologie eingebettet) sowie Navigations-Entschlackung mit React.lazy Code-Splitting für schnellere Ladezeiten.',
+    features: [
+      {
+        title:
+          'Speicher-Intelligenz & Snapshot-Diff-Dateisuche (SnapshotDiffSearchModal): ZFS-/Btrfs-Snapshot-Delta-Vergleich (gelöscht, geändert, neu, umbenannt), Reflink-/Dedupe-Ersparnis, Live-Dateisuche, sichere 1-Klick-Wiederherstellung gelöschter Dateien mit strikter Pfad-Präfix-Allowlist & Traversal-Sperre sowie Live-Host-API (/api/snapshot-diff/*)',
+        category: 'Speicher & ZFS',
+      },
+      {
+        title:
+          'Wartungs- & Selbstheilungs-Autopilot mit Ruhezeiten (MaintenanceAutopilotModal): Zeitachse für Scrubs, SMART-Tests & Backup-Verify mit konfigurierbaren Ruhezeiten (HH:MM), aktivem SMB-/KVM-I/O-Wächter, Dry-Run-Selbstheilungs-Simulation, systemd-Timer-Artefakt sowie Live-Host-API (/api/maintenance-autopilot/*)',
+        category: 'System & Sicherheit',
+      },
+      {
+        title:
+          'Energie-, HDD-Spindown- & PV-Laststeuerung (EnergyPvAutopilotModal): hdparm-Spindown, NVMe-APST, CPU-Governor (powersave/schedutil/ondemand/performance), Solar-PV-Überschuss-Schwelle (Watt) zum Verschieben von Scrubs & Backups, Jahresersparnis in kWh/EUR, Skript-Export sowie Live-Host-API (/api/energy-pv/*)',
+        category: 'System & Sicherheit',
+      },
+      {
+        title:
+          'Multi-NAS WireGuard-Mesh & Zentrales Flotten-Update (FleetMeshRolloutModal): Hub-/Spoke-WireGuard-Mesh-Matrix mit Versions-Drift & Latenz, Cloud-Metadata-IP-Sperre (SSRF-Schutz), Canary-/Rolling-Flotten-Update gegen itmkoeln/ArcNAS mit Halt-on-Error sowie Live-Host-API (/api/fleet-mesh/*)',
+        category: 'Netzwerk & VPN',
+      },
+      {
+        title:
+          'Direkt-Einbettung in Fokus-Deck & Live-Topologie, Lazy-Loading & v3.19.0 Artwork: Alle vier Werkzeuge direkt in DailyFocusDeckPanel & LiveTopologyStudioModal (inkl. schichtabhängiger Knoten-Inspektor-Aktion), React.lazy Code-Splitting (arctis-studios-lazy Chunk) für schnellere Ladezeiten sowie neues 16:9-OLED-Hero-Artwork & 38×15 7-Bit-ASCII-TTY-Grafik für „Arktika Limozo“ (Pfuhlschnepfe)',
+        category: 'Diagnose & UI',
+      },
+    ],
+  },
+  {
+    version: '3.20.0',
+    codename: 'Norda Podicepo',
+    animalNameDe: 'Ohrentaucher',
+    mascotImage: releaseNordaPodicepoImg,
+    isWidescreenHero: true,
+    date: '25.12.2026',
+    channel: 'Stable',
+    summary:
+      'Feature-Release v3.20.0 „Norda Podicepo“ (Ohrentaucher): Hardware-Tiefendiagnose mit NVMe-SMART-Wear/TBW, PCIe-Lane-Engpass-Audit & ZFS-ARC-Tuning, 100 % lokale Volltextsuche für Fotos, PDFs & Freigaben, Familien- & Team-Freigaben mit ZFS/Btrfs-Speicher-Kontingenten, Globaler Live-Aktivitäts- & Audit-Zeitstrahl, verbesserte Mobile Notfall- & Schnellsteuerung sowie vertiefte Fokus-Deck-/Topologie-Einbettung mit erweitertem React.lazy Code-Splitting.',
+    features: [
+      {
+        title:
+          'NVMe-SMART-, PCIe-Lane- & ZFS-ARC-Tiefendiagnose (HwNvmeZfsDiagnosticsModal): NVMe-Verschleiß/TBW-Restlebensdauer, PCIe-Link-Breiten- & Gen-Engpass-Audit, ZFS-ARC Min/Max-Tuning (1–256 GiB), primarycache & L2ARC-Schreiblimit, /etc/modprobe.d/zfs.conf Generator sowie Live-Host-API (/api/hw-nvme-zfs/*)',
+        category: 'Speicher & ZFS',
+      },
+      {
+        title:
+          'Lokale Volltextsuche für Fotos, PDFs & Freigaben (LocalFulltextSearchModal): 100 % lokale Offline-Suche über OCR-PDFs, EXIF-Fotos & SMB-Freigaben mit Kategorie-Filtern, sicherem Bereichs-Reindex (strikt auf /tank, /mnt, /srv, /home, /data begrenzt) sowie Live-Host-API (/api/local-search/*)',
+        category: 'Diagnose & UI',
+      },
+      {
+        title:
+          'Familien- & Team-Freigaben mit Speicher-Kontingenten (FamilyQuotaSharesModal): Rollenbasierte (Admin, Familie, Team, Gast) ZFS-refquota-/Btrfs-qgroup-Limits, Soft-Limit-Warnungen, Schutz des letzten aktiven Administrators, Skript-Export sowie Live-Host-API (/api/family-quotas/*)',
+        category: 'System & Sicherheit',
+      },
+      {
+        title:
+          'Globaler Live-Aktivitäts- & Audit-Zeitstrahl (GlobalActivityTimelineModal): Einheitlicher Live-Stream über Hardware-, Speicher-, Sicherheits-, Netzwerk-, Backup- & Kontingent-Ereignisse mit Kategorie-/Schweregrad-Filtern, manuellen Admin-Audit-Notizen, Aufbewahrungsdauer sowie Live-Host-API (/api/activity-timeline/*)',
+        category: 'System & Sicherheit',
+      },
+      {
+        title:
+          'Verbesserte Mobile Notfall- & Schnellsteuerung, Fokus-Deck-/Topologie-Vertiefung & v3.20.0 Artwork: Touch-first 1-Tap-Schnellsteuerung (Sofort-Snapshot, SMB-Panik-Isolierung, Scrub-Pause, Wake-on-LAN mit MAC-Prüfung, /api/mobile-emergency-ops/*), vertiefte Fokus-Deck-/Topologie-Verknüpfung mit React.lazy Code-Splitting sowie neues monochromes 16:9-OLED-Hero-Artwork & 38×15 7-Bit-ASCII-TTY-Grafik für „Norda Podicepo“ (Ohrentaucher)',
         category: 'Diagnose & UI',
       },
     ],

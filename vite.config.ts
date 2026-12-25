@@ -408,6 +408,24 @@ export default defineConfig(() => {
             if (id.includes('/src/data/')) {
               return 'arctis-catalogs';
             }
+            if (
+              id.includes('SnapshotDiffSearchModal') ||
+              id.includes('MaintenanceAutopilotModal') ||
+              id.includes('EnergyPvAutopilotModal') ||
+              id.includes('FleetMeshRolloutModal') ||
+              id.includes('HwNvmeZfsDiagnosticsModal') ||
+              id.includes('LocalFulltextSearchModal') ||
+              id.includes('FamilyQuotaSharesModal') ||
+              id.includes('GlobalActivityTimelineModal') ||
+              id.includes('LiveTopologyStudioModal') ||
+              id.includes('GithubOtaUpdaterModal') ||
+              id.includes('RcloneCloudSyncModal') ||
+              id.includes('KvmSnapshotStudioModal') ||
+              id.includes('ObservabilityStackModal') ||
+              id.includes('ZeroTrustSiemModal')
+            ) {
+              return 'arctis-studios-lazy';
+            }
             return undefined;
           },
         },

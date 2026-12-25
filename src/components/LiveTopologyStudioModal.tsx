@@ -261,6 +261,37 @@ export const LiveTopologyStudioModal: React.FC<LiveTopologyStudioModalProps> = (
           </div>
         </div>
 
+        {/* v3.19.0 & v3.20.0 Embedded Operational Controls Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-2.5 border-b border-slate-200 dark:border-white/[0.08] bg-slate-50/80 dark:bg-[#060608] text-xs">
+          <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+            Eingebettete Direktsteuerung:
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              { label: 'Snapshot-Diff & Dateisuche', eventName: 'arctis:open-snapshot-diff' },
+              { label: 'Wartungs-Autopilot (22:00–06:30)', eventName: 'arctis:open-maintenance-autopilot' },
+              { label: 'Energie, Spindown & PV', eventName: 'arctis:open-energy-pv' },
+              { label: 'WireGuard-Mesh Flotte', eventName: 'arctis:open-fleet-mesh' },
+              { label: 'NVMe, PCIe & ZFS-ARC', eventName: 'arctis:open-hw-nvme-zfs' },
+              { label: 'Lokale Volltextsuche', eventName: 'arctis:open-local-search' },
+              { label: 'Familien-Kontingente', eventName: 'arctis:open-family-quotas' },
+              { label: 'Live-Zeitstrahl', eventName: 'arctis:open-activity-timeline' },
+            ].map((ctl) => (
+              <button
+                key={ctl.eventName}
+                type="button"
+                onClick={() => {
+                  onClose();
+                  window.dispatchEvent(new CustomEvent(ctl.eventName));
+                }}
+                className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-white/[0.12] bg-white dark:bg-[#0E0E12] text-[11px] font-medium text-slate-800 dark:text-slate-200 hover:border-sky-500/60 transition-colors whitespace-nowrap"
+              >
+                {ctl.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Toolbar: Segmented Layer Filter + Live Search + Zoom */}
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#070709]">
           <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#111114] border border-slate-200/80 dark:border-white/[0.06]">
@@ -603,6 +634,56 @@ export const LiveTopologyStudioModal: React.FC<LiveTopologyStudioModalProps> = (
                       className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 py-2 rounded-lg bg-[#0067C0] dark:bg-[#0078D4] text-white text-xs font-semibold hover:opacity-95 whitespace-nowrap"
                     >
                       <span>Passendes Studio öffnen</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const evMap: Record<TopologyNode['layer'], string> = {
+                          hardware: 'arctis:open-energy-pv',
+                          storage: 'arctis:open-snapshot-diff',
+                          network: 'arctis:open-fleet-mesh',
+                          workload: 'arctis:open-maintenance-autopilot',
+                        };
+                        onClose();
+                        window.dispatchEvent(new CustomEvent(evMap[selectedNode.layer]));
+                      }}
+                      className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 py-2 rounded-lg border border-slate-200 dark:border-white/[0.14] bg-slate-50 dark:bg-[#111115] text-slate-900 dark:text-white text-xs font-medium hover:border-sky-500/60 whitespace-nowrap"
+                    >
+                      <span>
+                        {selectedNode.layer === 'hardware'
+                          ? 'Energie & Spindown für Laufwerk'
+                          : selectedNode.layer === 'storage'
+                            ? 'Snapshot-Diff & Dateisuche öffnen'
+                            : selectedNode.layer === 'network'
+                              ? 'WireGuard-Mesh & Flotten-Update'
+                              : 'Wartungs-Autopilot & Ruhezeiten'}
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const evMapV320: Record<TopologyNode['layer'], string> = {
+                          hardware: 'arctis:open-hw-nvme-zfs',
+                          storage: 'arctis:open-family-quotas',
+                          network: 'arctis:open-local-search',
+                          workload: 'arctis:open-activity-timeline',
+                        };
+                        onClose();
+                        window.dispatchEvent(new CustomEvent(evMapV320[selectedNode.layer]));
+                      }}
+                      className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 py-2 rounded-lg border border-slate-200 dark:border-white/[0.14] bg-slate-50 dark:bg-[#111115] text-slate-900 dark:text-white text-xs font-medium hover:border-sky-500/60 whitespace-nowrap"
+                    >
+                      <span>
+                        {selectedNode.layer === 'hardware'
+                          ? 'NVMe-Wear, PCIe & ZFS-ARC prüfen'
+                          : selectedNode.layer === 'storage'
+                            ? 'Familien- & Team-Kontingente öffnen'
+                            : selectedNode.layer === 'network'
+                              ? 'Lokale Volltextsuche öffnen'
+                              : 'Live-Aktivitäts-Zeitstrahl öffnen'}
+                      </span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>

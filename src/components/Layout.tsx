@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   LayoutGrid,
   Activity,
@@ -114,12 +114,48 @@ import { VfioPassthroughStudioModal } from './VfioPassthroughStudioModal';
 import { BlockTargetStudioModal } from './BlockTargetStudioModal';
 import { HaFailoverCockpitModal } from './HaFailoverCockpitModal';
 import { CanaryFreezeGuardModal } from './CanaryFreezeGuardModal';
-import { GithubOtaUpdaterModal } from './GithubOtaUpdaterModal';
-import { RcloneCloudSyncModal } from './RcloneCloudSyncModal';
-import { KvmSnapshotStudioModal } from './KvmSnapshotStudioModal';
-import { ObservabilityStackModal } from './ObservabilityStackModal';
-import { ZeroTrustSiemModal } from './ZeroTrustSiemModal';
-import { LiveTopologyStudioModal } from './LiveTopologyStudioModal';
+const GithubOtaUpdaterModal = lazy(() =>
+  import('./GithubOtaUpdaterModal').then((m) => ({ default: m.GithubOtaUpdaterModal }))
+);
+const RcloneCloudSyncModal = lazy(() =>
+  import('./RcloneCloudSyncModal').then((m) => ({ default: m.RcloneCloudSyncModal }))
+);
+const KvmSnapshotStudioModal = lazy(() =>
+  import('./KvmSnapshotStudioModal').then((m) => ({ default: m.KvmSnapshotStudioModal }))
+);
+const ObservabilityStackModal = lazy(() =>
+  import('./ObservabilityStackModal').then((m) => ({ default: m.ObservabilityStackModal }))
+);
+const ZeroTrustSiemModal = lazy(() =>
+  import('./ZeroTrustSiemModal').then((m) => ({ default: m.ZeroTrustSiemModal }))
+);
+const LiveTopologyStudioModal = lazy(() =>
+  import('./LiveTopologyStudioModal').then((m) => ({ default: m.LiveTopologyStudioModal }))
+);
+const SnapshotDiffSearchModal = lazy(() =>
+  import('./SnapshotDiffSearchModal').then((m) => ({ default: m.SnapshotDiffSearchModal }))
+);
+const MaintenanceAutopilotModal = lazy(() =>
+  import('./MaintenanceAutopilotModal').then((m) => ({ default: m.MaintenanceAutopilotModal }))
+);
+const EnergyPvAutopilotModal = lazy(() =>
+  import('./EnergyPvAutopilotModal').then((m) => ({ default: m.EnergyPvAutopilotModal }))
+);
+const FleetMeshRolloutModal = lazy(() =>
+  import('./FleetMeshRolloutModal').then((m) => ({ default: m.FleetMeshRolloutModal }))
+);
+const HwNvmeZfsDiagnosticsModal = lazy(() =>
+  import('./HwNvmeZfsDiagnosticsModal').then((m) => ({ default: m.HwNvmeZfsDiagnosticsModal }))
+);
+const LocalFulltextSearchModal = lazy(() =>
+  import('./LocalFulltextSearchModal').then((m) => ({ default: m.LocalFulltextSearchModal }))
+);
+const FamilyQuotaSharesModal = lazy(() =>
+  import('./FamilyQuotaSharesModal').then((m) => ({ default: m.FamilyQuotaSharesModal }))
+);
+const GlobalActivityTimelineModal = lazy(() =>
+  import('./GlobalActivityTimelineModal').then((m) => ({ default: m.GlobalActivityTimelineModal }))
+);
 import { DesktopGlassWidgets } from './DesktopGlassWidgets';
 import {
   SreCommandCenterModal,
@@ -615,6 +651,14 @@ export const Layout: React.FC<LayoutProps> = ({
   const [observabilityStackModalOpen, setObservabilityStackModalOpen] = useState(false);
   const [zeroTrustSiemModalOpen, setZeroTrustSiemModalOpen] = useState(false);
   const [liveTopologyModalOpen, setLiveTopologyModalOpen] = useState(false);
+  const [snapshotDiffModalOpen, setSnapshotDiffModalOpen] = useState(false);
+  const [maintenanceAutopilotModalOpen, setMaintenanceAutopilotModalOpen] = useState(false);
+  const [energyPvModalOpen, setEnergyPvModalOpen] = useState(false);
+  const [fleetMeshModalOpen, setFleetMeshModalOpen] = useState(false);
+  const [hwNvmeZfsModalOpen, setHwNvmeZfsModalOpen] = useState(false);
+  const [localSearchModalOpen, setLocalSearchModalOpen] = useState(false);
+  const [familyQuotasModalOpen, setFamilyQuotasModalOpen] = useState(false);
+  const [activityTimelineModalOpen, setActivityTimelineModalOpen] = useState(false);
   const [splitRatio, setSplitRatio] = useState<'50-50' | '60-40' | '40-60'>('50-50');
   const [workspaceProfilesState, setWorkspaceProfilesState] = useState<WorkspaceProfilesStoreState>(() =>
     loadWorkspaceProfilesLocal()
@@ -848,6 +892,14 @@ export const Layout: React.FC<LayoutProps> = ({
     const onOpenObservabilityStack = () => setObservabilityStackModalOpen(true);
     const onOpenZeroTrustSiem = () => setZeroTrustSiemModalOpen(true);
     const onOpenLiveTopology = () => setLiveTopologyModalOpen(true);
+    const onOpenSnapshotDiff = () => setSnapshotDiffModalOpen(true);
+    const onOpenMaintenanceAutopilot = () => setMaintenanceAutopilotModalOpen(true);
+    const onOpenEnergyPv = () => setEnergyPvModalOpen(true);
+    const onOpenFleetMesh = () => setFleetMeshModalOpen(true);
+    const onOpenHwNvmeZfs = () => setHwNvmeZfsModalOpen(true);
+    const onOpenLocalSearch = () => setLocalSearchModalOpen(true);
+    const onOpenFamilyQuotas = () => setFamilyQuotasModalOpen(true);
+    const onOpenActivityTimeline = () => setActivityTimelineModalOpen(true);
     const onToggleSplitView = () => {
       if (!onChangeSplitSection) return;
       if (splitSection) {
@@ -896,6 +948,14 @@ export const Layout: React.FC<LayoutProps> = ({
     window.addEventListener('arctis:open-observability-stack', onOpenObservabilityStack);
     window.addEventListener('arctis:open-zero-trust-siem', onOpenZeroTrustSiem);
     window.addEventListener('arctis:open-live-topology', onOpenLiveTopology);
+    window.addEventListener('arctis:open-snapshot-diff', onOpenSnapshotDiff);
+    window.addEventListener('arctis:open-maintenance-autopilot', onOpenMaintenanceAutopilot);
+    window.addEventListener('arctis:open-energy-pv', onOpenEnergyPv);
+    window.addEventListener('arctis:open-fleet-mesh', onOpenFleetMesh);
+    window.addEventListener('arctis:open-hw-nvme-zfs', onOpenHwNvmeZfs);
+    window.addEventListener('arctis:open-local-search', onOpenLocalSearch);
+    window.addEventListener('arctis:open-family-quotas', onOpenFamilyQuotas);
+    window.addEventListener('arctis:open-activity-timeline', onOpenActivityTimeline);
     window.addEventListener('arctis:toggle-split-view', onToggleSplitView);
     return () => {
       window.removeEventListener('arctis:open-handover-passport', onOpenPassport);
@@ -935,6 +995,14 @@ export const Layout: React.FC<LayoutProps> = ({
       window.removeEventListener('arctis:open-observability-stack', onOpenObservabilityStack);
       window.removeEventListener('arctis:open-zero-trust-siem', onOpenZeroTrustSiem);
       window.removeEventListener('arctis:open-live-topology', onOpenLiveTopology);
+      window.removeEventListener('arctis:open-snapshot-diff', onOpenSnapshotDiff);
+      window.removeEventListener('arctis:open-maintenance-autopilot', onOpenMaintenanceAutopilot);
+      window.removeEventListener('arctis:open-energy-pv', onOpenEnergyPv);
+      window.removeEventListener('arctis:open-fleet-mesh', onOpenFleetMesh);
+      window.removeEventListener('arctis:open-hw-nvme-zfs', onOpenHwNvmeZfs);
+      window.removeEventListener('arctis:open-local-search', onOpenLocalSearch);
+      window.removeEventListener('arctis:open-family-quotas', onOpenFamilyQuotas);
+      window.removeEventListener('arctis:open-activity-timeline', onOpenActivityTimeline);
       window.removeEventListener('arctis:toggle-split-view', onToggleSplitView);
     };
   }, [activeSection, splitSection, onChangeSplitSection]);
@@ -1565,6 +1633,30 @@ export const Layout: React.FC<LayoutProps> = ({
     } else if (entry.specialAction === 'open_live_topology') {
       closeAllPopovers();
       setLiveTopologyModalOpen(true);
+    } else if (entry.specialAction === 'open_snapshot_diff') {
+      closeAllPopovers();
+      setSnapshotDiffModalOpen(true);
+    } else if (entry.specialAction === 'open_maintenance_autopilot') {
+      closeAllPopovers();
+      setMaintenanceAutopilotModalOpen(true);
+    } else if (entry.specialAction === 'open_energy_pv') {
+      closeAllPopovers();
+      setEnergyPvModalOpen(true);
+    } else if (entry.specialAction === 'open_fleet_mesh') {
+      closeAllPopovers();
+      setFleetMeshModalOpen(true);
+    } else if (entry.specialAction === 'open_hw_nvme_zfs') {
+      closeAllPopovers();
+      setHwNvmeZfsModalOpen(true);
+    } else if (entry.specialAction === 'open_local_search') {
+      closeAllPopovers();
+      setLocalSearchModalOpen(true);
+    } else if (entry.specialAction === 'open_family_quotas') {
+      closeAllPopovers();
+      setFamilyQuotasModalOpen(true);
+    } else if (entry.specialAction === 'open_activity_timeline') {
+      closeAllPopovers();
+      setActivityTimelineModalOpen(true);
     } else if (entry.specialAction === 'toggle_split_view') {
       closeAllPopovers();
       window.dispatchEvent(new CustomEvent('arctis:toggle-split-view'));
@@ -1606,6 +1698,14 @@ export const Layout: React.FC<LayoutProps> = ({
       open_observability_stack: 'arctis:open-observability-stack',
       open_zero_trust_siem: 'arctis:open-zero-trust-siem',
       open_live_topology: 'arctis:open-live-topology',
+      open_snapshot_diff: 'arctis:open-snapshot-diff',
+      open_maintenance_autopilot: 'arctis:open-maintenance-autopilot',
+      open_energy_pv: 'arctis:open-energy-pv',
+      open_fleet_mesh: 'arctis:open-fleet-mesh',
+      open_hw_nvme_zfs: 'arctis:open-hw-nvme-zfs',
+      open_local_search: 'arctis:open-local-search',
+      open_family_quotas: 'arctis:open-family-quotas',
+      open_activity_timeline: 'arctis:open-activity-timeline',
       toggle_split_view: 'arctis:toggle-split-view',
     };
     const nextDock = recordCircleDockVisit(circleDockState, {
@@ -3894,6 +3994,14 @@ export const Layout: React.FC<LayoutProps> = ({
             else if (tool === 'observability-stack') setObservabilityStackModalOpen(true);
             else if (tool === 'zero-trust-siem') setZeroTrustSiemModalOpen(true);
             else if (tool === 'live-topology') setLiveTopologyModalOpen(true);
+            else if (tool === 'snapshot-diff') setSnapshotDiffModalOpen(true);
+            else if (tool === 'maintenance-autopilot') setMaintenanceAutopilotModalOpen(true);
+            else if (tool === 'energy-pv') setEnergyPvModalOpen(true);
+            else if (tool === 'fleet-mesh') setFleetMeshModalOpen(true);
+            else if (tool === 'hw-nvme-zfs') setHwNvmeZfsModalOpen(true);
+            else if (tool === 'local-search') setLocalSearchModalOpen(true);
+            else if (tool === 'family-quotas') setFamilyQuotasModalOpen(true);
+            else if (tool === 'activity-timeline') setActivityTimelineModalOpen(true);
           }}
           onNotify={onNotify}
         />
@@ -4060,60 +4168,162 @@ export const Layout: React.FC<LayoutProps> = ({
           onNotify={onNotify}
         />
 
-        <GithubOtaUpdaterModal
-          open={githubOtaModalOpen}
-          onClose={() => setGithubOtaModalOpen(false)}
-          nasState={state}
-          connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
-          adminToken={adminToken}
-          onNotify={onNotify}
-        />
+        <Suspense fallback={null}>
+          {githubOtaModalOpen && (
+            <GithubOtaUpdaterModal
+              open={githubOtaModalOpen}
+              onClose={() => setGithubOtaModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
 
-        <RcloneCloudSyncModal
-          open={rcloneCloudModalOpen}
-          onClose={() => setRcloneCloudModalOpen(false)}
-          nasState={state}
-          connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
-          adminToken={adminToken}
-          onNotify={onNotify}
-        />
+          {rcloneCloudModalOpen && (
+            <RcloneCloudSyncModal
+              open={rcloneCloudModalOpen}
+              onClose={() => setRcloneCloudModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
 
-        <KvmSnapshotStudioModal
-          open={kvmSnapshotsModalOpen}
-          onClose={() => setKvmSnapshotsModalOpen(false)}
-          nasState={state}
-          connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
-          adminToken={adminToken}
-          onNotify={onNotify}
-        />
+          {kvmSnapshotsModalOpen && (
+            <KvmSnapshotStudioModal
+              open={kvmSnapshotsModalOpen}
+              onClose={() => setKvmSnapshotsModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
 
-        <ObservabilityStackModal
-          open={observabilityStackModalOpen}
-          onClose={() => setObservabilityStackModalOpen(false)}
-          nasState={state}
-          connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
-          adminToken={adminToken}
-          onNotify={onNotify}
-        />
+          {observabilityStackModalOpen && (
+            <ObservabilityStackModal
+              open={observabilityStackModalOpen}
+              onClose={() => setObservabilityStackModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
 
-        <ZeroTrustSiemModal
-          open={zeroTrustSiemModalOpen}
-          onClose={() => setZeroTrustSiemModalOpen(false)}
-          nasState={state}
-          connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
-          adminToken={adminToken}
-          onNotify={onNotify}
-        />
+          {zeroTrustSiemModalOpen && (
+            <ZeroTrustSiemModal
+              open={zeroTrustSiemModalOpen}
+              onClose={() => setZeroTrustSiemModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
 
-        <LiveTopologyStudioModal
-          open={liveTopologyModalOpen}
-          onClose={() => setLiveTopologyModalOpen(false)}
-          nasState={state}
-          connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
-          adminToken={adminToken}
-          onNavigate={(sec) => launchApp(sec)}
-          onNotify={onNotify}
-        />
+          {liveTopologyModalOpen && (
+            <LiveTopologyStudioModal
+              open={liveTopologyModalOpen}
+              onClose={() => setLiveTopologyModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+              adminToken={adminToken}
+              onNavigate={(sec) => launchApp(sec)}
+              onNotify={onNotify}
+            />
+          )}
+
+          {snapshotDiffModalOpen && (
+            <SnapshotDiffSearchModal
+              open={snapshotDiffModalOpen}
+              onClose={() => setSnapshotDiffModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {maintenanceAutopilotModalOpen && (
+            <MaintenanceAutopilotModal
+              open={maintenanceAutopilotModalOpen}
+              onClose={() => setMaintenanceAutopilotModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {energyPvModalOpen && (
+            <EnergyPvAutopilotModal
+              open={energyPvModalOpen}
+              onClose={() => setEnergyPvModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {fleetMeshModalOpen && (
+            <FleetMeshRolloutModal
+              open={fleetMeshModalOpen}
+              onClose={() => setFleetMeshModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {hwNvmeZfsModalOpen && (
+            <HwNvmeZfsDiagnosticsModal
+              open={hwNvmeZfsModalOpen}
+              onClose={() => setHwNvmeZfsModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {localSearchModalOpen && (
+            <LocalFulltextSearchModal
+              open={localSearchModalOpen}
+              onClose={() => setLocalSearchModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {familyQuotasModalOpen && (
+            <FamilyQuotaSharesModal
+              open={familyQuotasModalOpen}
+              onClose={() => setFamilyQuotasModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {activityTimelineModalOpen && (
+            <GlobalActivityTimelineModal
+              open={activityTimelineModalOpen}
+              onClose={() => setActivityTimelineModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+        </Suspense>
 
         {/* =============================================================== */}
         {/* DSM USER / OPTIONS MENU POPOVER                                 */}

@@ -1,16 +1,30 @@
-# ArctisOS NAS (`v3.18.0` · *Norda Numenio*)
+# ArctisOS NAS (`v3.20.0` · *Norda Podicepo*)
 
-![Version](https://img.shields.io/badge/version-3.18.0-black?style=flat-square)
-![Codename](https://img.shields.io/badge/codename-Norda%20Numenio-111111?style=flat-square)
+![Version](https://img.shields.io/badge/version-3.20.0-black?style=flat-square)
+![Codename](https://img.shields.io/badge/codename-Norda%20Podicepo-111111?style=flat-square)
 ![License: MIT](https://img.shields.io/badge/License-MIT-white?style=flat-square)
 ![Node](https://img.shields.io/badge/node-%3E%3D20-black?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-black?style=flat-square)
 
-**ArctisOS NAS** ist eine moderne Arch-Linux-NAS-Steuerzentrale im True-OLED-Desktop-Design (`#000000`) mit vollwertigem Live-Arch-Host-Backend (`src/server/arctis-server.mjs`), Alltags-Fokus-Deck, Interaktiver Live-Topologie, Circle Dock 2.0, Multi-Tab-Split-View, verschiebbaren Milchglas-Desktop-Widgets, SHA-256 Nachweis-Tresor und 3-Runden Pre-Shipment Release-Audit.
+**ArctisOS NAS** ist eine moderne Arch-Linux-NAS-Steuerzentrale im True-OLED-Desktop-Design (`#000000`) mit vollwertigem Live-Arch-Host-Backend (`src/server/arctis-server.mjs`), NVMe-/PCIe-/ZFS-ARC-Tiefendiagnose, lokaler Volltextsuche, Familien- & Team-Kontingenten, globalem Live-Aktivitäts- & Audit-Zeitstrahl, verbesserter mobiler Notfall-Schnellsteuerung, Alltags-Fokus-Deck, Interaktiver Live-Topologie, Snapshot-Diff-Dateisuche, Wartungs- & Energie/PV-Autopilot, WireGuard-Mesh-Flotten-Update, Circle Dock 2.0, Multi-Tab-Split-View, SHA-256 Nachweis-Tresor und 3-Runden Pre-Shipment Release-Audit.
 
 ---
 
-## Highlights (v3.18.0 „Norda Numenio“ — Regenbrachvogel)
+## Highlights (v3.20.0 „Norda Podicepo“ — Ohrentaucher)
+
+### Hardware-Tiefendiagnose, Lokale Volltextsuche, Kontingente, Audit-Zeitstrahl & Mobile Schnellsteuerung
+- **NVMe-SMART-, PCIe-Lane- & ZFS-ARC-Tiefendiagnose (`HwNvmeZfsDiagnosticsModal`)**: NVMe-Wear/TBW-Restlebensdauer, PCIe-Link-Breiten- & Gen-Engpass-Audit, ZFS-ARC Min/Max-Tuning (`1–256 GiB`), `primarycache`, L2ARC-Schreiblimit, `/etc/modprobe.d/zfs.conf` Generator und SHA-256 Nachweis (`/api/hw-nvme-zfs/*`).
+- **Lokale Volltextsuche für Fotos, PDFs & Freigaben (`LocalFulltextSearchModal`)**: 100 % lokale Offline-Suche über OCR-PDFs, EXIF-Fotos & SMB-Freigaben mit Kategorie-Filtern und pfadgeschütztem Bereichs-Reindex (`/api/local-search/*`).
+- **Familien- & Team-Freigaben mit Speicher-Kontingenten (`FamilyQuotaSharesModal`)**: Rollenbasierte ZFS-`refquota`/Btrfs-`qgroup`-Kontingente, Soft-Limit-Warnungen, Schutz des letzten aktiven Administrators und Skript-Export (`/api/family-quotas/*`).
+- **Globaler Live-Aktivitäts- & Audit-Zeitstrahl (`GlobalActivityTimelineModal`)**: Einheitlicher Echtzeit-Stream über Hardware-, Speicher-, Sicherheits-, Netzwerk-, Backup- & Kontingent-Ereignisse mit Kategorie-/Schweregrad-Filtern, manuellen Admin-Audit-Notizen und Aufbewahrungsdauer (`/api/activity-timeline/*`).
+- **Verbesserte Mobile Notfall- & Schnellsteuerung (`MobileEmergencyView`)**: Touch-first 1-Tap-Sofortaktionen (`Sofort-Snapshot`, `SMB-Panik-Isolierung`, `Scrub pausieren/fortsetzen`, `Wake-on-LAN` mit MAC-Prüfung, `/api/mobile-emergency-ops/*`) sowie direkte Einbettung aller v3.20.0 Studios in **Alltags-Fokus-Deck** und **Interaktive Live-Topologie** mit erweitertem `React.lazy` Code-Splitting (`arctis-studios-lazy`).
+
+### Speicher-Intelligenz, Autopilot, Energie/PV & Multi-NAS WireGuard-Mesh (v3.19.0)
+- **Speicher-Intelligenz & Snapshot-Diff-Dateisuche (`SnapshotDiffSearchModal`)**: ZFS-/Btrfs-Snapshot-Delta-Vergleich (`deleted`, `modified`, `added`, `renamed`), Reflink-/Dedupe-Ersparnis, Live-Dateisuche und sichere 1-Klick-Wiederherstellung gelöschter Dateien mit strikter Pfad-Präfix-Allowlist (`/api/snapshot-diff/*`).
+- **Wartungs- & Selbstheilungs-Autopilot mit Ruhezeiten (`MaintenanceAutopilotModal`)**: Zeitachse für Scrubs, SMART-Tests & Backup-Verify mit konfigurierbaren Ruhezeiten (`HH:MM`), aktivem SMB-/KVM-I/O-Wächter, Dry-Run-Selbstheilungs-Simulation und `systemd`-Timer-Artefakt (`/api/maintenance-autopilot/*`).
+- **Energie-, HDD-Spindown- & PV-Laststeuerung (`EnergyPvAutopilotModal`)**: `hdparm`-Spindown, NVMe-APST, CPU-Governor, Solar-PV-Überschuss-Schwelle (Watt) zum Verschieben von Scrubs/Backups sowie Jahresersparnis in kWh/EUR (`/api/energy-pv/*`).
+- **Multi-NAS WireGuard-Mesh & Zentrales Flotten-Update (`FleetMeshRolloutModal`)**: Hub-/Spoke-WireGuard-Mesh-Matrix mit Versions-Drift & Latenz, Cloud-Metadata-IP-Sperre sowie Canary-/Rolling-Flotten-Update gegen `itmkoeln/ArcNAS` (`/api/fleet-mesh/*`).
+- **Navigations-Entschlackung & schnellere Ladezeiten**: Alle vier Werkzeuge direkt im **Alltags-Fokus-Deck** und in der **Interaktiven Live-Topologie** (inkl. schichtabhängiger Knoten-Inspektor-Aktion) eingebettet; schwere Studios per `React.lazy` Code-Splitting (`arctis-studios-lazy`) erst bei Bedarf geladen.
 
 ### UX-Konsolidierung, Alltags-Fokus-Deck & Interaktive Live-Topologie
 - **Alltags-Fokus-Deck im Daily-Modus (`DailyFocusDeckPanel`)**: 6 priorisierte Aufgabenkarten (Speicher/Snapshots, Updates/GitHub Mainline, Backups/Cloud-Sync, Zero-Trust FIDO2/SIEM, Interaktive Live-Topologie, SRE/Notfall-Check) mit Live-Ampelstatus, Abhak-Persistenz, SHA-256 Bereitschaftsbericht und ausblendbaren Experten-Widgets (`/api/daily-focus/*`).
@@ -88,7 +102,7 @@ Das Repository enthält zwei aufeinander abgestimmte Auslieferungs-Workflows im 
 
 1. **`ArctisOS Mainline Offline ISO Download`** (`.github/workflows/arctisos-iso-download.yml`):
    Baut vollautomatisch im privilegierten Arch-Linux-Docker-Container (`mkarchiso`) eine bootfähige **ArctisOS NAS Mainline Offline-ISO** mit allen Standardvorgaben:
-   - **Version**: automatisch synchron (`v3.18.0` · *Norda Numenio*)
+   - **Version**: automatisch synchron (`v3.20.0` · *Norda Podicepo*)
    - **Kernel**: Arch Linux **Mainline** (`linux`)
    - **Root-Dateisystem**: **Btrfs**
    - **SquashFS-Kompression**: **XZ**

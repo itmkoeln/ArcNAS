@@ -638,6 +638,48 @@ const PHRASE_DICT: Record<string, { en: string; fr: string; it: string }> = {
     fr: 'Préparation Focus quotidien',
     it: 'Prontezza Focus quotidiano',
   },
+  // v3.19.0 Arktika Limozo — Storage Intelligence, Snapshot-Diff, Maintenance, Energy/PV & WireGuard-Mesh Fleet
+  'Speicher-Intelligenz & Snapshot-Diff-Dateisuche': {
+    en: 'Storage Intelligence & Snapshot-Diff File Search',
+    fr: 'Intelligence de stockage et recherche Snapshot-Diff',
+    it: 'Intelligenza storage e ricerca file Snapshot-Diff',
+  },
+  'Wartungs- & Selbstheilungs-Autopilot mit Ruhezeiten': {
+    en: 'Maintenance & Self-Healing Autopilot with Quiet Hours',
+    fr: 'Autopilote de maintenance et d’auto-guérison avec heures calmes',
+    it: 'Autopilota manutenzione e auto-riparazione con ore silenziose',
+  },
+  'Energie-, HDD-Spindown- & PV-Laststeuerung': {
+    en: 'Energy, HDD Spindown & Solar PV Load Control',
+    fr: 'Énergie, mise en veille HDD et pilotage charge PV solaire',
+    it: 'Energia, spindown HDD e controllo carichi FV solare',
+  },
+  'Multi-NAS WireGuard-Mesh & Zentrales Flotten-Update': {
+    en: 'Multi-NAS WireGuard Mesh & Central Fleet Update',
+    fr: 'Maillage WireGuard Multi-NAS et mise à jour de flotte centrale',
+    it: 'Mesh WireGuard Multi-NAS e aggiornamento centrale flotta',
+  },
+  // v3.20.0 Norda Podicepo — NVMe/PCIe/ZFS-ARC, Local Fulltext Search, Family Quotas & Global Activity Timeline
+  'NVMe-SMART-, PCIe-Lane- & ZFS-ARC-Tiefendiagnose': {
+    en: 'NVMe SMART, PCIe Lane & ZFS ARC Deep Diagnostics',
+    fr: 'Diagnostic approfondi NVMe SMART, lignes PCIe et ZFS ARC',
+    it: 'Diagnostica avanzata NVMe SMART, linee PCIe e ZFS ARC',
+  },
+  'Lokale Volltextsuche für Fotos, PDFs & Freigaben': {
+    en: 'Local Full-Text Search for Photos, PDFs & Shares',
+    fr: 'Recherche plein texte locale pour photos, PDF et partages',
+    it: 'Ricerca full-text locale per foto, PDF e condivisioni',
+  },
+  'Familien- & Team-Freigaben mit Speicher-Kontingenten': {
+    en: 'Family & Team Shares with Storage Quotas',
+    fr: 'Partages famille et équipe avec quotas de stockage',
+    it: 'Condivisioni famiglia e team con quote di archiviazione',
+  },
+  'Globaler Live-Aktivitäts- & Audit-Zeitstrahl': {
+    en: 'Global Live Activity & Audit Timeline',
+    fr: 'Chronologie globale d’activité et d’audit en direct',
+    it: 'Cronologia globale attività live e audit',
+  },
 };
 
 // Substring phrase replacements for dynamic German headings / descriptions when lang !== 'de'

@@ -34,6 +34,15 @@ export type EvidenceVaultKind =
   | 'zero-trust-siem'
   | 'live-topology'
   | 'daily-focus'
+  | 'snapshot-diff'
+  | 'maintenance-autopilot'
+  | 'energy-pv'
+  | 'fleet-mesh'
+  | 'hw-nvme-zfs'
+  | 'local-fulltext-search'
+  | 'family-quota-shares'
+  | 'global-audit-timeline'
+  | 'mobile-quick-ops'
   | 'handover-passport'
   | 'custom';
 
@@ -97,6 +106,15 @@ export const EVIDENCE_KIND_LABELS: Record<EvidenceVaultKind, string> = {
   'zero-trust-siem': 'FIDO2, SSH-CA & SIEM-Export',
   'live-topology': 'Interaktive Live-Topologie',
   'daily-focus': 'Alltags-Fokus Bereitschaft',
+  'snapshot-diff': 'Snapshot-Diff & Dateisuche',
+  'maintenance-autopilot': 'Wartungs- & Selbstheilungs-Autopilot',
+  'energy-pv': 'Energie-, Spindown- & PV-Steuerung',
+  'fleet-mesh': 'WireGuard-Mesh & Flotten-Update',
+  'hw-nvme-zfs': 'NVMe SMART, PCIe & ZFS-ARC',
+  'local-fulltext-search': 'Lokale Volltext- & Foto-Suche',
+  'family-quota-shares': 'Familien- & Team-Kontingente',
+  'global-audit-timeline': 'Live-Aktivitäts- & Audit-Zeitstrahl',
+  'mobile-quick-ops': 'Mobile Notfall-Schnellsteuerung',
   'handover-passport': 'Übergabe-Pass',
   custom: 'Archiv-Nachweis',
 };

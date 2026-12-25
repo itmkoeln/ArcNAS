@@ -57,7 +57,15 @@ export type CommandSpecialAction =
   | 'open_kvm_snapshots'
   | 'open_observability_stack'
   | 'open_zero_trust_siem'
-  | 'open_live_topology';
+  | 'open_live_topology'
+  | 'open_snapshot_diff'
+  | 'open_maintenance_autopilot'
+  | 'open_energy_pv'
+  | 'open_fleet_mesh'
+  | 'open_hw_nvme_zfs'
+  | 'open_local_search'
+  | 'open_family_quotas'
+  | 'open_activity_timeline';
 
 export interface CommandCatalogEntry {
   id: string;
@@ -2486,6 +2494,86 @@ export const COMMAND_CATALOG: CommandCatalogEntry[] = [
     target: 'dashboard',
     specialAction: 'open_live_topology',
     keywords: 'topologie live karte graph abhaengigkeiten impact trace speicher pool netzwerk docker kvm vm v3.18.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-snapshot-diff-v3190',
+    kind: 'action',
+    title: 'Speicher-Intelligenz & Snapshot-Diff-Dateisuche',
+    subtitle: 'ZFS/Btrfs Snapshot-Deltas durchsuchen, Reflink-Ersparnis prüfen & gelöschte Dateien direkt wiederherstellen',
+    target: 'snapshots',
+    specialAction: 'open_snapshot_diff',
+    keywords: 'snapshot diff dateisuche geloescht wiederherstellen zfs btrfs reflink dedupe zeitreise v3.19.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-maintenance-autopilot-v3190',
+    kind: 'action',
+    title: 'Wartungs- & Selbstheilungs-Autopilot mit Ruhezeiten',
+    subtitle: 'Geplante Scrubs, SMART-Tests & Backup-Drills mit Ruhezeiten, SMB/KVM I/O-Schutz & Auto-Heal',
+    target: 'system',
+    specialAction: 'open_maintenance_autopilot',
+    keywords: 'wartung autopilot selbstheilung ruhezeit quiet hours scrub smart timer systemd v3.19.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-energy-pv-v3190',
+    kind: 'action',
+    title: 'Energie-, HDD-Spindown- & PV-Laststeuerung',
+    subtitle: 'hdparm Spindown, NVMe APST, CPU-Governor & Solar-PV-Überschuss-Steuerung für Scrubs & Backups',
+    target: 'sensors',
+    specialAction: 'open_energy_pv',
+    keywords: 'energie strom sparen hdd spindown hdparm nvme apst governor pv solar ueberschuss watt v3.19.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-fleet-mesh-v3190',
+    kind: 'action',
+    title: 'Multi-NAS WireGuard-Mesh & Zentrales Flotten-Update',
+    subtitle: 'Mehrere ArctisOS-Hosts über WireGuard-Mesh überwachen und per Canary-/Rolling-Rollout aktualisieren',
+    target: 'network',
+    specialAction: 'open_fleet_mesh',
+    keywords: 'multi nas flotte wireguard mesh peer rollout canary rolling update itmkoeln arcnas v3.19.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-hw-nvme-zfs-v3200',
+    kind: 'action',
+    title: 'NVMe-SMART-, PCIe-Lane- & ZFS-ARC-Tiefendiagnose',
+    subtitle: 'NVMe-Verschleiß/TBW, PCIe-Link-Breiten, ZFS-ARC-Hitrate & /etc/modprobe.d/zfs.conf Tuning',
+    target: 'smartctl',
+    specialAction: 'open_hw_nvme_zfs',
+    keywords: 'nvme smart wear tbw pcie lane gen zfs arc l2arc tuning modprobe diagnose v3.20.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-local-search-v3200',
+    kind: 'action',
+    title: 'Lokale Volltextsuche für Fotos, PDFs & Freigaben',
+    subtitle: '100 % lokale Offline-Suche über OCR-PDFs, EXIF-Fotos & SMB-Freigaben mit Bereichs-Reindex',
+    target: 'files',
+    specialAction: 'open_local_search',
+    keywords: 'volltextsuche ocr pdf fotos exif freigaben smb index lokal suche offline v3.20.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-family-quotas-v3200',
+    kind: 'action',
+    title: 'Familien- & Team-Freigaben mit Speicher-Kontingenten',
+    subtitle: 'Rollenbasierte ZFS/Btrfs-Quotas, Soft-Limit-Warnungen & Admin-Schutz für Familie & Teams',
+    target: 'shares',
+    specialAction: 'open_family_quotas',
+    keywords: 'familie team freigaben kontingent quota refquota btrfs zfs speicherlimit benutzer v3.20.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-activity-timeline-v3200',
+    kind: 'action',
+    title: 'Globaler Live-Aktivitäts- & Audit-Zeitstrahl',
+    subtitle: 'Einheitlicher Live-Stream über Speicher-, Hardware-, Sicherheits- & Kontingent-Ereignisse',
+    target: 'operations',
+    specialAction: 'open_activity_timeline',
+    keywords: 'aktivitaet zeitstrahl audit timeline live ereignisse chronik nachweis v3.20.0',
     adminOnly: false,
   },
 ];

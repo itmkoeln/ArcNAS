@@ -216,6 +216,110 @@ export const DailyFocusDeckPanel: React.FC<DailyFocusDeckPanelProps> = ({
         </div>
       </div>
 
+      {/* v3.19.0 Arktika Limozo: Embedded Intelligence, Autopilot, Energy/PV & WireGuard-Mesh Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        {[
+          {
+            id: 'v319-snapshot-diff',
+            title: 'Snapshot-Diff & Dateisuche',
+            metric: '3 gelöscht · 34,2 % Reflink',
+            cta: 'Dateien prüfen',
+            eventName: 'arctis:open-snapshot-diff',
+          },
+          {
+            id: 'v319-autopilot',
+            title: 'Wartungs-Autopilot',
+            metric: 'Ruhezeit 22:00–06:30',
+            cta: 'Zeitplan & Heal',
+            eventName: 'arctis:open-maintenance-autopilot',
+          },
+          {
+            id: 'v319-energy-pv',
+            title: 'Energie, Spindown & PV',
+            metric: '20 min Spindown · 620 W PV',
+            cta: 'Last steuern',
+            eventName: 'arctis:open-energy-pv',
+          },
+          {
+            id: 'v319-fleet-mesh',
+            title: 'WireGuard-Mesh Flotte',
+            metric: '3 Knoten · Rollout bereit',
+            cta: 'Flotte öffnen',
+            eventName: 'arctis:open-fleet-mesh',
+          },
+        ].map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent(item.eventName))}
+            className="text-left p-3.5 rounded-xl border border-slate-200 dark:border-white/[0.1] bg-slate-50/70 dark:bg-[#0B0B0E] hover:border-slate-400 dark:hover:border-white/30 transition-colors flex items-center justify-between gap-3"
+          >
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">{item.title}</div>
+              <div className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                {item.metric}
+              </div>
+            </div>
+            <span className="text-[11px] font-medium text-[#0067C0] dark:text-sky-400 whitespace-nowrap shrink-0 inline-flex items-center gap-1">
+              {item.cta}
+              <ArrowRight className="w-3 h-3" />
+            </span>
+          </button>
+        ))}
+      </div>
+
+      {/* v3.20.0 Norda Podicepo: Embedded Hardware-Diagnostics, Fulltext-Search, Quotas & Activity-Timeline Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        {[
+          {
+            id: 'v320-hw-nvme-zfs',
+            title: 'NVMe, PCIe & ZFS-ARC',
+            metric: 'SMART-Wear · ARC-Hitrate',
+            cta: 'Diagnose',
+            eventName: 'arctis:open-hw-nvme-zfs',
+          },
+          {
+            id: 'v320-local-search',
+            title: 'Lokale Volltextsuche',
+            metric: 'Fotos, PDFs & Freigaben',
+            cta: 'Durchsuchen',
+            eventName: 'arctis:open-local-search',
+          },
+          {
+            id: 'v320-family-quotas',
+            title: 'Familien- & Team-Kontingente',
+            metric: 'ZFS/Btrfs-Limits & Rollen',
+            cta: 'Kontingente',
+            eventName: 'arctis:open-family-quotas',
+          },
+          {
+            id: 'v320-activity-timeline',
+            title: 'Live-Aktivitäts-Zeitstrahl',
+            metric: 'Audit-Spur & Ereignisse',
+            cta: 'Zeitstrahl',
+            eventName: 'arctis:open-activity-timeline',
+          },
+        ].map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent(item.eventName))}
+            className="text-left p-3.5 rounded-xl border border-slate-200 dark:border-white/[0.1] bg-slate-50/70 dark:bg-[#0B0B0E] hover:border-sky-500/50 transition-colors flex items-center justify-between gap-3"
+          >
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">{item.title}</div>
+              <div className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                {item.metric}
+              </div>
+            </div>
+            <span className="text-[11px] font-medium text-[#0067C0] dark:text-sky-400 whitespace-nowrap shrink-0 inline-flex items-center gap-1">
+              {item.cta}
+              <ArrowRight className="w-3 h-3" />
+            </span>
+          </button>
+        ))}
+      </div>
+
       {/* 6 Guided Actionable Task Cards */}
       {visibleTasks.length === 0 ? (
         <div className="py-8 text-center space-y-2">
