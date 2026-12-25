@@ -55,6 +55,8 @@ import {
 import { LiveIncidentTimelinePanel } from './LiveIncidentTimelinePanel';
 import { LiveProcessIoCockpitPanel } from './LiveProcessIoCockpitPanel';
 import { GuidedWorkflowId } from '../GuidedWorkflowWizardModal';
+import { useExperienceMode } from '../../context/ExperienceModeContext';
+import { DailyFocusDeckPanel } from './DailyFocusDeckPanel';
 
 export type DashboardProfileId = 'heim' | 'homelab' | 'studio';
 
@@ -303,6 +305,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onRepairK3s,
   initialProfile,
 }) => {
+  const { isDailyMode } = useExperienceMode();
+  const [showAllExpertWidgetsInDaily, setShowAllExpertWidgetsInDaily] = useState(false);
   const { t } = useI18n();
   const [series, setSeries] = useState<TelemetryPoint[]>(() =>
     connectionMode === 'live-host' ? [] : INITIAL_SERIES
@@ -2227,7 +2231,24 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </section>
       )}
 
-      {widgetLayout.order.map((wid) => renderWidget(wid as DashboardWidgetId))}
+      {isDailyMode && (
+        <DailyFocusDeckPanel
+          nasState={state}
+          connectionMode={connectionMode}
+          adminToken={adminToken}
+          showAllExpertWidgets={showAllExpertWidgetsInDaily}
+          onToggleShowAllExpertWidgets={() => setShowAllExpertWidgetsInDaily((v) => !v)}
+          onNavigate={(section) => onNavigate(section)}
+          onNotify={onNotify}
+        />
+      )}
+
+      {(isDailyMode && !showAllExpertWidgetsInDaily
+        ? widgetLayout.order.filter((wid) =>
+            ['live-host-control', 'kpis', 'pools-backups'].includes(wid)
+          )
+        : widgetLayout.order
+      ).map((wid) => renderWidget(wid as DashboardWidgetId))}
     </div>
   );
 };

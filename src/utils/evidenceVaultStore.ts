@@ -27,6 +27,13 @@ export type EvidenceVaultKind =
   | 'block-target'
   | 'ha-failover'
   | 'canary-freeze'
+  | 'github-ota'
+  | 'rclone-cloud'
+  | 'kvm-snapshots'
+  | 'observability-stack'
+  | 'zero-trust-siem'
+  | 'live-topology'
+  | 'daily-focus'
   | 'handover-passport'
   | 'custom';
 
@@ -83,6 +90,13 @@ export const EVIDENCE_KIND_LABELS: Record<EvidenceVaultKind, string> = {
   'block-target': 'iSCSI & NVMe-oF Targets',
   'ha-failover': 'Keepalived-VIP & HA-Failover',
   'canary-freeze': 'Ransomware-Canary & Freeze',
+  'github-ota': 'GitHub-OTA-Updater',
+  'rclone-cloud': 'Rclone & Multi-Cloud-Sync',
+  'kvm-snapshots': 'KVM-Snapshots & Cloud-Init',
+  'observability-stack': 'Prometheus, Alertmanager & OTel',
+  'zero-trust-siem': 'FIDO2, SSH-CA & SIEM-Export',
+  'live-topology': 'Interaktive Live-Topologie',
+  'daily-focus': 'Alltags-Fokus Bereitschaft',
   'handover-passport': 'Übergabe-Pass',
   custom: 'Archiv-Nachweis',
 };

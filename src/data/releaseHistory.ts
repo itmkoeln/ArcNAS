@@ -65,6 +65,8 @@ import releaseNordaArenarioImg from '../assets/images/release_norda_arenario_179
 import releasePolusaCepfoImg from '../assets/images/release_polusa_cepfo_1798112393525.jpg';
 import releaseArktikaHarlekenoImg from '../assets/images/release_arktika_harlekeno_1798114378774.jpg';
 import releaseGlaciaHematopoImg from '../assets/images/release_glacia_hematopo_1798185952520.jpg';
+import releasePolusaRisoImg from '../assets/images/release_polusa_riso_1798194781455.jpg';
+import releaseNordaNumenioImg from '../assets/images/release_norda_numenio_1798200373973.jpg';
 
 const HISTORICAL_RELEASE_THUMBS = import.meta.glob<string>(
   '../assets/images/releases/*.jpg',
@@ -3614,6 +3616,77 @@ const RAW_RELEASES_ASC: ReleaseIterationRaw[] = [
         title:
           'Ransomware-Canary & automatischer Snapshot-Freeze-Wächter: Köderdateien auf SMB/NFS-Freigaben, Massen-Rename- & Entropie-Schwellenwerte, Sofort-ZFS-Snapshot-Freeze (readonly=on) mit SMB-Isolation (/api/canary-freeze/status & /action) sowie neues monochromes 16:9-OLED-Artwork & 38×15 7-Bit-ASCII-TTY-Grafik für v3.16.0 „Glacia Hematopo“ (Austernfischer)',
         category: 'System & Sicherheit',
+      },
+    ],
+  },
+  {
+    version: '3.17.0',
+    codename: 'Polusa Riso',
+    animalNameDe: 'Dreizehenmöwe',
+    mascotImage: releasePolusaRisoImg,
+    isWidescreenHero: true,
+    date: '25.12.2026',
+    channel: 'Stable',
+    summary:
+      'Feature-Release v3.17.0 „Polusa Riso“ (Dreizehenmöwe): Fokus auf Zero-Trust-Sicherheit, Hardware-Keys und SIEM-Compliance samt direktem GitHub Mainline Update-Check (itmkoeln/ArcNAS) und fünf neuen Live-Arch-Host-Studios für GitHub-OTA-Updates mit SHA-256 & Rollback, Rclone-/S3-Multi-Cloud-Sync, KVM-VM-Snapshots & Cloud-Init, Prometheus/Alertmanager/OpenTelemetry-Observability sowie FIDO2-Hardware-Keys, OpenSSH-Zertifikatsstelle (CA) & SIEM-Syslog-Export.',
+    features: [
+      {
+        title:
+          'GitHub-OTA-Updater für itmkoeln/ArcNAS & direkter Mainline-Update-Check: SHA-256-Prüfung, Mainline-/Stable-Kanalwahl, Offline-ISO-Release-Verknüpfung (mainline-iso), 1-Klick-Rollback mit Pfad-Eingrenzung, direkter Update-Check im Live-WebGUI-Updater sowie Host-API (/api/github-ota/status & /action)',
+        category: 'ISO & Boot',
+      },
+      {
+        title:
+          'Rclone- & S3-Multi-Cloud-Sync-Studio: Zero-Knowledge-Crypt (env_auth), Bandbreiten-Zeitplan (Tag/Nacht), systemd-Timer-Generator, sicherer Dry-Run-Abgleich für Backblaze B2, Cloudflare R2, Hetzner Object Storage & S3 sowie Host-API (/api/rclone-cloud/status & /action)',
+        category: 'Speicher & ZFS',
+      },
+      {
+        title:
+          'KVM-VM-Snapshot-Manager, Cloud-Init-Generator & VM-Kloning: FS-Quiesce- & RAM-Snapshots, ZFS-Thin-Clone & Full-Copy, gehärteter Cloud-Init-YAML-Generator (Ed25519/FIDO2 SSH-Key-Pflicht, kein Passwort-Login) sowie Host-API (/api/kvm-snapshots/status & /action)',
+        category: 'Virtualisierung',
+      },
+      {
+        title:
+          'Prometheus-, Alertmanager- & OpenTelemetry-Observability-Studio: Scrape-Target-Übersicht, prometheus.yml & otel-collector.yaml Export, Metadata-IP-Sperre, HTTPS-Alertmanager-Testalarm-Drill sowie Host-API (/api/observability-stack/status & /action)',
+        category: 'Diagnose & UI',
+      },
+      {
+        title:
+          'FIDO2-Hardware-Keys, OpenSSH-Zertifikatsstelle (CA) & SIEM-Syslog-Export: YubiKey-/Nitrokey-Verwaltung mit Aussperrschutz (letzter aktiver Key geschützt), kurzlebige SSH-CA-Zertifikatssignierung (1–720 h TTL), RFC 5424 TLS/CEF SIEM-Testevent (/api/zero-trust-siem/status & /action) sowie neues monochromes 16:9-OLED-Artwork & 38×15 7-Bit-ASCII-TTY-Grafik für v3.17.0 „Polusa Riso“ (Dreizehenmöwe)',
+        category: 'System & Sicherheit',
+      },
+    ],
+  },
+  {
+    version: '3.18.0',
+    codename: 'Norda Numenio',
+    animalNameDe: 'Regenbrachvogel',
+    mascotImage: releaseNordaNumenioImg,
+    isWidescreenHero: true,
+    date: '25.12.2026',
+    channel: 'Stable',
+    summary:
+      'Feature-Release v3.18.0 „Norda Numenio“ (Regenbrachvogel): UX-Konsolidierung mit entschlacktem Alltags-Fokus-Deck im Daily-Modus (6 priorisierte Aufgabenkarten statt Experten-Widgets), neuem Interaktiven Live-Topologie-Studio über alle vier NAS-Schichten (Hardware, Speicher-Pools, Netzwerk/Freigaben, Docker & KVM-VMs) samt Upstream-/Downstream-Auswirkungsanalyse sowie zwei neuen Arch-Host-APIs (/api/live-topology/* & /api/daily-focus/*).',
+    features: [
+      {
+        title:
+          'Alltags-Fokus-Deck im Daily-Modus (DailyFocusDeckPanel): 6 umsetzbare Aufgabenkarten (Speicher/Snapshots, Updates/GitHub Mainline, Backups/Cloud-Sync, Zero-Trust FIDO2/SIEM, Interaktive Live-Topologie, SRE/Notfall-Check) mit Live-Ampelstatus, Abhak-Persistenz, SHA-256 Bereitschaftsbericht und ausblendbaren Experten-Widgets',
+        category: 'Diagnose & UI',
+      },
+      {
+        title:
+          'Interaktives Live-Topologie-Studio (LiveTopologyStudioModal): 4-Schichten-SVG-Topologiekarte (Hardware → Speicher-Pools → Netzwerk & Freigaben → Docker & KVM-VMs) mit Layer-Filtern, Echtzeit-Suche, Zoom (75–125 %), Upstream-/Downstream-Impact-Pfad-Hervorhebung, Detail-Inspektor, Knoten-Pinning und Direkt-Sprüngen in Fachstudios',
+        category: 'Netzwerk & VPN',
+      },
+      {
+        title:
+          'Live Arch-Host-APIs & SHA-256 Nachweis-Tresor (/api/live-topology/* & /api/daily-focus/*): Authentifizierte Host-Status- und Aktions-Endpunkte mit Root-Kontext-Prüfung (403 ROOT_CONTEXT_REQUIRED), strikter Eingabevalidierung, 0600-Persistenz und neuen Evidence-Vault-Kategorien (live-topology & daily-focus)',
+        category: 'System & Sicherheit',
+      },
+      {
+        title:
+          'Release-Artwork & TTY-Konsole v3.18.0 „Norda Numenio“ (Regenbrachvogel): Neues monochromes 16:9-OLED-Hero-Artwork, 38×15 7-Bit-ASCII-TTY-Grafik, vollständige Integration in Befehlspalette (Strg+K), Favoriten, Circle Dock 2.0 & SRE-Schaltzentrale sowie aktualisierte 4-Sprachen-Übersetzungen (DE/EN/FR/IT)',
+        category: 'Diagnose & UI',
       },
     ],
   },

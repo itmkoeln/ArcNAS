@@ -586,6 +586,58 @@ const PHRASE_DICT: Record<string, { en: string; fr: string; it: string }> = {
     fr: 'Canari ransomware et gel automatique des snapshots',
     it: 'Canary ransomware e blocco automatico snapshot',
   },
+  // v3.17.0 Polusa Riso — Zero-Trust Security, Hardware Keys, SIEM & 4 Infrastructure Studios
+  'GitHub-OTA-Updater & Mainline-Release-Zentrale': {
+    en: 'GitHub OTA Updater & Mainline Release Center',
+    fr: 'Mise à jour OTA GitHub et centre Mainline',
+    it: 'Updater OTA GitHub e centro release Mainline',
+  },
+  'Rclone- & S3-Multi-Cloud-Sync-Studio': {
+    en: 'Rclone & S3 Multi-Cloud Sync Studio',
+    fr: 'Studio de synchronisation multi-cloud Rclone et S3',
+    it: 'Studio di sincronizzazione multi-cloud Rclone e S3',
+  },
+  'KVM-VM-Snapshot-Manager & Cloud-Init-Studio': {
+    en: 'KVM VM Snapshot Manager & Cloud-Init Studio',
+    fr: 'Gestionnaire de snapshots VM KVM et studio Cloud-Init',
+    it: 'Gestore snapshot VM KVM e studio Cloud-Init',
+  },
+  'Prometheus-, Alertmanager- & OpenTelemetry-Observability-Studio': {
+    en: 'Prometheus, Alertmanager & OpenTelemetry Observability Studio',
+    fr: 'Studio d’observabilité Prometheus, Alertmanager et OpenTelemetry',
+    it: 'Studio osservabilità Prometheus, Alertmanager e OpenTelemetry',
+  },
+  'FIDO2-Hardware-Keys, OpenSSH-CA & SIEM-Syslog-Studio': {
+    en: 'FIDO2 Hardware Keys, OpenSSH CA & SIEM Syslog Studio',
+    fr: 'Clés matérielles FIDO2, CA OpenSSH et studio SIEM Syslog',
+    it: 'Chiavi hardware FIDO2, CA OpenSSH e studio SIEM Syslog',
+  },
+  'Direkter GitHub Mainline Update-Check': {
+    en: 'Direct GitHub Mainline Update Check',
+    fr: 'Vérification directe de mise à jour GitHub Mainline',
+    it: 'Controllo diretto aggiornamenti GitHub Mainline',
+  },
+  // v3.18.0 Norda Numenio — UX Consolidation, Daily Focus Deck & Interactive Live Topology
+  'Interaktive Live-Topologie — Speicher, Netzwerk & Workloads': {
+    en: 'Interactive Live Topology — Storage, Network & Workloads',
+    fr: 'Topologie live interactive — Stockage, réseau et charges',
+    it: 'Topologia live interattiva — Storage, rete e carichi',
+  },
+  'Alltags-Fokus — Geführte Aufgabenkarten': {
+    en: 'Daily Focus — Guided Action Cards',
+    fr: 'Focus quotidien — Cartes d’action guidées',
+    it: 'Focus quotidiano — Schede operative guidate',
+  },
+  'Interaktive Live-Topologie': {
+    en: 'Interactive Live Topology',
+    fr: 'Topologie live interactive',
+    it: 'Topologia live interattiva',
+  },
+  'Alltags-Fokus Bereitschaft': {
+    en: 'Daily Focus Readiness',
+    fr: 'Préparation Focus quotidien',
+    it: 'Prontezza Focus quotidiano',
+  },
 };
 
 // Substring phrase replacements for dynamic German headings / descriptions when lang !== 'de'

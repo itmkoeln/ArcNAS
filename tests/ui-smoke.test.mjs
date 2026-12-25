@@ -428,6 +428,52 @@ import {
   DEFAULT_CANARY_POLICY,
   buildCanaryFreezeBundle,
 } from ${JSON.stringify(path.join(ROOT, 'src/utils/canaryFreezeGuardEngine.ts'))};
+import { GithubOtaUpdaterModal } from ${JSON.stringify(path.join(ROOT, 'src/components/GithubOtaUpdaterModal.tsx'))};
+import { RcloneCloudSyncModal } from ${JSON.stringify(path.join(ROOT, 'src/components/RcloneCloudSyncModal.tsx'))};
+import { KvmSnapshotStudioModal } from ${JSON.stringify(path.join(ROOT, 'src/components/KvmSnapshotStudioModal.tsx'))};
+import { ObservabilityStackModal } from ${JSON.stringify(path.join(ROOT, 'src/components/ObservabilityStackModal.tsx'))};
+import { ZeroTrustSiemModal } from ${JSON.stringify(path.join(ROOT, 'src/components/ZeroTrustSiemModal.tsx'))};
+import {
+  DEFAULT_GITHUB_OTA_POLICY,
+  validateGithubRepoSlug,
+  buildGithubOtaSnapshot,
+  buildGithubOtaEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/githubOtaUpdaterEngine.ts'))};
+import {
+  DEFAULT_RCLONE_CLOUD_JOBS,
+  generateRcloneConfAndTimer,
+  buildRcloneCloudEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/rcloneCloudSyncEngine.ts'))};
+import {
+  DEFAULT_KVM_SNAPSHOTS,
+  DEFAULT_CLOUDINIT_TEMPLATE,
+  generateCloudInitUserDataYaml,
+  buildKvmCloneCommand,
+  buildKvmSnapshotsEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/kvmSnapshotStudioEngine.ts'))};
+import {
+  DEFAULT_OBSERVABILITY_CONFIG,
+  generatePrometheusAndOtelYaml,
+  buildObservabilityEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/observabilityStackEngine.ts'))};
+import {
+  DEFAULT_FIDO2_KEYS,
+  DEFAULT_ZERO_TRUST_SIEM,
+  generateZeroTrustSshCaAndSiemConfig,
+  buildZeroTrustSiemEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/zeroTrustSiemEngine.ts'))};
+import { LiveTopologyStudioModal } from ${JSON.stringify(path.join(ROOT, 'src/components/LiveTopologyStudioModal.tsx'))};
+import { DailyFocusDeckPanel } from ${JSON.stringify(path.join(ROOT, 'src/components/views/DailyFocusDeckPanel.tsx'))};
+import {
+  buildLiveTopologyGraph,
+  computeTopologyImpact,
+  filterTopologyGraph,
+  buildLiveTopologyEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/liveTopologyEngine.ts'))};
+import {
+  evaluateDailyFocusTasks,
+  buildDailyFocusEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/dailyFocusEngine.ts'))};
 
 const noop = () => {};
 const wrap = (node: React.ReactElement, mode: 'daily' | 'expert' = 'expert') =>
@@ -774,6 +820,38 @@ export {
   DEFAULT_CANARY_FILES,
   DEFAULT_CANARY_POLICY,
   buildCanaryFreezeBundle,
+  GithubOtaUpdaterModal,
+  RcloneCloudSyncModal,
+  KvmSnapshotStudioModal,
+  ObservabilityStackModal,
+  ZeroTrustSiemModal,
+  DEFAULT_GITHUB_OTA_POLICY,
+  validateGithubRepoSlug,
+  buildGithubOtaSnapshot,
+  buildGithubOtaEvidenceReport,
+  DEFAULT_RCLONE_CLOUD_JOBS,
+  generateRcloneConfAndTimer,
+  buildRcloneCloudEvidenceReport,
+  DEFAULT_KVM_SNAPSHOTS,
+  DEFAULT_CLOUDINIT_TEMPLATE,
+  generateCloudInitUserDataYaml,
+  buildKvmCloneCommand,
+  buildKvmSnapshotsEvidenceReport,
+  DEFAULT_OBSERVABILITY_CONFIG,
+  generatePrometheusAndOtelYaml,
+  buildObservabilityEvidenceReport,
+  DEFAULT_FIDO2_KEYS,
+  DEFAULT_ZERO_TRUST_SIEM,
+  generateZeroTrustSshCaAndSiemConfig,
+  buildZeroTrustSiemEvidenceReport,
+  LiveTopologyStudioModal,
+  DailyFocusDeckPanel,
+  buildLiveTopologyGraph,
+  computeTopologyImpact,
+  filterTopologyGraph,
+  buildLiveTopologyEvidenceReport,
+  evaluateDailyFocusTasks,
+  buildDailyFocusEvidenceReport,
   FirstRunWizard,
   LiveHostAdminModal,
   getArchUiLanguages,
@@ -2142,7 +2220,7 @@ test('UI-33. v3.2.0 Dual-View Live WebGUI-Updater & Systemd-Timer-Planer render 
   );
   assert.match(webuiGuided, /1-Klick Live-WebGUI-Updater &amp; Self-Healing Studio/);
   assert.match(webuiGuided, /Bundle-Integrität &amp; SHA-256 prüfen/);
-  assert.match(webuiGuided, /v3\.16\.0 \(Glacia Hematopo\)/);
+  assert.match(webuiGuided, /v3\.18\.0 \(Norda Numenio\)/);
 
   const webuiExpert = wrap(
     React.createElement(LiveWebuiUpdaterPanel, {
@@ -2190,8 +2268,8 @@ test('UI-34. v3.3.0 Glacia Bombicilo Release Identity + Dual-View Enclosure/BMC 
     BtrfsWizardDiagnosticsPanel,
     wrap,
   } = harness;
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.16.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Hematopo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.18.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Numenio');
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-enclosure-bmc-studio-v330'));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-btrfs-wizard-studio-v330'));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-hardware-kernel-audit-v330'));
@@ -2655,8 +2733,8 @@ test('UI-39. v3.5.0 Arktika Paruo: Dashboard Profiles (Heim/Homelab/Studio), i18
   } = harness;
 
   // Release Identity & Command Palette
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.16.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Hematopo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.18.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Numenio');
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-private-vaults-studio-v350'));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-security-audit-syslog-v350'));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-zerotier-netdiag-jump-v350'));
@@ -2934,8 +3012,8 @@ test('UI-40. v3.6.0 Norda Kardelo: Unified Notification & Alert Center (Snooze/Q
   } = harness;
 
   // 1. Release Identity & Command Palette
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.16.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Hematopo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.18.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Numenio');
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-unified-alert-center-v360'));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-zfs-topology-arc-import-v360'));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-smart-predictive-nvme-email-v360'));
@@ -3281,8 +3359,8 @@ test('UI-41. v3.7.0 Polusa Alaudo: HTML System Handover Passport (Profiles/Redac
   } = harness;
 
   // 1. Release Identity & Command Palette
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.16.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Hematopo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.18.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Numenio');
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-system-handover-passport-v370'));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-automation-calendar-systemd-v370'));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-energy-schedule-wol-v370'));
@@ -3319,8 +3397,8 @@ test('UI-41. v3.7.0 Polusa Alaudo: HTML System Handover Passport (Profiles/Redac
   );
   assert.match(adminPassport.html, /^<!doctype html>/i);
   assert.match(adminPassport.html, /@media print/);
-  assert.match(adminPassport.html, /v3\.16\.0/);
-  assert.match(adminPassport.html, /Glacia Hematopo/);
+  assert.match(adminPassport.html, /v3\.18\.0/);
+  assert.match(adminPassport.html, /Norda Numenio/);
   assert.match(adminPassport.sha256Seal, /^[a-f0-9]{64}$/);
   assert.equal(adminPassport.sectionCount, 6);
   assert.equal(adminPassport.redactedFieldCount, 0);
@@ -3597,8 +3675,8 @@ test('UI-42. v3.8.0 Arktika Lanio: Interactive Incident Runbook Assistant (Live 
   } = harness;
 
   // 1. Release Identity & Command Palette
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.16.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Hematopo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.18.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Numenio');
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-incident-runbook-assistant-v380'));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-drivebays-drivers-passthrough-v380'));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-firewall-vpn-reverseproxy-v380'));
@@ -3635,7 +3713,7 @@ test('UI-42. v3.8.0 Arktika Lanio: Interactive Incident Runbook Assistant (Live 
   );
   assert.match(proto.filename, /^arctisos-runbook-hardware-driver-pci-.*\.txt$/);
   assert.match(proto.sha256, /^[a-f0-9]{64}$/);
-  assert.match(proto.text, /ArctisOS NAS v3\.16\.0 \(Glacia Hematopo\)/);
+  assert.match(proto.text, /ArctisOS NAS v3\.18\.0 \(Norda Numenio\)/);
   assert.match(proto.text, /PCIe-Link-Prüfung erfolgreich abgeschlossen/);
   assert.equal(proto.completedCount, 1);
 
@@ -3900,8 +3978,8 @@ test('UI-43. v3.9.0 Glacia Pandiono: Maintenance Window & Risk Pre-Flight Gate (
   } = harness;
 
   // 1. Release Identity & Command Palette
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.16.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Hematopo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.18.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Numenio');
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-maintenance-preflight-gate-v390'));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-storage-forensics-arc-forecast-v390'));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-live-process-thermal-traffic-v390'));
@@ -3940,7 +4018,7 @@ test('UI-43. v3.9.0 Glacia Pandiono: Maintenance Window & Risk Pre-Flight Gate (
   );
   assert.match(gateReport.filename, /^arctisos-preflight-pacman-kernel-upgrade-.*\.txt$/);
   assert.match(gateReport.sha256, /^[a-f0-9]{64}$/);
-  assert.match(gateReport.text, /ArctisOS NAS v3\.16\.0 \(Glacia Hematopo\)/);
+  assert.match(gateReport.text, /ArctisOS NAS v3\.18\.0 \(Norda Numenio\)/);
   assert.match(gateReport.text, /Sa 02:00–03:30 MEZ/);
   assert.match(gateReport.text, /Kernel-Upgrade & Zero-Trust-Freigabe geprüft/);
   assert.equal(gateReport.completedSignoffs, 2);
@@ -4210,8 +4288,8 @@ test('UI-44. v3.10.0 Norda Tetrao: Baseline Compliance & Configuration Drift Aud
   } = harness;
 
   // 1. Release Identity, Artwork Metadata & Command Palette
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.16.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Hematopo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.18.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Numenio');
   const rel310 = ARCTIS_RELEASE_HISTORY_ASC.find((r) => r.version === '3.10.0');
   assert.ok(rel310);
   assert.equal(rel310.animalNameDe, 'Auerhahn');
@@ -4525,8 +4603,8 @@ test('UI-45. v3.11.0 Arktika Somaterio: DR Bare-Metal Simulator, /etc/arctisos D
   } = harness;
 
   // 1. Release Identity, Artwork Metadata & Command Palette
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.16.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Hematopo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.18.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Numenio');
   const v311Rel = ARCTIS_RELEASE_HISTORY_ASC.find((r) => r.version === '3.11.0');
   assert.ok(v311Rel);
   assert.equal(v311Rel.animalNameDe, 'Eiderente');
@@ -4577,7 +4655,7 @@ test('UI-45. v3.11.0 Arktika Somaterio: DR Bare-Metal Simulator, /etc/arctisos D
   );
   assert.match(drPlan.filename, /^arctisos-dr-plan-boot-nvme-loss-.*\.txt$/);
   assert.match(drPlan.sha256, /^[a-f0-9]{64}$/);
-  assert.match(drPlan.text, /ArctisOS NAS v3\.16\.0 \(Glacia Hematopo\)/);
+  assert.match(drPlan.text, /ArctisOS NAS v3\.18\.0 \(Norda Numenio\)/);
   assert.match(drPlan.text, /Quartals-DR-Drill verifiziert/);
 
   const drModalHtml = wrap(
@@ -4592,7 +4670,7 @@ test('UI-45. v3.11.0 Arktika Somaterio: DR Bare-Metal Simulator, /etc/arctisos D
   );
   assert.match(drModalHtml, /Disaster-Recovery- &amp; Bare-Metal-Restore-Simulator/);
   assert.match(drModalHtml, /SHA-256 DR-Notfallplan \(\.txt\)/);
-  assert.match(drModalHtml, /v3\.16\.0 Glacia Hematopo/);
+  assert.match(drModalHtml, /v3\.18\.0 Norda Numenio/);
 
   // 4. Live /etc/arctisos Config Diff & Rollback Engine + Modal SSR
   const snapshots = buildDefaultConfigSnapshots(INITIAL_NAS_STATE);
@@ -4604,7 +4682,7 @@ test('UI-45. v3.11.0 Arktika Somaterio: DR Bare-Metal Simulator, /etc/arctisos D
   const rollbackReport = buildConfigRollbackReport(snapshots[1], diffs, INITIAL_NAS_STATE.hostname);
   assert.match(rollbackReport.filename, /^arctisos-etc-rollback-.*\.txt$/);
   assert.match(rollbackReport.sha256, /^[a-f0-9]{64}$/);
-  assert.match(rollbackReport.text, /ArctisOS NAS v3\.16\.0 \(Glacia Hematopo\)/);
+  assert.match(rollbackReport.text, /ArctisOS NAS v3\.18\.0 \(Norda Numenio\)/);
   assert.ok(rollbackReport.rollbackScript.includes('#!/usr/bin/env bash'));
 
   const configModalHtml = wrap(
@@ -4617,7 +4695,7 @@ test('UI-45. v3.11.0 Arktika Somaterio: DR Bare-Metal Simulator, /etc/arctisos D
   );
   assert.match(configModalHtml, /Live-Konfigurations-Diff- &amp; Rollback-Zentrale/);
   assert.match(configModalHtml, /SHA-256 Rollback-Protokoll \(\.txt\)/);
-  assert.match(configModalHtml, /v3\.16\.0 Glacia Hematopo/);
+  assert.match(configModalHtml, /v3\.18\.0 Norda Numenio/);
 
   // 5. Fleet-Wide Compliance & Patch Drift Comparison + Modal SSR
   const fleetMatrix = evaluateFleetComplianceMatrix(INITIAL_NAS_STATE, 'studio-production', [
@@ -4630,7 +4708,7 @@ test('UI-45. v3.11.0 Arktika Somaterio: DR Bare-Metal Simulator, /etc/arctisos D
   const fleetReport = buildFleetComplianceReport(fleetMatrix, INITIAL_NAS_STATE.hostname);
   assert.match(fleetReport.filename, /^arctisos-fleet-compliance-studio-production-.*\.txt$/);
   assert.match(fleetReport.sha256, /^[a-f0-9]{64}$/);
-  assert.match(fleetReport.text, /ArctisOS NAS v3\.16\.0 \(Glacia Hematopo\)/);
+  assert.match(fleetReport.text, /ArctisOS NAS v3\.18\.0 \(Norda Numenio\)/);
 
   const fleetModalHtml = wrap(
     React.createElement(FleetComplianceDriftModal, {
@@ -4643,7 +4721,7 @@ test('UI-45. v3.11.0 Arktika Somaterio: DR Bare-Metal Simulator, /etc/arctisos D
   );
   assert.match(fleetModalHtml, /Flottenweiter Compliance- &amp; Patch-Drift-Vergleich/);
   assert.match(fleetModalHtml, /SHA-256 Flotten-Audit \(\.txt\)/);
-  assert.match(fleetModalHtml, /v3\.16\.0 Glacia Hematopo/);
+  assert.match(fleetModalHtml, /v3\.18\.0 Norda Numenio/);
 
   // 6. Customizable Dashboard Favorites & Quick Actions Store
   assert.ok(DASHBOARD_FAVORITE_CATALOG.filter((i) => i.kind === 'action').length >= 11);
@@ -4752,8 +4830,8 @@ test('UI-46. v3.12.0 Glacia Mergulo: Desktop Frosted-Glass Circle Dock, Unified 
   } = harness;
 
   // 1. Release metadata, artwork & 6 new Command Palette entries
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.16.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Hematopo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.18.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Numenio');
   const v312Rel = ARCTIS_RELEASE_HISTORY_ASC.find((r) => r.version === '3.12.0');
   assert.ok(v312Rel);
   assert.equal(v312Rel.animalNameDe, 'Krabbentaucher');
@@ -4826,7 +4904,7 @@ test('UI-46. v3.12.0 Glacia Mergulo: Desktop Frosted-Glass Circle Dock, Unified 
   const bundle = buildEvidenceVaultBundle(records, INITIAL_NAS_STATE.hostname);
   assert.match(bundle.sha256, /^[a-f0-9]{64}$/);
   assert.equal(bundle.verifiedCount, 1);
-  assert.match(bundle.text, /ArctisOS NAS v3\.16\.0 \(Glacia Hematopo\)/);
+  assert.match(bundle.text, /ArctisOS NAS v3\.18\.0 \(Norda Numenio\)/);
 
   // 5. Uptime & SLA Anomaly Ledger Engine
   const slaEval = evaluateSlaAnomalyLedger(INITIAL_NAS_STATE, 30, 99.9);
@@ -4834,7 +4912,7 @@ test('UI-46. v3.12.0 Glacia Mergulo: Desktop Frosted-Glass Circle Dock, Unified 
   assert.equal(slaEval.timeline.length, 7);
   const slaReport = buildSlaLedgerReport(slaEval, INITIAL_NAS_STATE);
   assert.match(slaReport.sha256, /^[a-f0-9]{64}$/);
-  assert.match(slaReport.text, /ArctisOS NAS v3\.16\.0 \(Glacia Hematopo\)/);
+  assert.match(slaReport.text, /ArctisOS NAS v3\.18\.0 \(Norda Numenio\)/);
 
   // 6. ZFS/Btrfs RAID Capacity & IOPS Planner
   assert.ok(RAID_TOPOLOGY_CATALOG.length >= 11);
@@ -4867,7 +4945,7 @@ test('UI-46. v3.12.0 Glacia Mergulo: Desktop Frosted-Glass Circle Dock, Unified 
     INITIAL_NAS_STATE.hostname
   );
   assert.match(raidReport.sha256, /^[a-f0-9]{64}$/);
-  assert.match(raidReport.text, /ArctisOS NAS v3\.16\.0 \(Glacia Hematopo\)/);
+  assert.match(raidReport.text, /ArctisOS NAS v3\.18\.0 \(Norda Numenio\)/);
 
   // 7. Unified SRE Command Center Modal SSR across Tabs
   const sreVaultHtml = wrap(
@@ -4881,7 +4959,7 @@ test('UI-46. v3.12.0 Glacia Mergulo: Desktop Frosted-Glass Circle Dock, Unified 
     })
   );
   assert.match(sreVaultHtml, /SRE-Kommandozentrale/);
-  assert.match(sreVaultHtml, /v3\.16\.0 Glacia Hematopo/);
+  assert.match(sreVaultHtml, /v3\.18\.0 Norda Numenio/);
   assert.match(sreVaultHtml, /SHA-256 Gesamt-Bundle \(\.txt\)/);
 
   const sreSlaHtml = wrap(
@@ -4944,8 +5022,8 @@ test('UI-47. v3.13.0 Norda Arenario: Circle Dock 2.0 Live-HUD & Sub-Rings, Deskt
   } = harness;
 
   // 1. Release metadata, artwork & 5 v3.13.0 Command Palette entries
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.16.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Hematopo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.18.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Numenio');
   const v313Rel = ARCTIS_RELEASE_HISTORY_ASC.find((r) => r.version === '3.13.0');
   assert.ok(v313Rel);
   assert.equal(v313Rel.animalNameDe, 'Steinwälzer');
@@ -5000,7 +5078,7 @@ test('UI-47. v3.13.0 Norda Arenario: Circle Dock 2.0 Live-HUD & Sub-Rings, Deskt
   assert.ok(dsTree.timeline.length >= 1);
   const dsRpt = buildDatasetTreeAuditReport(dsTree, INITIAL_NAS_STATE.hostname);
   assert.match(dsRpt.sha256, /^[a-f0-9]{64}$/);
-  assert.match(dsRpt.text, /ArctisOS NAS v3\.16\.0 \(Glacia Hematopo\)/);
+  assert.match(dsRpt.text, /ArctisOS NAS v3\.18\.0 \(Norda Numenio\)/);
 
   const dsModalHtml = wrap(
     React.createElement(DatasetTreeTimelineModal, {
@@ -5010,7 +5088,7 @@ test('UI-47. v3.13.0 Norda Arenario: Circle Dock 2.0 Live-HUD & Sub-Rings, Deskt
     })
   );
   assert.match(dsModalHtml, /Dataset-Baum/);
-  assert.match(dsModalHtml, /v3\.16\.0 \(?Glacia Hematopo\)?/);
+  assert.match(dsModalHtml, /v3\.18\.0 \(?Norda Numenio\)?/);
 
   // 5. Arch Pacman & CVE Security Radar Engine + Modal SSR
   const cveRadar = evaluatePacmanCveRadar(INITIAL_NAS_STATE);
@@ -5018,7 +5096,7 @@ test('UI-47. v3.13.0 Norda Arenario: Circle Dock 2.0 Live-HUD & Sub-Rings, Deskt
   assert.ok(cveRadar.safeUpgradeCommand.includes('pacman -Syu'));
   const cveRpt = buildPacmanCveReport(cveRadar, 'pre-syu-2026');
   assert.match(cveRpt.sha256, /^[a-f0-9]{64}$/);
-  assert.match(cveRpt.text, /ArctisOS NAS v3\.16\.0 \(Glacia Hematopo\)/);
+  assert.match(cveRpt.text, /ArctisOS NAS v3\.18\.0 \(Norda Numenio\)/);
 
   const cveModalHtml = wrap(
     React.createElement(PacmanCveRadarModal, {
@@ -5059,7 +5137,7 @@ test('UI-47. v3.13.0 Norda Arenario: Circle Dock 2.0 Live-HUD & Sub-Rings, Deskt
 
   const netRpt = buildNetComposerAuditReport(wgPeers, DEFAULT_NFT_COMPOSER_RULES, INITIAL_NAS_STATE.hostname);
   assert.match(netRpt.sha256, /^[a-f0-9]{64}$/);
-  assert.match(netRpt.text, /ArctisOS NAS v3\.16\.0 \(Glacia Hematopo\)/);
+  assert.match(netRpt.text, /ArctisOS NAS v3\.18\.0 \(Norda Numenio\)/);
 
   const netModalHtml = wrap(
     React.createElement(WireGuardNftComposerModal, {
@@ -5070,7 +5148,7 @@ test('UI-47. v3.13.0 Norda Arenario: Circle Dock 2.0 Live-HUD & Sub-Rings, Deskt
   );
   assert.match(netModalHtml, /WireGuard/);
   assert.match(netModalHtml, /nftables/);
-  assert.match(netModalHtml, /v3\.16\.0 \(?Glacia Hematopo\)?/);
+  assert.match(netModalHtml, /v3\.18\.0 \(?Norda Numenio\)?/);
 });
 
 test('UI-48. v3.14.0 Polusa Cepfo: ZFS Replication, Docker Compose Studio, Backup Restore Drill, Thermal/UPS Guard, If-Then Rule Engine & Workspace Profiles', () => {
@@ -5114,8 +5192,8 @@ test('UI-48. v3.14.0 Polusa Cepfo: ZFS Replication, Docker Compose Studio, Backu
   } = harness;
 
   // 1. Release metadata, artwork, 38x15 pure 7-bit ASCII art & 5 Command Palette entries
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.16.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Hematopo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.18.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Numenio');
   const rel314 = ARCTIS_RELEASE_HISTORY_ASC.find((r) => r.version === '3.14.0');
   assert.ok(rel314);
   assert.equal(rel314.animalNameDe, 'Gryllteiste');
@@ -5170,10 +5248,10 @@ test('UI-48. v3.14.0 Polusa Cepfo: ZFS Replication, Docker Compose Studio, Backu
   assert.match(buildReplicationSystemdTimer('Offsite', 'Stündlich'), /OnCalendar=hourly/);
   const replRpt = buildZfsReplicationAuditReport(replJobs, INITIAL_NAS_STATE.hostname);
   assert.match(replRpt.sha256, /^[a-f0-9]{64}$/);
-  assert.match(replRpt.text, /ArctisOS NAS v3\.16\.0 \(Glacia Hematopo\)/);
+  assert.match(replRpt.text, /ArctisOS NAS v3\.18\.0 \(Norda Numenio\)/);
   const replHtml = wrap(React.createElement(ZfsReplicationPlannerModal, { open: true, onClose: () => {}, state: INITIAL_NAS_STATE }));
   assert.match(replHtml, /ZFS-Replikations-/);
-  assert.match(replHtml, /v3\.16\.0 \(Glacia Hematopo\)/);
+  assert.match(replHtml, /v3\.18\.0 \(Norda Numenio\)/);
 
   // 5. Docker Compose Studio Engine (Port Conflict & Port 3000 Guard) + Modal SSR
   const stacks = buildInitialComposeStacks(INITIAL_NAS_STATE);
@@ -5188,7 +5266,7 @@ test('UI-48. v3.14.0 Polusa Cepfo: ZFS Replication, Docker Compose Studio, Backu
   assert.match(compRpt.sha256, /^[a-f0-9]{64}$/);
   const compHtml = wrap(React.createElement(DockerComposeStudioModal, { open: true, onClose: () => {}, state: INITIAL_NAS_STATE }));
   assert.match(compHtml, /Docker-Compose-Studio/);
-  assert.match(compHtml, /v3\.16\.0 \(Glacia Hematopo\)/);
+  assert.match(compHtml, /v3\.18\.0 \(Norda Numenio\)/);
 
   // 6. Backup Restore Drill Engine + Modal SSR
   const drills = buildInitialBackupDrills(INITIAL_NAS_STATE);
@@ -5200,7 +5278,7 @@ test('UI-48. v3.14.0 Polusa Cepfo: ZFS Replication, Docker Compose Studio, Backu
   assert.match(drillRpt.sha256, /^[a-f0-9]{64}$/);
   const drillHtml = wrap(React.createElement(BackupRestoreDrillModal, { open: true, onClose: () => {}, state: INITIAL_NAS_STATE }));
   assert.match(drillHtml, /Backup-Restore-Drill/);
-  assert.match(drillHtml, /v3\.16\.0 \(Glacia Hematopo\)/);
+  assert.match(drillHtml, /v3\.18\.0 \(Norda Numenio\)/);
 
   // 7. Thermal, PWM Fan-Curve & UPS Shutdown Guard + Modal SSR
   const pwmMid = interpolateFanPwm(FAN_CURVE_PRESETS.balanced, 48);
@@ -5225,7 +5303,7 @@ test('UI-48. v3.14.0 Polusa Cepfo: ZFS Replication, Docker Compose Studio, Backu
   assert.match(thRpt.sha256, /^[a-f0-9]{64}$/);
   const thHtml = wrap(React.createElement(ThermalUpsGuardModal, { open: true, onClose: () => {}, state: INITIAL_NAS_STATE }));
   assert.match(thHtml, /PWM-Lüfter-/);
-  assert.match(thHtml, /v3\.16\.0 \(Glacia Hematopo\)/);
+  assert.match(thHtml, /v3\.18\.0 \(Norda Numenio\)/);
 
   // 8. If-Then Automation Rules Engine + Modal SSR
   assert.ok(DEFAULT_AUTOMATION_RULES.length >= 4);
@@ -5235,7 +5313,7 @@ test('UI-48. v3.14.0 Polusa Cepfo: ZFS Replication, Docker Compose Studio, Backu
   assert.match(ruleRpt.sha256, /^[a-f0-9]{64}$/);
   const ruleHtml = wrap(React.createElement(AutomationRulesEngineModal, { open: true, onClose: () => {}, state: INITIAL_NAS_STATE }));
   assert.match(ruleHtml, /Wenn-Dann-Regel-Engine/);
-  assert.match(ruleHtml, /v3\.16\.0 \(Glacia Hematopo\)/);
+  assert.match(ruleHtml, /v3\.18\.0 \(Norda Numenio\)/);
 });
 
 test('UI-49. v3.15.0 Arktika Harlekeno: Draggable Desktop Glass Widgets, Multi-Tab Split-View & 5 Live Host Studios', () => {
@@ -5283,8 +5361,8 @@ test('UI-49. v3.15.0 Arktika Harlekeno: Draggable Desktop Glass Widgets, Multi-T
   } = harness;
 
   // 1. Release metadata, artwork, 38x15 pure 7-bit ASCII Kragenente & 5 Command Palette entries
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.16.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Hematopo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.18.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Numenio');
   const rel315 = ARCTIS_RELEASE_HISTORY_ASC.find((r) => r.version === '3.15.0');
   assert.ok(rel315);
   assert.equal(rel315.animalNameDe, 'Kragenente');
@@ -5331,7 +5409,7 @@ test('UI-49. v3.15.0 Arktika Harlekeno: Draggable Desktop Glass Widgets, Multi-T
   assert.match(renderProxyEngineConfig('caddy', prxRoutes), /reverse_proxy/);
   const prxRpt = buildProxyAcmeReport(INITIAL_NAS_STATE.hostname, 'caddy', prxRoutes);
   assert.match(prxRpt.sha256, /^[a-f0-9]{64}$/);
-  assert.match(prxRpt.text, /ArctisOS NAS v3\.16\.0 \(Glacia Hematopo\)/);
+  assert.match(prxRpt.text, /ArctisOS NAS v3\.18\.0 \(Norda Numenio\)/);
   const prxHtml = wrap(
     React.createElement(ReverseProxyAcmeStudioModal, {
       open: true,
@@ -5444,13 +5522,13 @@ test('UI-50. v3.16.0 Glacia Hematopo: Self-Hosted App-Catalog/GPU, IOMMU/VFIO, i
     wrap,
   } = harness;
 
-  // 1. Release metadata, artwork, 38x15 pure 7-bit ASCII Austernfischer & 5 Command Palette entries
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.16.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Hematopo');
-  const latestRel = ARCTIS_RELEASE_HISTORY_ASC[ARCTIS_RELEASE_HISTORY_ASC.length - 1];
-  assert.equal(latestRel.version, '3.16.0');
-  assert.equal(latestRel.animalNameDe, 'Austernfischer');
-  assert.equal(latestRel.isWidescreenHero, true);
+  // 1. Release metadata, historical v3.16.0 artwork & 5 Command Palette entries
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.18.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Numenio');
+  const rel316 = ARCTIS_RELEASE_HISTORY_ASC.find((r) => r.version === '3.16.0');
+  assert.ok(rel316, 'v3.16.0 release entry missing');
+  assert.equal(rel316.animalNameDe, 'Austernfischer');
+  assert.equal(rel316.isWidescreenHero, true);
   assert.equal(GRAYSCALE_CURRENT_ANIMAL_LINES.length, 15);
   assert.ok(GRAYSCALE_CURRENT_ANIMAL_LINES.every((l) => l.length === 38 && /^[\x20-\x7E]+$/.test(l)));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-selfhosted-catalog-v3160'));
@@ -5496,7 +5574,7 @@ test('UI-50. v3.16.0 Glacia Hematopo: Self-Hosted App-Catalog/GPU, IOMMU/VFIO, i
     })
   );
   assert.match(appHtml, /Self-Hosted App-Katalog/);
-  assert.match(appHtml, /v3\.16\.0 \(Glacia Hematopo\)/);
+  assert.match(appHtml, /v3\.18\.0 \(Norda Numenio\)/);
 
   // 4. IOMMU & VFIO GPU/HBA Passthrough Engine + Modal SSR
   const vfioPlan = evaluateVfioPlan(DEFAULT_IOMMU_DEVICES, 'intel', 'iommu=pt', INITIAL_NAS_STATE.hostname);
@@ -5565,6 +5643,318 @@ test('UI-50. v3.16.0 Glacia Hematopo: Self-Hosted App-Catalog/GPU, IOMMU/VFIO, i
   );
   assert.match(cnrHtml, /Ransomware-Canary/);
 });
+
+test('UI-51. v3.17.0 Polusa Riso: Zero-Trust FIDO2/SSH-CA/SIEM, GitHub-OTA, Rclone-Cloud, KVM-Snapshots, Observability & Mainline Update-Check', () => {
+  const {
+    React,
+    INITIAL_NAS_STATE,
+    ARCTIS_CURRENT_VERSION,
+    ARCTIS_CURRENT_CODENAME,
+    ARCTIS_RELEASE_HISTORY_ASC,
+    COMMAND_CATALOG,
+    DASHBOARD_FAVORITE_CATALOG,
+    CIRCLE_DOCK_SUBRINGS,
+    GRAYSCALE_CURRENT_ANIMAL_LINES,
+    translateUiString,
+    LiveWebuiUpdaterPanel,
+    GithubOtaUpdaterModal,
+    RcloneCloudSyncModal,
+    KvmSnapshotStudioModal,
+    ObservabilityStackModal,
+    ZeroTrustSiemModal,
+    DEFAULT_GITHUB_OTA_POLICY,
+    validateGithubRepoSlug,
+    buildGithubOtaSnapshot,
+    buildGithubOtaEvidenceReport,
+    DEFAULT_RCLONE_CLOUD_JOBS,
+    generateRcloneConfAndTimer,
+    buildRcloneCloudEvidenceReport,
+    DEFAULT_KVM_SNAPSHOTS,
+    DEFAULT_CLOUDINIT_TEMPLATE,
+    generateCloudInitUserDataYaml,
+    buildKvmCloneCommand,
+    buildKvmSnapshotsEvidenceReport,
+    DEFAULT_OBSERVABILITY_CONFIG,
+    generatePrometheusAndOtelYaml,
+    buildObservabilityEvidenceReport,
+    DEFAULT_FIDO2_KEYS,
+    DEFAULT_ZERO_TRUST_SIEM,
+    generateZeroTrustSshCaAndSiemConfig,
+    buildZeroTrustSiemEvidenceReport,
+    wrap,
+  } = harness;
+
+  // 1. Release metadata, artwork, 38x15 pure 7-bit ASCII Dreizehenmöwe & navigation registries
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.18.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Numenio');
+  const latestRel = ARCTIS_RELEASE_HISTORY_ASC.find((r) => r.version === '3.17.0');
+  assert.ok(latestRel);
+  assert.equal(latestRel.version, '3.17.0');
+  assert.equal(latestRel.animalNameDe, 'Dreizehenmöwe');
+  assert.equal(latestRel.isWidescreenHero, true);
+  assert.equal(GRAYSCALE_CURRENT_ANIMAL_LINES.length, 15);
+  assert.ok(GRAYSCALE_CURRENT_ANIMAL_LINES.every((l) => l.length === 38 && /^[\x20-\x7E]+$/.test(l)));
+
+  for (const cmdId of [
+    'mod-github-ota-updater-v3170',
+    'mod-rclone-cloud-sync-v3170',
+    'mod-kvm-snapshots-cloudinit-v3170',
+    'mod-observability-stack-v3170',
+    'mod-zero-trust-siem-v3170',
+  ]) {
+    assert.ok(COMMAND_CATALOG.some((c) => c.id === cmdId), `Missing Command Catalog item ${cmdId}`);
+  }
+  for (const favId of ['fav-github-ota', 'fav-rclone-cloud', 'fav-kvm-snapshots', 'fav-observability-stack', 'fav-zero-trust-siem']) {
+    assert.ok(DASHBOARD_FAVORITE_CATALOG.some((f) => f.id === favId), `Missing Favorite ${favId}`);
+  }
+  const opsRing = CIRCLE_DOCK_SUBRINGS.find((r) => r.id === 'stack-ops');
+  assert.ok(opsRing, 'Missing stack-ops Circle Dock subring');
+  for (const dockId of ['ops-github-ota', 'ops-rclone-cloud', 'ops-kvm-snapshots', 'ops-observability-stack', 'ops-zero-trust-siem']) {
+    assert.ok(opsRing.items.some((i) => i.id === dockId), `Missing Circle Dock item ${dockId}`);
+  }
+
+  // 2. Curated v3.17.0 i18n checks
+  assert.equal(
+    translateUiString('GitHub-OTA-Updater & Mainline-Release-Zentrale', 'en'),
+    'GitHub OTA Updater & Mainline Release Center'
+  );
+  assert.equal(
+    translateUiString('Rclone- & S3-Multi-Cloud-Sync-Studio', 'fr'),
+    'Studio de synchronisation multi-cloud Rclone et S3'
+  );
+  assert.equal(
+    translateUiString('FIDO2-Hardware-Keys, OpenSSH-CA & SIEM-Syslog-Studio', 'it'),
+    'Chiavi hardware FIDO2, CA OpenSSH e studio SIEM Syslog'
+  );
+
+  // 3. GitHub OTA Engine + Modal SSR + Direct Mainline Check inside LiveWebuiUpdaterPanel
+  assert.equal(validateGithubRepoSlug('itmkoeln/ArcNAS').valid, true);
+  assert.equal(validateGithubRepoSlug('https://evil.test/x').valid, false);
+  const otaSnap = buildGithubOtaSnapshot(DEFAULT_GITHUB_OTA_POLICY);
+  assert.equal(otaSnap.repo, 'itmkoeln/ArcNAS');
+  assert.equal(otaSnap.isoReleaseTag, 'mainline-iso');
+  const otaReport = buildGithubOtaEvidenceReport(INITIAL_NAS_STATE.hostname, DEFAULT_GITHUB_OTA_POLICY);
+  assert.match(otaReport.text, /ArctisOS NAS v3\.18\.0 \(Norda Numenio\)/);
+  assert.match(otaReport.sha256, /^[a-f0-9]{64}$/);
+  const otaHtml = wrap(
+    React.createElement(GithubOtaUpdaterModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(otaHtml, /GitHub-OTA-Updater/);
+  assert.match(otaHtml, /itmkoeln\/ArcNAS/);
+
+  const updaterHtml = wrap(
+    React.createElement(LiveWebuiUpdaterPanel, {
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(updaterHtml, /GitHub Mainline Update-Check/);
+  assert.match(updaterHtml, /itmkoeln\/ArcNAS/);
+
+  // 4. Rclone & S3 Multi-Cloud Sync Engine + Modal SSR
+  assert.ok(DEFAULT_RCLONE_CLOUD_JOBS.length >= 2);
+  const rclConf = generateRcloneConfAndTimer(DEFAULT_RCLONE_CLOUD_JOBS[0]);
+  assert.match(rclConf, /env_auth = true/);
+  assert.match(rclConf, /--bwlimit/);
+  const rclRpt = buildRcloneCloudEvidenceReport(INITIAL_NAS_STATE.hostname, DEFAULT_RCLONE_CLOUD_JOBS);
+  assert.match(rclRpt.text, /ArctisOS NAS v3\.18\.0 \(Norda Numenio\)/);
+  assert.match(rclRpt.sha256, /^[a-f0-9]{64}$/);
+  const rclHtml = wrap(
+    React.createElement(RcloneCloudSyncModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(rclHtml, /Multi-Cloud-Sync-Studio/);
+
+  // 5. KVM VM Snapshots & Cloud-Init Engine + Modal SSR
+  const ciYaml = generateCloudInitUserDataYaml(DEFAULT_CLOUDINIT_TEMPLATE);
+  assert.match(ciYaml, /#cloud-config/);
+  assert.match(ciYaml, /ssh_pwauth: false/);
+  const cloneCmd = buildKvmCloneCommand('arch-prod-01', 'arch-staging-01', 'zfs-thin-clone');
+  assert.match(cloneCmd, /zfs clone/);
+  const kvmRpt = buildKvmSnapshotsEvidenceReport(INITIAL_NAS_STATE.hostname, DEFAULT_KVM_SNAPSHOTS, DEFAULT_CLOUDINIT_TEMPLATE);
+  assert.match(kvmRpt.text, /ArctisOS NAS v3\.18\.0 \(Norda Numenio\)/);
+  assert.match(kvmRpt.sha256, /^[a-f0-9]{64}$/);
+  const kvmHtml = wrap(
+    React.createElement(KvmSnapshotStudioModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(kvmHtml, /KVM-VM-Snapshot-Manager/);
+
+  // 6. Prometheus, Alertmanager & OpenTelemetry Engine + Modal SSR
+  const obsYaml = generatePrometheusAndOtelYaml(DEFAULT_OBSERVABILITY_CONFIG);
+  assert.match(obsYaml, /scrape_configs:/);
+  assert.match(obsYaml, /receivers:/);
+  const obsRpt = buildObservabilityEvidenceReport(INITIAL_NAS_STATE.hostname, DEFAULT_OBSERVABILITY_CONFIG);
+  assert.match(obsRpt.text, /ArctisOS NAS v3\.18\.0 \(Norda Numenio\)/);
+  assert.match(obsRpt.sha256, /^[a-f0-9]{64}$/);
+  const obsHtml = wrap(
+    React.createElement(ObservabilityStackModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(obsHtml, /Observability-Studio/);
+
+  // 7. Zero-Trust FIDO2, OpenSSH CA & SIEM Syslog Engine + Modal SSR
+  const ztCfg = generateZeroTrustSshCaAndSiemConfig(DEFAULT_ZERO_TRUST_SIEM);
+  assert.match(ztCfg, /TrustedUserCAKeys/);
+  assert.match(ztCfg, /rsyslog/);
+  const ztRpt = buildZeroTrustSiemEvidenceReport(INITIAL_NAS_STATE.hostname, DEFAULT_FIDO2_KEYS, DEFAULT_ZERO_TRUST_SIEM);
+  assert.match(ztRpt.text, /ArctisOS NAS v3\.18\.0 \(Norda Numenio\)/);
+  assert.match(ztRpt.sha256, /^[a-f0-9]{64}$/);
+  const ztHtml = wrap(
+    React.createElement(ZeroTrustSiemModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(ztHtml, /FIDO2-Hardware-Keys/);
+  assert.match(ztHtml, /OpenSSH-CA/);
+});
+
+test('UI-52. v3.18.0 Norda Numenio: Daily Focus Deck, Interactive Live Topology Studio, 38x15 ASCII Regenbrachvogel & Daily Mode Declutter', () => {
+  const {
+    React,
+    INITIAL_NAS_STATE,
+    ARCTIS_CURRENT_VERSION,
+    ARCTIS_CURRENT_CODENAME,
+    ARCTIS_RELEASE_HISTORY_ASC,
+    COMMAND_CATALOG,
+    DASHBOARD_FAVORITE_CATALOG,
+    CIRCLE_DOCK_SUBRINGS,
+    GRAYSCALE_CURRENT_ANIMAL_LINES,
+    translateUiString,
+    DashboardView,
+    LiveTopologyStudioModal,
+    DailyFocusDeckPanel,
+    buildLiveTopologyGraph,
+    computeTopologyImpact,
+    filterTopologyGraph,
+    buildLiveTopologyEvidenceReport,
+    evaluateDailyFocusTasks,
+    buildDailyFocusEvidenceReport,
+    wrap,
+  } = harness;
+
+  // 1. Release metadata, 16:9 hero flag, 38x15 pure 7-bit ASCII Regenbrachvogel & registries
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.18.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Numenio');
+  const latestRel = ARCTIS_RELEASE_HISTORY_ASC[ARCTIS_RELEASE_HISTORY_ASC.length - 1];
+  assert.equal(latestRel.version, '3.18.0');
+  assert.equal(latestRel.codename, 'Norda Numenio');
+  assert.equal(latestRel.animalNameDe, 'Regenbrachvogel');
+  assert.equal(latestRel.isWidescreenHero, true);
+  assert.equal(GRAYSCALE_CURRENT_ANIMAL_LINES.length, 15);
+  assert.ok(GRAYSCALE_CURRENT_ANIMAL_LINES.every((l) => l.length === 38 && /^[\x20-\x7E]+$/.test(l)));
+
+  assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-live-topology-v3180'), 'Missing mod-live-topology-v3180');
+  assert.ok(DASHBOARD_FAVORITE_CATALOG.some((f) => f.id === 'fav-live-topology'), 'Missing fav-live-topology');
+  const opsRing = CIRCLE_DOCK_SUBRINGS.find((r) => r.id === 'stack-ops');
+  assert.ok(opsRing?.items.some((i) => i.id === 'ops-live-topology'), 'Missing ops-live-topology in Circle Dock');
+
+  // 2. Curated v3.18.0 i18n checks
+  assert.equal(
+    translateUiString('Interaktive Live-Topologie — Speicher, Netzwerk & Workloads', 'en'),
+    'Interactive Live Topology — Storage, Network & Workloads'
+  );
+  assert.equal(
+    translateUiString('Alltags-Fokus — Geführte Aufgabenkarten', 'fr'),
+    'Focus quotidien — Cartes d’action guidées'
+  );
+  assert.equal(
+    translateUiString('Interaktive Live-Topologie', 'it'),
+    'Topologia live interattiva'
+  );
+
+  // 3. Interactive Live Topology Engine + Impact Analysis + SHA-256 Report + Modal SSR
+  const graph = buildLiveTopologyGraph(INITIAL_NAS_STATE);
+  assert.ok(graph.nodes.length >= 6);
+  assert.ok(graph.edges.length >= 4);
+  const poolNode = graph.nodes.find((n) => n.layer === 'storage');
+  assert.ok(poolNode, 'Expected at least one storage pool node');
+  const impact = computeTopologyImpact(graph, poolNode.id);
+  assert.equal(impact.selectedNodeId, poolNode.id);
+  assert.ok(impact.impactedNodeIds.includes(poolNode.id));
+  const filtered = filterTopologyGraph(graph, 'storage', '');
+  assert.ok(filtered.nodes.every((n) => n.layer === 'storage'));
+
+  const topoReport = buildLiveTopologyEvidenceReport(INITIAL_NAS_STATE.hostname, graph, impact);
+  assert.match(topoReport.text, /ArctisOS NAS v3\.18\.0 \(Norda Numenio\)/);
+  assert.match(topoReport.sha256, /^[a-f0-9]{64}$/);
+
+  const topoHtml = wrap(
+    React.createElement(LiveTopologyStudioModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+      onNavigate: () => {},
+    })
+  );
+  assert.match(topoHtml, /Interaktive Live-Topologie/);
+  assert.match(topoHtml, /Speicher-Pools/);
+  assert.match(topoHtml, /Auswirkungskette/);
+
+  // 4. Daily Focus Deck Engine + SHA-256 Report + Standalone Panel & Dashboard Daily-Mode SSR
+  const tasks = evaluateDailyFocusTasks(INITIAL_NAS_STATE, ['storage-health']);
+  assert.equal(tasks.length, 6);
+  assert.equal(tasks.find((t) => t.id === 'storage-health')?.completed, true);
+  const dailyReport = buildDailyFocusEvidenceReport(INITIAL_NAS_STATE.hostname, tasks);
+  assert.match(dailyReport.text, /ArctisOS NAS v3\.18\.0 \(Norda Numenio\)/);
+  assert.match(dailyReport.sha256, /^[a-f0-9]{64}$/);
+
+  const deckHtml = wrap(
+    React.createElement(DailyFocusDeckPanel, {
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+      showAllExpertWidgets: false,
+      onToggleShowAllExpertWidgets: () => {},
+      onNavigate: () => {},
+    }),
+    'daily'
+  );
+  assert.match(deckHtml, /Alltags-Fokus/);
+  assert.match(deckHtml, /Experten-Widgets zeigen/);
+
+  const dailyDashHtml = wrap(
+    React.createElement(DashboardView, {
+      state: INITIAL_NAS_STATE,
+      onNavigate: () => {},
+      connectionMode: 'demo',
+      adminToken: null,
+    }),
+    'daily'
+  );
+  assert.match(dailyDashHtml, /Alltags-Fokus/);
+  assert.match(dailyDashHtml, /Interaktive Live-Topologie/);
+});
+
+
 
 
 

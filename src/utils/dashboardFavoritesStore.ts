@@ -223,6 +223,48 @@ export const DASHBOARD_FAVORITE_CATALOG: DashboardFavoriteItem[] = [
     kind: 'action',
     customEvent: 'arctis:open-canary-freeze',
   },
+  {
+    id: 'fav-github-ota',
+    label: 'GitHub-OTA-Updater',
+    section: 'updates',
+    kind: 'action',
+    customEvent: 'arctis:open-github-ota',
+  },
+  {
+    id: 'fav-rclone-cloud',
+    label: 'Rclone & S3 Multi-Cloud',
+    section: 'backups',
+    kind: 'action',
+    customEvent: 'arctis:open-rclone-cloud',
+  },
+  {
+    id: 'fav-kvm-snapshots',
+    label: 'KVM-Snapshots & Cloud-Init',
+    section: 'virtualization',
+    kind: 'action',
+    customEvent: 'arctis:open-kvm-snapshots',
+  },
+  {
+    id: 'fav-observability-stack',
+    label: 'Prometheus & OTel Studio',
+    section: 'operations',
+    kind: 'action',
+    customEvent: 'arctis:open-observability-stack',
+  },
+  {
+    id: 'fav-zero-trust-siem',
+    label: 'FIDO2, SSH-CA & SIEM',
+    section: 'security',
+    kind: 'action',
+    customEvent: 'arctis:open-zero-trust-siem',
+  },
+  {
+    id: 'fav-live-topology',
+    label: 'Live-Topologie Karte',
+    section: 'dashboard',
+    kind: 'action',
+    customEvent: 'arctis:open-live-topology',
+  },
 
   // Direkte Fachmodul-Favoriten
   { id: 'fav-storage', label: 'Speicher-Pools', section: 'storage', subTab: 'pools', kind: 'module' },

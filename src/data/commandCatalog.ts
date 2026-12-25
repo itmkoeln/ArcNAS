@@ -51,7 +51,13 @@ export type CommandSpecialAction =
   | 'open_vfio_studio'
   | 'open_block_target'
   | 'open_ha_failover'
-  | 'open_canary_freeze';
+  | 'open_canary_freeze'
+  | 'open_github_ota'
+  | 'open_rclone_cloud'
+  | 'open_kvm_snapshots'
+  | 'open_observability_stack'
+  | 'open_zero_trust_siem'
+  | 'open_live_topology';
 
 export interface CommandCatalogEntry {
   id: string;
@@ -2420,6 +2426,66 @@ export const COMMAND_CATALOG: CommandCatalogEntry[] = [
     target: 'security',
     specialAction: 'open_canary_freeze',
     keywords: 'ransomware canary honeypot koeder snapshot freeze readonly smb sperre entropie schutz waechter v3.16.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-github-ota-updater-v3170',
+    kind: 'action',
+    title: 'GitHub-OTA-Updater & Offline-ISO Delivery (itmkoeln/ArcNAS)',
+    subtitle: 'Direkter Mainline-/Stable-Check gegen GitHub, SHA-256-Verifikation, Offline-ISO-Link & 1-Klick-Rollback',
+    target: 'updates',
+    specialAction: 'open_github_ota',
+    keywords: 'github ota updater mainline stable itmkoeln arcnas sha256 rollback offline iso release check v3.17.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-rclone-cloud-sync-v3170',
+    kind: 'action',
+    title: 'Rclone- & S3-Multi-Cloud-Sync-Studio (Zero-Knowledge Crypt)',
+    subtitle: 'Hetzner S3, Backblaze B2, Wasabi, WebDAV & SFTP mit Client-Verschlüsselung, Tag/Nacht-Bandbreite & Dry-Run',
+    target: 'backups',
+    specialAction: 'open_rclone_cloud',
+    keywords: 'rclone s3 multi cloud sync hetzner backblaze b2 wasabi aws webdav sftp crypt zeitplan bandbreite dry run v3.17.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-kvm-snapshots-cloudinit-v3170',
+    kind: 'action',
+    title: 'KVM-VM-Snapshot-Manager, Cloud-Init-Generator & VM-Kloning',
+    subtitle: 'FS-Quiesce/RAM-Snapshots, ZFS Thin-Clone/Full-Copy & gehärtetes Cloud-Init-YAML (SSH-Key-Pflicht)',
+    target: 'virtualization',
+    specialAction: 'open_kvm_snapshots',
+    keywords: 'kvm vm snapshot quiesce ram zfs thin clone virt-clone cloud-init yaml ed25519 fido2 libvirt virsh v3.17.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-observability-stack-v3170',
+    kind: 'action',
+    title: 'Prometheus-, Alertmanager- & OpenTelemetry-Observability-Studio',
+    subtitle: 'Scrape-Targets, prometheus.yml & otel-collector.yaml Export sowie HTTPS Alertmanager-Testalarm-Drill',
+    target: 'operations',
+    specialAction: 'open_observability_stack',
+    keywords: 'prometheus alertmanager opentelemetry otel otlp exporter scrape target webhook drill grafana metrik v3.17.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-zero-trust-siem-v3170',
+    kind: 'action',
+    title: 'FIDO2-Hardware-Keys, OpenSSH-CA & SIEM-Syslog-Export',
+    subtitle: 'YubiKey/Nitrokey mit Aussperrschutz, Kurzzeit-SSH-Zertifikate (1–720h TTL) & RFC 5424 TLS/CEF SIEM-Export',
+    target: 'security',
+    specialAction: 'open_zero_trust_siem',
+    keywords: 'zero trust fido2 yubikey nitrokey ssh ca zertifikat ttl siem syslog rfc5424 cef tls compliance v3.17.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-live-topology-v3180',
+    kind: 'action',
+    title: 'Interaktive Live-Topologie (Speicher, Netzwerk & VMs)',
+    subtitle: 'Echtzeit-Abhängigkeitskarte von Laufwerken über ZFS-Pools & NICs bis Docker/KVM inkl. Impact-Trace & SHA-256 Nachweis',
+    target: 'dashboard',
+    specialAction: 'open_live_topology',
+    keywords: 'topologie live karte graph abhaengigkeiten impact trace speicher pool netzwerk docker kvm vm v3.18.0',
     adminOnly: false,
   },
 ];

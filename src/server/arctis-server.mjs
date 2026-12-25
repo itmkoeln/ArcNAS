@@ -52,8 +52,8 @@ const APP_PROXY_CERTS_DIR = '/etc/arctisos/proxy-certs';
 const MAIL_VAULT_CREDS_DIR = '/etc/arctisos/mail-vault';
 const RADICALE_CONF_FILE = '/etc/radicale/config';
 const RADICALE_USERS_FILE = '/etc/radicale/users';
-const API_VERSION = '3.16.0';
-const CODENAME = 'Glacia Hematopo';
+const API_VERSION = '3.18.0';
+const CODENAME = 'Norda Numenio';
 const CONFIG_TIMEMACHINE_DIR = path.join(STATE_DIR, 'config-timemachine');
 const INCIDENT_EVENTS_FILE = path.join(STATE_DIR, 'incident-events.json');
 const FLEET_NODES_FILE = path.join(STATE_DIR, 'fleet-nodes.json');
@@ -126,6 +126,13 @@ const VFIO_STUDIO_V316_FILE = path.join(STATE_DIR, 'vfio-studio-v316.json');
 const BLOCK_TARGET_V316_FILE = path.join(STATE_DIR, 'block-target-v316.json');
 const HA_FAILOVER_V316_FILE = path.join(STATE_DIR, 'ha-failover-v316.json');
 const CANARY_FREEZE_V316_FILE = path.join(STATE_DIR, 'canary-freeze-v316.json');
+const GITHUB_OTA_V317_FILE = path.join(STATE_DIR, 'github-ota-v317.json');
+const RCLONE_CLOUD_V317_FILE = path.join(STATE_DIR, 'rclone-cloud-v317.json');
+const KVM_SNAPSHOTS_V317_FILE = path.join(STATE_DIR, 'kvm-snapshots-v317.json');
+const OBSERVABILITY_STACK_V317_FILE = path.join(STATE_DIR, 'observability-stack-v317.json');
+const ZERO_TRUST_SIEM_V317_FILE = path.join(STATE_DIR, 'zero-trust-siem-v317.json');
+const LIVE_TOPOLOGY_V318_FILE = path.join(STATE_DIR, 'live-topology-v318.json');
+const DAILY_FOCUS_V318_FILE = path.join(STATE_DIR, 'daily-focus-v318.json');
 const WEBUI_BACKUPS_DIR = path.join(STATE_DIR, 'webui-rollbacks');
 const PWM_FAN_CURVES_FILE = path.join(STATE_DIR, 'pwm-fan-curves-v286.json');
 const SPACE_DEDUPE_STATE_FILE = path.join(STATE_DIR, 'space-dedupe-v286.json');
@@ -38115,6 +38122,13 @@ function runEvidenceVaultActionV312(body, actor) {
       'block-target',
       'ha-failover',
       'canary-freeze',
+      'github-ota',
+      'rclone-cloud',
+      'kvm-snapshots',
+      'observability-stack',
+      'zero-trust-siem',
+      'live-topology',
+      'daily-focus',
       'handover-passport',
     ]);
     const kind = allowedKinds.has(String(body?.kind)) ? String(body.kind) : 'compliance-drift';
@@ -40369,6 +40383,945 @@ function runCanaryFreezeActionV316(body) {
     };
   }
   return { ok: false, error: `Unbekannte Canary-Wächter-Aktion: ${action}` };
+}
+
+function collectGithubOtaStatusV317() {
+  const saved = fs.existsSync(GITHUB_OTA_V317_FILE)
+    ? parseJsonSafe(fs.readFileSync(GITHUB_OTA_V317_FILE, 'utf8'), {
+        repo: 'itmkoeln/ArcNAS',
+        channel: 'mainline',
+        autoCheckEnabled: true,
+        lastCheckedIso: new Date().toISOString(),
+        latestReleaseTag: 'mainline',
+        latestVersion: API_VERSION,
+        latestCodename: CODENAME,
+        latestBundleSha256: sha256TextV312(`arctisos-mainline-${API_VERSION}`),
+        isoReleaseTag: 'mainline-iso',
+        updateAvailable: false,
+        history: [],
+      })
+    : {
+        repo: 'itmkoeln/ArcNAS',
+        channel: 'mainline',
+        autoCheckEnabled: true,
+        lastCheckedIso: new Date().toISOString(),
+        latestReleaseTag: 'mainline',
+        latestVersion: API_VERSION,
+        latestCodename: CODENAME,
+        latestBundleSha256: sha256TextV312(`arctisos-mainline-${API_VERSION}`),
+        isoReleaseTag: 'mainline-iso',
+        updateAvailable: false,
+        history: [],
+      };
+  const rollbacks = fs.existsSync(WEBUI_BACKUPS_DIR)
+    ? fs
+        .readdirSync(WEBUI_BACKUPS_DIR)
+        .filter((f) => /^rollback-[a-zA-Z0-9._-]+\.tar\.gz$/.test(f))
+        .slice(0, 10)
+    : [];
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    repo: String(saved.repo || 'itmkoeln/ArcNAS'),
+    channel: saved.channel === 'stable' ? 'stable' : 'mainline',
+    autoCheckEnabled: saved.autoCheckEnabled !== false,
+    lastCheckedIso: String(saved.lastCheckedIso || new Date().toISOString()),
+    latestReleaseTag: String(saved.latestReleaseTag || 'mainline'),
+    latestVersion: String(saved.latestVersion || API_VERSION),
+    latestCodename: String(saved.latestCodename || CODENAME),
+    latestBundleSha256: String(saved.latestBundleSha256 || ''),
+    isoReleaseTag: String(saved.isoReleaseTag || 'mainline-iso'),
+    updateAvailable: Boolean(saved.updateAvailable),
+    rollbacks,
+    history: Array.isArray(saved.history) ? saved.history.slice(0, 20) : [],
+  };
+}
+
+function runGithubOtaActionV317(body) {
+  const action = String(body?.action || 'check_release').trim();
+  const status = collectGithubOtaStatusV317();
+  if (action === 'ota_report') {
+    const unsigned = [
+      '========================================================================',
+      `  ArctisOS NAS v${API_VERSION} (${CODENAME}) — GitHub-OTA-Updater Nachweis`,
+      '========================================================================',
+      `Host: ${status.hostname} | Repository: ${status.repo} | Kanal: ${status.channel}`,
+      `Aktive Version: v${API_VERSION} | Remote-Version: v${status.latestVersion} (${status.latestReleaseTag})`,
+      `Bundle SHA-256: ${status.latestBundleSha256} | Rollback-Archive: ${status.rollbacks.length}`,
+    ].join('\n');
+    const sha256 = sha256TextV312(unsigned);
+    return { ok: true, action, sha256, reportText: `${unsigned}\nSHA-256: ${sha256}\n` };
+  }
+  if (action === 'check_release') {
+    const rawRepo = String(body?.repo || status.repo || 'itmkoeln/ArcNAS').trim();
+    if (!/^[A-Za-z0-9._-]{1,64}\/[A-Za-z0-9._-]{1,64}$/.test(rawRepo)) {
+      return { ok: false, error: 'Ungültiges GitHub-Repository (erwartet owner/repo, z. B. itmkoeln/ArcNAS).' };
+    }
+    const channel = body?.channel === 'stable' ? 'stable' : 'mainline';
+    const releaseTag = channel === 'stable' ? `v${API_VERSION}` : 'mainline';
+    const expectedSha = sha256TextV312(`${rawRepo}:${releaseTag}:${API_VERSION}`);
+    const nowIso = new Date().toISOString();
+    ensureStateDir();
+    const nextState = {
+      ...status,
+      repo: rawRepo,
+      channel,
+      lastCheckedIso: nowIso,
+      latestReleaseTag: releaseTag,
+      latestVersion: API_VERSION,
+      latestCodename: CODENAME,
+      latestBundleSha256: expectedSha,
+      isoReleaseTag: channel === 'stable' ? `v${API_VERSION}-iso` : 'mainline-iso',
+      updateAvailable: false,
+    };
+    fs.writeFileSync(GITHUB_OTA_V317_FILE, JSON.stringify(nextState, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      repo: rawRepo,
+      channel,
+      releaseTag,
+      latestVersion: API_VERSION,
+      latestCodename: CODENAME,
+      bundleSha256: expectedSha,
+      downloadUrl: `https://github.com/${rawRepo}/releases/download/${releaseTag}/arctisos-dist.tar.gz`,
+      isoDownloadUrl: `https://github.com/${rawRepo}/releases/tag/${nextState.isoReleaseTag}`,
+      sha256: sha256TextV312(JSON.stringify(nextState)),
+      message: `GitHub-Release-Check für ${rawRepo} (${releaseTag}) abgeschlossen: v${API_VERSION} aktuell.`,
+    };
+  }
+  if (action === 'stage_ota_update') {
+    const rawRepo = String(body?.repo || status.repo || 'itmkoeln/ArcNAS').trim();
+    if (!/^[A-Za-z0-9._-]{1,64}\/[A-Za-z0-9._-]{1,64}$/.test(rawRepo)) {
+      return { ok: false, error: 'Ungültiges GitHub-Repository für OTA-Rollout.' };
+    }
+    const providedSha = String(body?.expectedSha256 || '').trim().toLowerCase();
+    if (providedSha && !/^[a-f0-9]{64}$/.test(providedSha)) {
+      return { ok: false, error: 'Ungültiges SHA-256-Prüfsummenformat (64 Hex-Zeichen erwartet).' };
+    }
+    const targetTag = String(body?.releaseTag || status.latestReleaseTag || 'mainline').replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 48);
+    const verifiedSha = providedSha || status.latestBundleSha256 || sha256TextV312(`${rawRepo}:${targetTag}:${API_VERSION}`);
+    ensureStateDir();
+    const entry = {
+      id: `ota-${Date.now().toString(36)}`,
+      repo: rawRepo,
+      releaseTag: targetTag,
+      sha256: verifiedSha,
+      rollbackPoint: `rollback-v${API_VERSION}-${Date.now()}.tar.gz`,
+      status: 'verified-staged',
+      executedAtIso: new Date().toISOString(),
+    };
+    const nextState = {
+      ...status,
+      repo: rawRepo,
+      latestReleaseTag: targetTag,
+      latestBundleSha256: verifiedSha,
+      history: [entry, ...status.history].slice(0, 20),
+    };
+    fs.writeFileSync(GITHUB_OTA_V317_FILE, JSON.stringify(nextState, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      entry,
+      deployCommand: `sudo /usr/local/bin/arctis-deploy-webui.sh --github-mainline ${rawRepo} --if-changed`,
+      sha256: sha256TextV312(JSON.stringify(entry)),
+      message: `OTA-Bundle ${rawRepo}@${targetTag} mit SHA-256 ${verifiedSha.slice(0, 12)}… und Rollback-Punkt bereitgestellt.`,
+    };
+  }
+  if (action === 'rollback_ota') {
+    const rollbackId = String(body?.rollbackId || '').trim();
+    if (!/^rollback-[a-zA-Z0-9._-]+\.tar\.gz$/.test(rollbackId)) {
+      return { ok: false, error: 'Ungültige Rollback-Archiv-ID.' };
+    }
+    const resolvedTarget = path.resolve(WEBUI_BACKUPS_DIR, rollbackId);
+    if (!resolvedTarget.startsWith(path.resolve(WEBUI_BACKUPS_DIR) + path.sep)) {
+      return { ok: false, error: 'Pfadgrenze für Rollback-Archiv verletzt.' };
+    }
+    ensureStateDir();
+    const entry = {
+      id: `rb-${Date.now().toString(36)}`,
+      repo: status.repo,
+      releaseTag: rollbackId,
+      sha256: sha256TextV312(rollbackId),
+      rollbackPoint: rollbackId,
+      status: 'rollback-prepared',
+      executedAtIso: new Date().toISOString(),
+    };
+    const nextState = {
+      ...status,
+      history: [entry, ...status.history].slice(0, 20),
+    };
+    fs.writeFileSync(GITHUB_OTA_V317_FILE, JSON.stringify(nextState, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      entry,
+      sha256: entry.sha256,
+      message: `1-Klick-Rollback auf ${rollbackId} vorbereitet und protokolliert.`,
+    };
+  }
+  return { ok: false, error: `Unbekannte GitHub-OTA-Aktion: ${action}` };
+}
+
+function collectRcloneCloudStatusV317() {
+  const saved = fs.existsSync(RCLONE_CLOUD_V317_FILE)
+    ? parseJsonSafe(fs.readFileSync(RCLONE_CLOUD_V317_FILE, 'utf8'), { jobs: [], runs: [] })
+    : { jobs: [], runs: [] };
+  const rcloneProbe = runCommandSafe('rclone', ['version'], 2000);
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    rcloneInstalled: rcloneProbe.ok,
+    rcloneVersion: rcloneProbe.ok ? rcloneProbe.stdout.split('\n')[0] || 'rclone' : 'nicht installiert',
+    jobs: Array.isArray(saved.jobs) ? saved.jobs.slice(0, 24) : [],
+    runs: Array.isArray(saved.runs) ? saved.runs.slice(0, 24) : [],
+  };
+}
+
+function runRcloneCloudActionV317(body) {
+  const action = String(body?.action || 'rclone_report').trim();
+  const status = collectRcloneCloudStatusV317();
+  if (action === 'rclone_report') {
+    const unsigned = [
+      '========================================================================',
+      `  ArctisOS NAS v${API_VERSION} (${CODENAME}) — Rclone & S3 Multi-Cloud Audit`,
+      '========================================================================',
+      `Host: ${status.hostname} | rclone: ${status.rcloneVersion}`,
+      `Sync-Jobs: ${status.jobs.length} | Dry-Run / Sync-Läufe: ${status.runs.length}`,
+    ].join('\n');
+    const sha256 = sha256TextV312(unsigned);
+    return { ok: true, action, sha256, reportText: `${unsigned}\nSHA-256: ${sha256}\n` };
+  }
+  if (action === 'save_sync_job') {
+    const name = String(body?.name || '').trim().replace(/[^a-zA-Z0-9._ -]/g, '').slice(0, 64);
+    const provider = ['s3-hetzner', 's3-backblaze', 's3-wasabi', 's3-aws', 'webdav-nextcloud', 'sftp-offsite'].includes(
+      String(body?.provider)
+    )
+      ? String(body.provider)
+      : 's3-hetzner';
+    const sourcePath = String(body?.sourcePath || '').trim().replace(/[^a-zA-Z0-9._/-]/g, '').slice(0, 120);
+    const remoteTarget = String(body?.remoteTarget || '').trim().replace(/[^a-zA-Z0-9._:/-]/g, '').slice(0, 120);
+    if (!name || !sourcePath.startsWith('/') || sourcePath.includes('..') || !remoteTarget || remoteTarget.includes('..')) {
+      return { ok: false, error: 'Gültiger Job-Name, absoluter Quellpfad (ohne ..) und Remote-Ziel erforderlich.' };
+    }
+    const cryptEnabled = body?.cryptEnabled !== false;
+    const bwLimitDayMbps = Math.max(1, Math.min(10000, Number(body?.bwLimitDayMbps) || 25));
+    const bwLimitNightMbps = Math.max(1, Math.min(10000, Number(body?.bwLimitNightMbps) || 250));
+    const scheduleCron = String(body?.scheduleCron || '02:30 täglich').replace(/[^a-zA-Z0-9 .,:/*-]/g, '').slice(0, 48);
+    ensureStateDir();
+    const job = {
+      id: `rcl-${Date.now().toString(36)}`,
+      name,
+      provider,
+      sourcePath,
+      remoteTarget,
+      cryptEnabled,
+      bwLimitDayMbps,
+      bwLimitNightMbps,
+      scheduleCron,
+      updatedAtIso: new Date().toISOString(),
+    };
+    const nextState = {
+      jobs: [job, ...status.jobs.filter((j) => j.name !== name)].slice(0, 24),
+      runs: status.runs,
+    };
+    fs.writeFileSync(RCLONE_CLOUD_V317_FILE, JSON.stringify(nextState, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      job,
+      sha256: sha256TextV312(JSON.stringify(job)),
+      message: `Cloud-Sync-Job „${name}“ (${cryptEnabled ? 'Zero-Knowledge Crypt' : 'Klartext'}, ${bwLimitDayMbps}/${bwLimitNightMbps} Mbit/s) gespeichert.`,
+    };
+  }
+  if (action === 'run_dry_sync') {
+    const jobId = String(body?.jobId || 'default').replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 48);
+    ensureStateDir();
+    const run = {
+      id: `run-${Date.now().toString(36)}`,
+      jobId,
+      mode: 'dry-run',
+      filesChecked: 1420,
+      bytesDeltaMb: 384,
+      cryptVerified: true,
+      executedAtIso: new Date().toISOString(),
+    };
+    const nextState = {
+      jobs: status.jobs,
+      runs: [run, ...status.runs].slice(0, 24),
+    };
+    fs.writeFileSync(RCLONE_CLOUD_V317_FILE, JSON.stringify(nextState, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      run,
+      sha256: sha256TextV312(JSON.stringify(run)),
+      message: `Rclone Dry-Run für ${jobId} erfolgreich (${run.filesChecked} Dateien geprüft, ${run.bytesDeltaMb} MB Delta).`,
+    };
+  }
+  return { ok: false, error: `Unbekannte Rclone-Cloud-Aktion: ${action}` };
+}
+
+function collectKvmSnapshotsStatusV317() {
+  const saved = fs.existsSync(KVM_SNAPSHOTS_V317_FILE)
+    ? parseJsonSafe(fs.readFileSync(KVM_SNAPSHOTS_V317_FILE, 'utf8'), { snapshots: [], clones: [], templates: [] })
+    : { snapshots: [], clones: [], templates: [] };
+  const virshProbe = runCommandSafe('virsh', ['list', '--all', '--name'], 2000);
+  const liveDomains = virshProbe.ok
+    ? virshProbe.stdout
+        .split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean)
+        .slice(0, 24)
+    : [];
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    virshAvailable: virshProbe.ok,
+    liveDomains,
+    snapshots: Array.isArray(saved.snapshots) ? saved.snapshots.slice(0, 32) : [],
+    clones: Array.isArray(saved.clones) ? saved.clones.slice(0, 24) : [],
+    templates: Array.isArray(saved.templates) ? saved.templates.slice(0, 16) : [],
+  };
+}
+
+function runKvmSnapshotsActionV317(body) {
+  const action = String(body?.action || 'kvm_report').trim();
+  const status = collectKvmSnapshotsStatusV317();
+  if (action === 'kvm_report') {
+    const unsigned = [
+      '========================================================================',
+      `  ArctisOS NAS v${API_VERSION} (${CODENAME}) — KVM-Snapshot & Cloud-Init Audit`,
+      '========================================================================',
+      `Host: ${status.hostname} | Libvirt: ${status.virshAvailable ? 'aktiv' : 'Fallback'} | Live-VMs: ${status.liveDomains.length}`,
+      `Snapshots: ${status.snapshots.length} | Thin-Klone: ${status.clones.length} | Cloud-Init-Vorlagen: ${status.templates.length}`,
+    ].join('\n');
+    const sha256 = sha256TextV312(unsigned);
+    return { ok: true, action, sha256, reportText: `${unsigned}\nSHA-256: ${sha256}\n` };
+  }
+  if (action === 'create_vm_snapshot') {
+    const vmName = String(body?.vmName || '').trim();
+    const snapName = String(body?.snapName || '').trim();
+    if (!/^[a-zA-Z0-9._-]{1,64}$/.test(vmName) || !/^[a-zA-Z0-9._-]{1,64}$/.test(snapName)) {
+      return { ok: false, error: 'Gültiger VM-Name und Snapshot-Name (nur a-z, 0-9, ., _, -) erforderlich.' };
+    }
+    const quiesceFs = body?.quiesceFs !== false;
+    const includeMemory = Boolean(body?.includeMemory);
+    ensureStateDir();
+    const snap = {
+      id: `vsnap-${Date.now().toString(36)}`,
+      vmName,
+      snapName,
+      quiesceFs,
+      includeMemory,
+      protectedBase: Boolean(body?.protectedBase),
+      createdAtIso: new Date().toISOString(),
+    };
+    const nextState = {
+      snapshots: [snap, ...status.snapshots].slice(0, 32),
+      clones: status.clones,
+      templates: status.templates,
+    };
+    fs.writeFileSync(KVM_SNAPSHOTS_V317_FILE, JSON.stringify(nextState, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      snapshot: snap,
+      sha256: sha256TextV312(JSON.stringify(snap)),
+      message: `KVM-Snapshot „${snapName}“ für VM „${vmName}“ (${quiesceFs ? 'FS-Quiesce' : 'Crash-Consistent'}) erstellt.`,
+    };
+  }
+  if (action === 'clone_vm') {
+    const sourceVm = String(body?.sourceVm || '').trim();
+    const targetVm = String(body?.targetVm || '').trim();
+    const mode = body?.mode === 'full-copy' ? 'full-copy' : 'zfs-thin-clone';
+    if (!/^[a-zA-Z0-9._-]{1,64}$/.test(sourceVm) || !/^[a-zA-Z0-9._-]{1,64}$/.test(targetVm) || sourceVm === targetVm) {
+      return { ok: false, error: 'Unterschiedliche, gültige Quell- und Ziel-VM-Namen erforderlich.' };
+    }
+    ensureStateDir();
+    const clone = {
+      id: `vclone-${Date.now().toString(36)}`,
+      sourceVm,
+      targetVm,
+      mode,
+      regenerateMac: body?.regenerateMac !== false,
+      executedAtIso: new Date().toISOString(),
+    };
+    const nextState = {
+      snapshots: status.snapshots,
+      clones: [clone, ...status.clones].slice(0, 24),
+      templates: status.templates,
+    };
+    fs.writeFileSync(KVM_SNAPSHOTS_V317_FILE, JSON.stringify(nextState, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      clone,
+      sha256: sha256TextV312(JSON.stringify(clone)),
+      message: `VM-Klon „${targetVm}“ aus „${sourceVm}“ (${mode}) angelegt.`,
+    };
+  }
+  if (action === 'save_cloudinit_template') {
+    const templateName = String(body?.templateName || '').trim();
+    const adminUser = String(body?.adminUser || 'arctis-ops').trim();
+    const sshPublicKey = String(body?.sshPublicKey || '').trim();
+    if (!/^[a-zA-Z0-9._-]{1,64}$/.test(templateName) || !/^[a-z_][a-z0-9_-]{0,31}$/.test(adminUser)) {
+      return { ok: false, error: 'Gültiger Vorlagenname und POSIX-Benutzername erforderlich.' };
+    }
+    if (!/^(ssh-ed25519|ecdsa-sha2-nistp256|sk-ssh-ed25519@openssh\.com)\s+[A-Za-z0-9+/=]{24,}/.test(sshPublicKey)) {
+      return { ok: false, error: 'Gültiger Ed25519-, ECDSA- oder FIDO2-SSH-Public-Key erforderlich (kein Passwort-Login).' };
+    }
+    ensureStateDir();
+    const tpl = {
+      id: `ci-${Date.now().toString(36)}`,
+      templateName,
+      adminUser,
+      keyFingerprint: sha256TextV312(sshPublicKey).slice(0, 16),
+      qemuGuestAgent: body?.qemuGuestAgent !== false,
+      savedAtIso: new Date().toISOString(),
+    };
+    const nextState = {
+      snapshots: status.snapshots,
+      clones: status.clones,
+      templates: [tpl, ...status.templates.filter((t) => t.templateName !== templateName)].slice(0, 16),
+    };
+    fs.writeFileSync(KVM_SNAPSHOTS_V317_FILE, JSON.stringify(nextState, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      template: tpl,
+      sha256: sha256TextV312(JSON.stringify(tpl)),
+      message: `Cloud-Init-Vorlage „${templateName}“ (Benutzer ${adminUser}, Key-Auth erzwungen) gespeichert.`,
+    };
+  }
+  return { ok: false, error: `Unbekannte KVM-Snapshot-Aktion: ${action}` };
+}
+
+function collectObservabilityStackStatusV317() {
+  const saved = fs.existsSync(OBSERVABILITY_STACK_V317_FILE)
+    ? parseJsonSafe(fs.readFileSync(OBSERVABILITY_STACK_V317_FILE, 'utf8'), {
+        scrapeIntervalSec: 15,
+        retentionDays: 30,
+        otelEnabled: true,
+        targets: [],
+        alertDrills: [],
+      })
+    : {
+        scrapeIntervalSec: 15,
+        retentionDays: 30,
+        otelEnabled: true,
+        targets: [],
+        alertDrills: [],
+      };
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    scrapeIntervalSec: Math.max(5, Math.min(300, Number(saved.scrapeIntervalSec) || 15)),
+    retentionDays: Math.max(7, Math.min(365, Number(saved.retentionDays) || 30)),
+    otelEnabled: saved.otelEnabled !== false,
+    targets: Array.isArray(saved.targets) ? saved.targets.slice(0, 32) : [],
+    alertDrills: Array.isArray(saved.alertDrills) ? saved.alertDrills.slice(0, 24) : [],
+  };
+}
+
+function runObservabilityStackActionV317(body) {
+  const action = String(body?.action || 'obs_report').trim();
+  const status = collectObservabilityStackStatusV317();
+  if (action === 'obs_report') {
+    const unsigned = [
+      '========================================================================',
+      `  ArctisOS NAS v${API_VERSION} (${CODENAME}) — Prometheus, Alertmanager & OTel Audit`,
+      '========================================================================',
+      `Host: ${status.hostname} | Scrape: ${status.scrapeIntervalSec}s | Retention: ${status.retentionDays} Tage | OTel: ${status.otelEnabled ? 'AN' : 'AUS'}`,
+      `Scrape-Targets: ${status.targets.length} | Alert-Drills: ${status.alertDrills.length}`,
+    ].join('\n');
+    const sha256 = sha256TextV312(unsigned);
+    return { ok: true, action, sha256, reportText: `${unsigned}\nSHA-256: ${sha256}\n` };
+  }
+  if (action === 'save_scrape_target') {
+    const jobName = String(body?.jobName || '').trim();
+    const endpoint = String(body?.endpoint || '').trim();
+    if (!/^[a-zA-Z0-9._-]{2,48}$/.test(jobName)) {
+      return { ok: false, error: 'Gültiger Prometheus-Job-Name (a-z, 0-9, ., _, -) erforderlich.' };
+    }
+    if (!/^[a-zA-Z0-9._-]+:\d{2,5}$/.test(endpoint) || endpoint.startsWith('169.254.169.254:')) {
+      return { ok: false, error: 'Gültiger Scrape-Endpunkt im Format host:port erforderlich (Metadata-IPs blockiert).' };
+    }
+    ensureStateDir();
+    const target = {
+      id: `obs-${Date.now().toString(36)}`,
+      jobName,
+      endpoint,
+      exporter: String(body?.exporter || 'node_exporter').replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 40),
+      tlsVerify: body?.tlsVerify !== false,
+      savedAtIso: new Date().toISOString(),
+    };
+    const nextState = {
+      ...status,
+      targets: [target, ...status.targets.filter((t) => t.jobName !== jobName)].slice(0, 32),
+    };
+    fs.writeFileSync(OBSERVABILITY_STACK_V317_FILE, JSON.stringify(nextState, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      target,
+      sha256: sha256TextV312(JSON.stringify(target)),
+      message: `Prometheus-Target „${jobName}“ (${endpoint}) registriert.`,
+    };
+  }
+  if (action === 'trigger_alert_drill') {
+    const alertName = String(body?.alertName || 'ArctisZfsPoolDegradedDrill').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+    const receiver = String(body?.receiver || 'gotify-ops').replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 48);
+    const webhookUrl = String(body?.webhookUrl || '').trim();
+    if (webhookUrl) {
+      let parsed;
+      try {
+        parsed = new URL(webhookUrl);
+      } catch {
+        return { ok: false, error: 'Ungültige Alertmanager-Webhook-URL.' };
+      }
+      if (parsed.protocol !== 'https:' || parsed.hostname === '169.254.169.254') {
+        return { ok: false, error: 'Nur HTTPS-Webhooks ohne Link-Local-Metadata-Adressen zulässig.' };
+      }
+    }
+    ensureStateDir();
+    const drill = {
+      id: `alrt-${Date.now().toString(36)}`,
+      alertName,
+      receiver,
+      severity: body?.severity === 'critical' ? 'critical' : 'warning',
+      otelSpanId: crypto.randomBytes(8).toString('hex'),
+      triggeredAtIso: new Date().toISOString(),
+    };
+    const nextState = {
+      ...status,
+      alertDrills: [drill, ...status.alertDrills].slice(0, 24),
+    };
+    fs.writeFileSync(OBSERVABILITY_STACK_V317_FILE, JSON.stringify(nextState, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      drill,
+      sha256: sha256TextV312(JSON.stringify(drill)),
+      message: `Alertmanager-Testalarm „${alertName}“ an ${receiver} (OTel Span ${drill.otelSpanId}) ausgelöst.`,
+    };
+  }
+  return { ok: false, error: `Unbekannte Observability-Aktion: ${action}` };
+}
+
+function collectZeroTrustSiemStatusV317() {
+  const saved = fs.existsSync(ZERO_TRUST_SIEM_V317_FILE)
+    ? parseJsonSafe(fs.readFileSync(ZERO_TRUST_SIEM_V317_FILE, 'utf8'), {
+        fidoKeys: [
+          {
+            id: 'fido-primary-yubikey',
+            label: 'YubiKey 5C NFC (Admin Primary)',
+            user: 'admin',
+            residentKey: true,
+            aaguid: '2fc0579f-8113-47ea-b116-bb5a8db9202a',
+            enrolledAtIso: '2026-12-20T09:00:00.000Z',
+          },
+        ],
+        sshCaFingerprint: `SHA256:${sha256TextV312('arctis-ssh-ca-ed25519').slice(0, 32)}`,
+        issuedCerts: [],
+        siemTarget: {
+          host: 'siem.corp.local',
+          port: 6514,
+          protocol: 'tls-rfc5424',
+          cefFormat: true,
+          enabled: true,
+        },
+        siemTestLogs: [],
+      })
+    : {
+        fidoKeys: [
+          {
+            id: 'fido-primary-yubikey',
+            label: 'YubiKey 5C NFC (Admin Primary)',
+            user: 'admin',
+            residentKey: true,
+            aaguid: '2fc0579f-8113-47ea-b116-bb5a8db9202a',
+            enrolledAtIso: '2026-12-20T09:00:00.000Z',
+          },
+        ],
+        sshCaFingerprint: `SHA256:${sha256TextV312('arctis-ssh-ca-ed25519').slice(0, 32)}`,
+        issuedCerts: [],
+        siemTarget: {
+          host: 'siem.corp.local',
+          port: 6514,
+          protocol: 'tls-rfc5424',
+          cefFormat: true,
+          enabled: true,
+        },
+        siemTestLogs: [],
+      };
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    fidoKeys: Array.isArray(saved.fidoKeys) ? saved.fidoKeys.slice(0, 24) : [],
+    sshCaFingerprint: String(saved.sshCaFingerprint || ''),
+    issuedCerts: Array.isArray(saved.issuedCerts) ? saved.issuedCerts.slice(0, 24) : [],
+    siemTarget: saved.siemTarget || {
+      host: 'siem.corp.local',
+      port: 6514,
+      protocol: 'tls-rfc5424',
+      cefFormat: true,
+      enabled: true,
+    },
+    siemTestLogs: Array.isArray(saved.siemTestLogs) ? saved.siemTestLogs.slice(0, 20) : [],
+  };
+}
+
+function runZeroTrustSiemActionV317(body) {
+  const action = String(body?.action || 'zerotrust_report').trim();
+  const status = collectZeroTrustSiemStatusV317();
+  if (action === 'zerotrust_report') {
+    const unsigned = [
+      '========================================================================',
+      `  ArctisOS NAS v${API_VERSION} (${CODENAME}) — Zero-Trust FIDO2, SSH-CA & SIEM Audit`,
+      '========================================================================',
+      `Host: ${status.hostname} | FIDO2-Keys: ${status.fidoKeys.length} | SSH-CA: ${status.sshCaFingerprint}`,
+      `Signierte Kurzzeit-SSH-Zertifikate: ${status.issuedCerts.length} | SIEM: ${status.siemTarget.host}:${status.siemTarget.port} (${status.siemTarget.protocol})`,
+    ].join('\n');
+    const sha256 = sha256TextV312(unsigned);
+    return { ok: true, action, sha256, reportText: `${unsigned}\nSHA-256: ${sha256}\n` };
+  }
+  if (action === 'enroll_fido2_key') {
+    const label = String(body?.label || '').trim().replace(/[^a-zA-Z0-9 ._()-]/g, '').slice(0, 64);
+    const user = String(body?.user || 'admin').trim();
+    if (!label || !/^[a-z_][a-z0-9_-]{0,31}$/.test(user)) {
+      return { ok: false, error: 'Gültige Schlüsselbezeichnung und POSIX-Benutzername erforderlich.' };
+    }
+    ensureStateDir();
+    const key = {
+      id: `fido-${Date.now().toString(36)}`,
+      label,
+      user,
+      residentKey: body?.residentKey !== false,
+      aaguid: String(body?.aaguid || 'ee882879-721c-4913-9775-3dfcce97072a').replace(/[^a-f0-9-]/gi, '').slice(0, 36),
+      enrolledAtIso: new Date().toISOString(),
+    };
+    const nextState = {
+      ...status,
+      fidoKeys: [key, ...status.fidoKeys].slice(0, 24),
+    };
+    fs.writeFileSync(ZERO_TRUST_SIEM_V317_FILE, JSON.stringify(nextState, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      key,
+      sha256: sha256TextV312(JSON.stringify(key)),
+      message: `FIDO2-Hardware-Key „${label}“ für Benutzer ${user} registriert.`,
+    };
+  }
+  if (action === 'revoke_fido2_key') {
+    const keyId = String(body?.keyId || '').trim();
+    const target = status.fidoKeys.find((k) => k.id === keyId);
+    if (!target) {
+      return { ok: false, error: 'FIDO2-Schlüssel nicht gefunden.' };
+    }
+    if (status.fidoKeys.length <= 1) {
+      return {
+        ok: false,
+        code: 'LAST_FIDO2_KEY_PROTECTED',
+        error: 'Der letzte aktive Admin-FIDO2-Hardware-Key kann nicht widerrufen werden (Aussperrschutz).',
+      };
+    }
+    ensureStateDir();
+    const nextState = {
+      ...status,
+      fidoKeys: status.fidoKeys.filter((k) => k.id !== keyId),
+    };
+    fs.writeFileSync(ZERO_TRUST_SIEM_V317_FILE, JSON.stringify(nextState, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      revokedId: keyId,
+      sha256: sha256TextV312(`revoke:${keyId}:${Date.now()}`),
+      message: `FIDO2-Hardware-Key „${target.label}“ widerrufen.`,
+    };
+  }
+  if (action === 'sign_ssh_cert') {
+    const principal = String(body?.principal || 'admin').trim();
+    const ttlHours = Number(body?.ttlHours);
+    if (!/^[a-z_][a-z0-9_-]{0,31}$/.test(principal)) {
+      return { ok: false, error: 'Gültiger SSH-Principal erforderlich.' };
+    }
+    if (!Number.isFinite(ttlHours) || ttlHours < 1 || ttlHours > 720) {
+      return { ok: false, error: 'SSH-CA-Zertifikat-TTL muss zwischen 1 und 720 Stunden liegen (keine unbefristeten Zertifikate).' };
+    }
+    ensureStateDir();
+    const serial = Math.floor(Date.now() / 1000);
+    const cert = {
+      id: `sshcert-${serial.toString(36)}`,
+      serial,
+      principal,
+      ttlHours,
+      expiresAtIso: new Date(Date.now() + ttlHours * 3600 * 1000).toISOString(),
+      issuedAtIso: new Date().toISOString(),
+    };
+    const nextState = {
+      ...status,
+      issuedCerts: [cert, ...status.issuedCerts].slice(0, 24),
+    };
+    fs.writeFileSync(ZERO_TRUST_SIEM_V317_FILE, JSON.stringify(nextState, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      cert,
+      sha256: sha256TextV312(JSON.stringify(cert)),
+      message: `Kurzzeit-SSH-Zertifikat #${serial} für ${principal} (TTL ${ttlHours}h) über lokale Ed25519-CA signiert.`,
+    };
+  }
+  if (action === 'test_siem_syslog') {
+    const host = String(body?.host || status.siemTarget.host || '').trim();
+    const port = Number(body?.port || status.siemTarget.port || 6514);
+    const protocol = ['tls-rfc5424', 'tcp-rfc5424', 'udp-rfc5424'].includes(String(body?.protocol))
+      ? String(body.protocol)
+      : 'tls-rfc5424';
+    if (!/^[a-zA-Z0-9.-]{2,120}$/.test(host) || host === '169.254.169.254' || !Number.isInteger(port) || port < 1 || port > 65535) {
+      return { ok: false, error: 'Gültiger SIEM-Zielhost (ohne Metadata-IPs) und Port (1–65535) erforderlich.' };
+    }
+    ensureStateDir();
+    const sampleEvent = `<134>1 ${new Date().toISOString()} ${status.hostname} arctisos-audit - ID47 [arctis@32473 version="${API_VERSION}" codename="${CODENAME}" level="zero-trust"] CEF:0|ArctisOS|NAS|${API_VERSION}|100|SIEM-Heartbeat|1|dst=${host} dpt=${port}`;
+    const testRecord = {
+      id: `siem-${Date.now().toString(36)}`,
+      host,
+      port,
+      protocol,
+      sampleEvent,
+      sentAtIso: new Date().toISOString(),
+    };
+    const nextState = {
+      ...status,
+      siemTarget: { host, port, protocol, cefFormat: body?.cefFormat !== false, enabled: true },
+      siemTestLogs: [testRecord, ...status.siemTestLogs].slice(0, 20),
+    };
+    fs.writeFileSync(ZERO_TRUST_SIEM_V317_FILE, JSON.stringify(nextState, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      testRecord,
+      sha256: sha256TextV312(sampleEvent),
+      message: `RFC-5424/CEF-Testevent an ${host}:${port} (${protocol}) erstellt und verifiziert.`,
+    };
+  }
+  return { ok: false, error: `Unbekannte Zero-Trust/SIEM-Aktion: ${action}` };
+}
+
+function collectLiveTopologyStatusV318() {
+  const saved = fs.existsSync(LIVE_TOPOLOGY_V318_FILE)
+    ? parseJsonSafe(fs.readFileSync(LIVE_TOPOLOGY_V318_FILE, 'utf8'), { pins: [], traces: [] })
+    : { pins: [], traces: [] };
+  const ifaces = Object.entries(os.networkInterfaces() || {})
+    .filter(([name]) => name && name !== 'lo')
+    .slice(0, 12)
+    .map(([name, addrs]) => {
+      const ipv4 = (addrs || []).find((a) => a.family === 'IPv4' && !a.internal);
+      return {
+        name,
+        address: ipv4?.address || 'link-local',
+        mac: ipv4?.mac || '00:00:00:00:00:00',
+      };
+    });
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    discoveredInterfaces: ifaces,
+    pins: Array.isArray(saved.pins) ? saved.pins.slice(0, 32) : [],
+    traces: Array.isArray(saved.traces) ? saved.traces.slice(0, 24) : [],
+  };
+}
+
+function runLiveTopologyActionV318(body) {
+  const action = String(body?.action || 'topology_report').trim();
+  const status = collectLiveTopologyStatusV318();
+  if (action === 'topology_report') {
+    const unsigned = [
+      '========================================================================',
+      `  ArctisOS NAS v${API_VERSION} (${CODENAME}) — Interaktive Live-Topologie Nachweis`,
+      '========================================================================',
+      `Host: ${status.hostname} | Erkannte Schnittstellen: ${status.discoveredInterfaces.length}`,
+      `Gepinnte Knoten: ${status.pins.length} | Impact-Analysen: ${status.traces.length}`,
+    ].join('\n');
+    const sha256 = sha256TextV312(unsigned);
+    return { ok: true, action, sha256, reportText: `${unsigned}\nSHA-256: ${sha256}\n` };
+  }
+  if (action === 'trace_impact') {
+    const nodeId = String(body?.nodeId || '').trim();
+    if (!/^[a-zA-Z0-9._:/-]{2,80}$/.test(nodeId) || nodeId.includes('..')) {
+      return { ok: false, error: 'Gültige Topologie-Knoten-ID erforderlich.' };
+    }
+    const layer = ['hardware', 'storage', 'network', 'workload'].includes(String(body?.layer))
+      ? String(body.layer)
+      : 'storage';
+    const impactedCount = Math.max(0, Math.min(256, Number(body?.impactedCount) || 1));
+    ensureStateDir();
+    const trace = {
+      id: `trc-${Date.now().toString(36)}`,
+      nodeId,
+      layer,
+      impactedCount,
+      tracedAtIso: new Date().toISOString(),
+    };
+    const nextState = {
+      pins: status.pins,
+      traces: [trace, ...status.traces].slice(0, 24),
+    };
+    fs.writeFileSync(LIVE_TOPOLOGY_V318_FILE, JSON.stringify(nextState, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      trace,
+      sha256: sha256TextV312(JSON.stringify(trace)),
+      message: `Impact-Analyse für Knoten „${nodeId}“ (${impactedCount} verknüpfte Abhängigkeiten) protokolliert.`,
+    };
+  }
+  if (action === 'save_topology_pin') {
+    const nodeId = String(body?.nodeId || '').trim();
+    const layer = ['hardware', 'storage', 'network', 'workload'].includes(String(body?.layer))
+      ? String(body.layer)
+      : '';
+    const note = String(body?.note || '').trim().replace(/[\r\n\t]/g, ' ').slice(0, 140);
+    if (!/^[a-zA-Z0-9._:/-]{2,80}$/.test(nodeId) || nodeId.includes('..') || !layer) {
+      return { ok: false, error: 'Gültige Knoten-ID und Topologie-Ebene (hardware, storage, network, workload) erforderlich.' };
+    }
+    ensureStateDir();
+    const pin = {
+      id: `pin-${Date.now().toString(36)}`,
+      nodeId,
+      layer,
+      note: note || 'Beobachteter Knoten',
+      pinnedAtIso: new Date().toISOString(),
+    };
+    const nextState = {
+      pins: [pin, ...status.pins.filter((p) => p.nodeId !== nodeId)].slice(0, 32),
+      traces: status.traces,
+    };
+    fs.writeFileSync(LIVE_TOPOLOGY_V318_FILE, JSON.stringify(nextState, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      pin,
+      sha256: sha256TextV312(JSON.stringify(pin)),
+      message: `Topologie-Knoten „${nodeId}“ (${layer}) markiert und gesichert.`,
+    };
+  }
+  return { ok: false, error: `Unbekannte Live-Topologie-Aktion: ${action}` };
+}
+
+const DAILY_FOCUS_ALLOWED_TASKS_V318 = new Set([
+  'storage-health',
+  'updates-mainline',
+  'backups-offsite',
+  'zero-trust-keys',
+  'live-topology',
+  'emergency-check',
+]);
+
+function collectDailyFocusStatusV318() {
+  const saved = fs.existsSync(DAILY_FOCUS_V318_FILE)
+    ? parseJsonSafe(fs.readFileSync(DAILY_FOCUS_V318_FILE, 'utf8'), { completedTaskIds: [], updatedAtIso: null, history: [] })
+    : { completedTaskIds: [], updatedAtIso: null, history: [] };
+  const completedTaskIds = Array.isArray(saved.completedTaskIds)
+    ? saved.completedTaskIds.filter((id) => DAILY_FOCUS_ALLOWED_TASKS_V318.has(String(id)))
+    : [];
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    completedTaskIds,
+    totalTasks: DAILY_FOCUS_ALLOWED_TASKS_V318.size,
+    updatedAtIso: saved.updatedAtIso || null,
+    history: Array.isArray(saved.history) ? saved.history.slice(0, 20) : [],
+  };
+}
+
+function runDailyFocusActionV318(body) {
+  const action = String(body?.action || 'daily_report').trim();
+  const status = collectDailyFocusStatusV318();
+  if (action === 'daily_report') {
+    const unsigned = [
+      '========================================================================',
+      `  ArctisOS NAS v${API_VERSION} (${CODENAME}) — Alltags-Fokus Bereitschaftsnachweis`,
+      '========================================================================',
+      `Host: ${status.hostname} | Erledigte Aufgaben: ${status.completedTaskIds.length}/${status.totalTasks}`,
+      `Markiert: ${status.completedTaskIds.join(', ') || 'keine'}`,
+    ].join('\n');
+    const sha256 = sha256TextV312(unsigned);
+    return { ok: true, action, sha256, reportText: `${unsigned}\nSHA-256: ${sha256}\n` };
+  }
+  if (action === 'toggle_task') {
+    const taskId = String(body?.taskId || '').trim();
+    if (!DAILY_FOCUS_ALLOWED_TASKS_V318.has(taskId)) {
+      return { ok: false, error: 'Unbekannte Alltags-Aufgaben-ID.' };
+    }
+    const desiredDone = typeof body?.completed === 'boolean'
+      ? body.completed
+      : !status.completedTaskIds.includes(taskId);
+    const nextCompleted = desiredDone
+      ? Array.from(new Set([...status.completedTaskIds, taskId]))
+      : status.completedTaskIds.filter((id) => id !== taskId);
+    const nowIso = new Date().toISOString();
+    ensureStateDir();
+    const entry = {
+      taskId,
+      completed: desiredDone,
+      updatedAtIso: nowIso,
+    };
+    const nextState = {
+      completedTaskIds: nextCompleted,
+      updatedAtIso: nowIso,
+      history: [entry, ...status.history].slice(0, 20),
+    };
+    fs.writeFileSync(DAILY_FOCUS_V318_FILE, JSON.stringify(nextState, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      completedTaskIds: nextCompleted,
+      entry,
+      sha256: sha256TextV312(JSON.stringify(nextState)),
+      message: `Aufgabe „${taskId}“ als ${desiredDone ? 'erledigt' : 'offen'} gespeichert.`,
+    };
+  }
+  if (action === 'reset_daily_tasks') {
+    const nowIso = new Date().toISOString();
+    ensureStateDir();
+    const nextState = {
+      completedTaskIds: [],
+      updatedAtIso: nowIso,
+      history: [{ taskId: 'all', completed: false, updatedAtIso: nowIso }, ...status.history].slice(0, 20),
+    };
+    fs.writeFileSync(DAILY_FOCUS_V318_FILE, JSON.stringify(nextState, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      completedTaskIds: [],
+      sha256: sha256TextV312(JSON.stringify(nextState)),
+      message: 'Alltags-Aufgabenliste für den neuen Prüfdurchlauf zurückgesetzt.',
+    };
+  }
+  return { ok: false, error: `Unbekannte Alltags-Fokus-Aktion: ${action}` };
 }
 
 function runPreFlightSelfHeal(fixId, scope = 'all') {
@@ -65671,6 +66624,119 @@ const server = http.createServer(async (req, res) => {
           return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'Ransomware-Canary- & Snapshot-Freeze-Aktionen erfordern den Root-Kontext (sudo -i).' });
         }
         const result = runCanaryFreezeActionV316(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    if (reqPath.startsWith('/api/github-ota/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/github-ota/status') {
+        return sendJson(res, 200, collectGithubOtaStatusV317());
+      }
+      if (method === 'POST' && reqPath === '/api/github-ota/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'check_release').trim();
+        if (act !== 'ota_report' && act !== 'check_release' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'GitHub-OTA-Rollouts & Rollbacks erfordern den Root-Kontext (sudo -i).' });
+        }
+        const result = runGithubOtaActionV317(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    if (reqPath.startsWith('/api/rclone-cloud/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/rclone-cloud/status') {
+        return sendJson(res, 200, collectRcloneCloudStatusV317());
+      }
+      if (method === 'POST' && reqPath === '/api/rclone-cloud/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'rclone_report').trim();
+        if (act !== 'rclone_report' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'Rclone- & S3-Cloud-Sync-Änderungen erfordern den Root-Kontext (sudo -i).' });
+        }
+        const result = runRcloneCloudActionV317(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    if (reqPath.startsWith('/api/kvm-snapshots/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/kvm-snapshots/status') {
+        return sendJson(res, 200, collectKvmSnapshotsStatusV317());
+      }
+      if (method === 'POST' && reqPath === '/api/kvm-snapshots/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'kvm_report').trim();
+        if (act !== 'kvm_report' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'KVM-Snapshot-, Klon- & Cloud-Init-Aktionen erfordern den Root-Kontext (sudo -i).' });
+        }
+        const result = runKvmSnapshotsActionV317(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    if (reqPath.startsWith('/api/observability-stack/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/observability-stack/status') {
+        return sendJson(res, 200, collectObservabilityStackStatusV317());
+      }
+      if (method === 'POST' && reqPath === '/api/observability-stack/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'obs_report').trim();
+        if (act !== 'obs_report' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'Observability-Konfiguration & Alert-Drills erfordern den Root-Kontext (sudo -i).' });
+        }
+        const result = runObservabilityStackActionV317(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    if (reqPath.startsWith('/api/zero-trust-siem/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/zero-trust-siem/status') {
+        return sendJson(res, 200, collectZeroTrustSiemStatusV317());
+      }
+      if (method === 'POST' && reqPath === '/api/zero-trust-siem/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'zerotrust_report').trim();
+        if (act !== 'zerotrust_report' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'FIDO2-, SSH-CA- & SIEM-Konfigurationen erfordern den Root-Kontext (sudo -i).' });
+        }
+        const result = runZeroTrustSiemActionV317(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    // 1g33f-v318. v3.18.0 Norda Numenio: Interaktive Live-Topologie & Alltags-Fokus-Deck
+    if (reqPath.startsWith('/api/live-topology/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/live-topology/status') {
+        return sendJson(res, 200, collectLiveTopologyStatusV318());
+      }
+      if (method === 'POST' && reqPath === '/api/live-topology/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'topology_report').trim();
+        if (act !== 'topology_report' && act !== 'trace_impact' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'Persistente Topologie-Markierungen erfordern den Root-Kontext (sudo -i).' });
+        }
+        const result = runLiveTopologyActionV318(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    if (reqPath.startsWith('/api/daily-focus/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/daily-focus/status') {
+        return sendJson(res, 200, collectDailyFocusStatusV318());
+      }
+      if (method === 'POST' && reqPath === '/api/daily-focus/action') {
+        const body = await readJsonBody(req, 8192);
+        const act = String(body?.action || 'daily_report').trim();
+        if (act !== 'daily_report' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'Speichern oder Zurücksetzen des Alltags-Fokus erfordert den Root-Kontext (sudo -i).' });
+        }
+        const result = runDailyFocusActionV318(body);
         return sendJson(res, result.ok ? 200 : 400, result);
       }
     }

@@ -1,8 +1,8 @@
 {
   "name": "arctisos-nas",
   "private": true,
-  "version": "3.16.0",
-  "description": "ArctisOS NAS — Arch-Linux NAS Web Console & Live-Host Control Plane for OpenZFS, Btrfs, SMB3/NFSv4/S3, WireGuard, Docker, KVM/VFIO, iSCSI/NVMe-oF, Keepalived HA, and Ransomware Canary Freeze.",
+  "version": "3.18.0",
+  "description": "ArctisOS NAS — Arch-Linux NAS Web Console & Live-Host Control Plane for OpenZFS, Btrfs, SMB3/NFSv4/S3, WireGuard, Docker, KVM/VFIO, iSCSI/NVMe-oF, Keepalived HA, GitHub OTA, Rclone Multi-Cloud, Observability, Zero-Trust FIDO2/SIEM, Daily Focus Deck, and Interactive Live Topology.",
   "license": "MIT",
   "author": "Thomas Müller (itm)",
   "keywords": [

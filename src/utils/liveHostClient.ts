@@ -13963,6 +13963,277 @@ export const runLiveCanaryFreezeAction = (token: string | null, body: Record<str
     errorFallback: 'Ransomware-Canary & Snapshot-Freeze-Aktion fehlgeschlagen.',
   });
 
+export interface LiveGithubOtaStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  repo: string;
+  channel: 'mainline' | 'stable';
+  autoCheckEnabled: boolean;
+  lastCheckedIso: string;
+  latestReleaseTag: string;
+  latestVersion: string;
+  latestCodename: string;
+  latestBundleSha256: string;
+  isoReleaseTag: string;
+  updateAvailable: boolean;
+  rollbacks: string[];
+  history: Array<{
+    id: string;
+    repo: string;
+    releaseTag: string;
+    sha256: string;
+    rollbackPoint: string;
+    status: string;
+    executedAtIso: string;
+  }>;
+}
+
+export const fetchLiveGithubOtaStatus = (token: string | null) =>
+  apiJsonRequest<LiveGithubOtaStatusResponse>('/api/github-ota/status', token, {
+    errorFallback: 'GitHub-OTA-Updater-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveGithubOtaAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/github-ota/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'GitHub-OTA-Updater-Aktion fehlgeschlagen.',
+  });
+
+export interface LiveRcloneCloudStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  rcloneInstalled: boolean;
+  rcloneVersion: string;
+  jobs: Array<{
+    id: string;
+    name: string;
+    provider: string;
+    sourcePath: string;
+    remoteTarget: string;
+    cryptEnabled: boolean;
+    bwLimitDayMbps: number;
+    bwLimitNightMbps: number;
+    scheduleCron: string;
+    updatedAtIso: string;
+  }>;
+  runs: Array<{
+    id: string;
+    jobId: string;
+    mode: string;
+    filesChecked: number;
+    bytesDeltaMb: number;
+    cryptVerified: boolean;
+    executedAtIso: string;
+  }>;
+}
+
+export const fetchLiveRcloneCloudStatus = (token: string | null) =>
+  apiJsonRequest<LiveRcloneCloudStatusResponse>('/api/rclone-cloud/status', token, {
+    errorFallback: 'Rclone- & S3-Multi-Cloud-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveRcloneCloudAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/rclone-cloud/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Rclone- & S3-Multi-Cloud-Aktion fehlgeschlagen.',
+  });
+
+export interface LiveKvmSnapshotsStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  virshAvailable: boolean;
+  liveDomains: string[];
+  snapshots: Array<{
+    id: string;
+    vmName: string;
+    snapName: string;
+    quiesceFs: boolean;
+    includeMemory: boolean;
+    protectedBase: boolean;
+    createdAtIso: string;
+  }>;
+  clones: Array<{
+    id: string;
+    sourceVm: string;
+    targetVm: string;
+    mode: string;
+    regenerateMac: boolean;
+    executedAtIso: string;
+  }>;
+  templates: Array<{
+    id: string;
+    templateName: string;
+    adminUser: string;
+    keyFingerprint: string;
+    qemuGuestAgent: boolean;
+    savedAtIso: string;
+  }>;
+}
+
+export const fetchLiveKvmSnapshotsStatus = (token: string | null) =>
+  apiJsonRequest<LiveKvmSnapshotsStatusResponse>('/api/kvm-snapshots/status', token, {
+    errorFallback: 'KVM-Snapshot- & Cloud-Init-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveKvmSnapshotsAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/kvm-snapshots/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'KVM-Snapshot- & Cloud-Init-Aktion fehlgeschlagen.',
+  });
+
+export interface LiveObservabilityStackStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  scrapeIntervalSec: number;
+  retentionDays: number;
+  otelEnabled: boolean;
+  targets: Array<{
+    id: string;
+    jobName: string;
+    endpoint: string;
+    exporter: string;
+    tlsVerify: boolean;
+    savedAtIso: string;
+  }>;
+  alertDrills: Array<{
+    id: string;
+    alertName: string;
+    receiver: string;
+    severity: string;
+    otelSpanId: string;
+    triggeredAtIso: string;
+  }>;
+}
+
+export const fetchLiveObservabilityStackStatus = (token: string | null) =>
+  apiJsonRequest<LiveObservabilityStackStatusResponse>('/api/observability-stack/status', token, {
+    errorFallback: 'Observability-Stack-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveObservabilityStackAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/observability-stack/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Observability-Stack-Aktion fehlgeschlagen.',
+  });
+
+export interface LiveZeroTrustSiemStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  fidoKeys: Array<{
+    id: string;
+    label: string;
+    user: string;
+    residentKey: boolean;
+    aaguid: string;
+    enrolledAtIso: string;
+  }>;
+  sshCaFingerprint: string;
+  issuedCerts: Array<{
+    id: string;
+    serial: number;
+    principal: string;
+    ttlHours: number;
+    expiresAtIso: string;
+    issuedAtIso: string;
+  }>;
+  siemTarget: {
+    host: string;
+    port: number;
+    protocol: string;
+    cefFormat: boolean;
+    enabled: boolean;
+  };
+  siemTestLogs: Array<{
+    id: string;
+    host: string;
+    port: number;
+    protocol: string;
+    sampleEvent: string;
+    sentAtIso: string;
+  }>;
+}
+
+export const fetchLiveZeroTrustSiemStatus = (token: string | null) =>
+  apiJsonRequest<LiveZeroTrustSiemStatusResponse>('/api/zero-trust-siem/status', token, {
+    errorFallback: 'Zero-Trust-FIDO2- & SIEM-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveZeroTrustSiemAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/zero-trust-siem/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Zero-Trust-FIDO2- & SIEM-Aktion fehlgeschlagen.',
+  });
+
+// v3.18.0 Norda Numenio: Interaktive Live-Topologie & Alltags-Fokus-Deck
+export interface LiveTopologyStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  discoveredInterfaces: Array<{ name: string; address: string; mac: string }>;
+  pins: Array<{ id: string; nodeId: string; layer: string; note: string; pinnedAtIso: string }>;
+  traces: Array<{ id: string; nodeId: string; layer: string; impactedCount: number; tracedAtIso: string }>;
+}
+
+export const fetchLiveTopologyStatus = (token: string | null) =>
+  apiJsonRequest<LiveTopologyStatusResponse>('/api/live-topology/status', token, {
+    errorFallback: 'Live-Topologie-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveTopologyAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/live-topology/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Live-Topologie-Aktion fehlgeschlagen.',
+  });
+
+export interface LiveDailyFocusStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  completedTaskIds: string[];
+  totalTasks: number;
+  updatedAtIso: string | null;
+  history: Array<{ taskId: string; completed: boolean; updatedAtIso: string }>;
+}
+
+export const fetchLiveDailyFocusStatus = (token: string | null) =>
+  apiJsonRequest<LiveDailyFocusStatusResponse>('/api/daily-focus/status', token, {
+    errorFallback: 'Alltags-Fokus-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveDailyFocusAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/daily-focus/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Alltags-Fokus-Aktion fehlgeschlagen.',
+  });
+
+
+
 
 
 

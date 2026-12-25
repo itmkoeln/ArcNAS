@@ -114,6 +114,12 @@ import { VfioPassthroughStudioModal } from './VfioPassthroughStudioModal';
 import { BlockTargetStudioModal } from './BlockTargetStudioModal';
 import { HaFailoverCockpitModal } from './HaFailoverCockpitModal';
 import { CanaryFreezeGuardModal } from './CanaryFreezeGuardModal';
+import { GithubOtaUpdaterModal } from './GithubOtaUpdaterModal';
+import { RcloneCloudSyncModal } from './RcloneCloudSyncModal';
+import { KvmSnapshotStudioModal } from './KvmSnapshotStudioModal';
+import { ObservabilityStackModal } from './ObservabilityStackModal';
+import { ZeroTrustSiemModal } from './ZeroTrustSiemModal';
+import { LiveTopologyStudioModal } from './LiveTopologyStudioModal';
 import { DesktopGlassWidgets } from './DesktopGlassWidgets';
 import {
   SreCommandCenterModal,
@@ -603,6 +609,12 @@ export const Layout: React.FC<LayoutProps> = ({
   const [blockTargetModalOpen, setBlockTargetModalOpen] = useState(false);
   const [haFailoverModalOpen, setHaFailoverModalOpen] = useState(false);
   const [canaryFreezeModalOpen, setCanaryFreezeModalOpen] = useState(false);
+  const [githubOtaModalOpen, setGithubOtaModalOpen] = useState(false);
+  const [rcloneCloudModalOpen, setRcloneCloudModalOpen] = useState(false);
+  const [kvmSnapshotsModalOpen, setKvmSnapshotsModalOpen] = useState(false);
+  const [observabilityStackModalOpen, setObservabilityStackModalOpen] = useState(false);
+  const [zeroTrustSiemModalOpen, setZeroTrustSiemModalOpen] = useState(false);
+  const [liveTopologyModalOpen, setLiveTopologyModalOpen] = useState(false);
   const [splitRatio, setSplitRatio] = useState<'50-50' | '60-40' | '40-60'>('50-50');
   const [workspaceProfilesState, setWorkspaceProfilesState] = useState<WorkspaceProfilesStoreState>(() =>
     loadWorkspaceProfilesLocal()
@@ -830,6 +842,12 @@ export const Layout: React.FC<LayoutProps> = ({
     const onOpenBlockTarget = () => setBlockTargetModalOpen(true);
     const onOpenHaFailover = () => setHaFailoverModalOpen(true);
     const onOpenCanaryFreeze = () => setCanaryFreezeModalOpen(true);
+    const onOpenGithubOta = () => setGithubOtaModalOpen(true);
+    const onOpenRcloneCloud = () => setRcloneCloudModalOpen(true);
+    const onOpenKvmSnapshots = () => setKvmSnapshotsModalOpen(true);
+    const onOpenObservabilityStack = () => setObservabilityStackModalOpen(true);
+    const onOpenZeroTrustSiem = () => setZeroTrustSiemModalOpen(true);
+    const onOpenLiveTopology = () => setLiveTopologyModalOpen(true);
     const onToggleSplitView = () => {
       if (!onChangeSplitSection) return;
       if (splitSection) {
@@ -872,6 +890,12 @@ export const Layout: React.FC<LayoutProps> = ({
     window.addEventListener('arctis:open-block-target', onOpenBlockTarget);
     window.addEventListener('arctis:open-ha-failover', onOpenHaFailover);
     window.addEventListener('arctis:open-canary-freeze', onOpenCanaryFreeze);
+    window.addEventListener('arctis:open-github-ota', onOpenGithubOta);
+    window.addEventListener('arctis:open-rclone-cloud', onOpenRcloneCloud);
+    window.addEventListener('arctis:open-kvm-snapshots', onOpenKvmSnapshots);
+    window.addEventListener('arctis:open-observability-stack', onOpenObservabilityStack);
+    window.addEventListener('arctis:open-zero-trust-siem', onOpenZeroTrustSiem);
+    window.addEventListener('arctis:open-live-topology', onOpenLiveTopology);
     window.addEventListener('arctis:toggle-split-view', onToggleSplitView);
     return () => {
       window.removeEventListener('arctis:open-handover-passport', onOpenPassport);
@@ -905,6 +929,12 @@ export const Layout: React.FC<LayoutProps> = ({
       window.removeEventListener('arctis:open-block-target', onOpenBlockTarget);
       window.removeEventListener('arctis:open-ha-failover', onOpenHaFailover);
       window.removeEventListener('arctis:open-canary-freeze', onOpenCanaryFreeze);
+      window.removeEventListener('arctis:open-github-ota', onOpenGithubOta);
+      window.removeEventListener('arctis:open-rclone-cloud', onOpenRcloneCloud);
+      window.removeEventListener('arctis:open-kvm-snapshots', onOpenKvmSnapshots);
+      window.removeEventListener('arctis:open-observability-stack', onOpenObservabilityStack);
+      window.removeEventListener('arctis:open-zero-trust-siem', onOpenZeroTrustSiem);
+      window.removeEventListener('arctis:open-live-topology', onOpenLiveTopology);
       window.removeEventListener('arctis:toggle-split-view', onToggleSplitView);
     };
   }, [activeSection, splitSection, onChangeSplitSection]);
@@ -1517,6 +1547,24 @@ export const Layout: React.FC<LayoutProps> = ({
     } else if (entry.specialAction === 'open_canary_freeze') {
       closeAllPopovers();
       setCanaryFreezeModalOpen(true);
+    } else if (entry.specialAction === 'open_github_ota') {
+      closeAllPopovers();
+      setGithubOtaModalOpen(true);
+    } else if (entry.specialAction === 'open_rclone_cloud') {
+      closeAllPopovers();
+      setRcloneCloudModalOpen(true);
+    } else if (entry.specialAction === 'open_kvm_snapshots') {
+      closeAllPopovers();
+      setKvmSnapshotsModalOpen(true);
+    } else if (entry.specialAction === 'open_observability_stack') {
+      closeAllPopovers();
+      setObservabilityStackModalOpen(true);
+    } else if (entry.specialAction === 'open_zero_trust_siem') {
+      closeAllPopovers();
+      setZeroTrustSiemModalOpen(true);
+    } else if (entry.specialAction === 'open_live_topology') {
+      closeAllPopovers();
+      setLiveTopologyModalOpen(true);
     } else if (entry.specialAction === 'toggle_split_view') {
       closeAllPopovers();
       window.dispatchEvent(new CustomEvent('arctis:toggle-split-view'));
@@ -1552,6 +1600,12 @@ export const Layout: React.FC<LayoutProps> = ({
       open_block_target: 'arctis:open-block-target',
       open_ha_failover: 'arctis:open-ha-failover',
       open_canary_freeze: 'arctis:open-canary-freeze',
+      open_github_ota: 'arctis:open-github-ota',
+      open_rclone_cloud: 'arctis:open-rclone-cloud',
+      open_kvm_snapshots: 'arctis:open-kvm-snapshots',
+      open_observability_stack: 'arctis:open-observability-stack',
+      open_zero_trust_siem: 'arctis:open-zero-trust-siem',
+      open_live_topology: 'arctis:open-live-topology',
       toggle_split_view: 'arctis:toggle-split-view',
     };
     const nextDock = recordCircleDockVisit(circleDockState, {
@@ -3834,6 +3888,12 @@ export const Layout: React.FC<LayoutProps> = ({
             else if (tool === 'block-target') setBlockTargetModalOpen(true);
             else if (tool === 'ha-failover') setHaFailoverModalOpen(true);
             else if (tool === 'canary-freeze') setCanaryFreezeModalOpen(true);
+            else if (tool === 'github-ota') setGithubOtaModalOpen(true);
+            else if (tool === 'rclone-cloud') setRcloneCloudModalOpen(true);
+            else if (tool === 'kvm-snapshots') setKvmSnapshotsModalOpen(true);
+            else if (tool === 'observability-stack') setObservabilityStackModalOpen(true);
+            else if (tool === 'zero-trust-siem') setZeroTrustSiemModalOpen(true);
+            else if (tool === 'live-topology') setLiveTopologyModalOpen(true);
           }}
           onNotify={onNotify}
         />
@@ -3997,6 +4057,61 @@ export const Layout: React.FC<LayoutProps> = ({
           nasState={state}
           connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
           adminToken={adminToken}
+          onNotify={onNotify}
+        />
+
+        <GithubOtaUpdaterModal
+          open={githubOtaModalOpen}
+          onClose={() => setGithubOtaModalOpen(false)}
+          nasState={state}
+          connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+          adminToken={adminToken}
+          onNotify={onNotify}
+        />
+
+        <RcloneCloudSyncModal
+          open={rcloneCloudModalOpen}
+          onClose={() => setRcloneCloudModalOpen(false)}
+          nasState={state}
+          connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+          adminToken={adminToken}
+          onNotify={onNotify}
+        />
+
+        <KvmSnapshotStudioModal
+          open={kvmSnapshotsModalOpen}
+          onClose={() => setKvmSnapshotsModalOpen(false)}
+          nasState={state}
+          connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+          adminToken={adminToken}
+          onNotify={onNotify}
+        />
+
+        <ObservabilityStackModal
+          open={observabilityStackModalOpen}
+          onClose={() => setObservabilityStackModalOpen(false)}
+          nasState={state}
+          connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+          adminToken={adminToken}
+          onNotify={onNotify}
+        />
+
+        <ZeroTrustSiemModal
+          open={zeroTrustSiemModalOpen}
+          onClose={() => setZeroTrustSiemModalOpen(false)}
+          nasState={state}
+          connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+          adminToken={adminToken}
+          onNotify={onNotify}
+        />
+
+        <LiveTopologyStudioModal
+          open={liveTopologyModalOpen}
+          onClose={() => setLiveTopologyModalOpen(false)}
+          nasState={state}
+          connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+          adminToken={adminToken}
+          onNavigate={(sec) => launchApp(sec)}
           onNotify={onNotify}
         />
 

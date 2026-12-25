@@ -191,16 +191,16 @@ test('1. Release version & codename sync across package.json, server & releaseHi
   const rhVersions = [...rhSrc.matchAll(/version:\s*['"](\d+\.\d+\.\d+)['"]/g)].map((m) => m[1]);
   const latestRhVer = rhVersions[rhVersions.length - 1];
 
-  assert.equal(pkg.version, '3.16.0');
+  assert.equal(pkg.version, '3.18.0');
   assert.equal(srvVer, pkg.version);
   assert.equal(latestRhVer, pkg.version);
-  assert.equal(srvCodename, 'Glacia Hematopo');
+  assert.equal(srvCodename, 'Norda Numenio');
 });
 
-test('2. Live inventory endpoint returns valid host schema & v3.15.0 apiVersion', async () => {
+test('2. Live inventory endpoint returns valid host schema & v3.18.0 apiVersion', async () => {
   const res = await apiFetch('/api/system/inventory');
   assert.equal(res.status, 200);
-  assert.equal(res.json?.apiVersion, '3.16.0');
+  assert.equal(res.json?.apiVersion, '3.18.0');
   assert.ok(typeof res.json?.hostname === 'string' && res.json.hostname.length > 0);
   assert.ok(Array.isArray(res.json?.disks));
   assert.ok(Array.isArray(res.json?.pools));
@@ -295,7 +295,7 @@ test('6. /api/system/stream pushes real-time ready + telemetry SSE frames via si
   assert.equal(sse.status, 200);
   assert.match(sse.contentType, /text\/event-stream/i);
   assert.equal(sse.events[0]?.event, 'ready');
-  assert.equal(sse.events[0]?.data?.version, '3.16.0');
+  assert.equal(sse.events[0]?.data?.version, '3.18.0');
   assert.equal(sse.events[0]?.data?.intervalMs, 1000);
   assert.equal(sse.events[1]?.event, 'telemetry');
   assert.ok(typeof sse.events[1]?.data?.memoryUsedPct === 'number');
@@ -1190,8 +1190,8 @@ test('34. v3.1.0 SMART & NVMe Wear Guard health_report allows non-root SHA-256 e
   assert.equal(reportRes.json?.ok, true);
   assert.match(reportRes.json?.healthReport?.reportId || '', /^SMART-RPT-[A-Z0-9]+$/);
   assert.match(reportRes.json?.healthReport?.sha256Digest || '', /^[a-f0-9]{64}$/);
-  assert.equal(reportRes.json?.healthReport?.version, '3.16.0');
-  assert.equal(reportRes.json?.healthReport?.codename, 'Glacia Hematopo');
+  assert.equal(reportRes.json?.healthReport?.version, '3.18.0');
+  assert.equal(reportRes.json?.healthReport?.codename, 'Norda Numenio');
   assert.ok(Array.isArray(reportRes.json?.healthReport?.disks));
 
   const nonRootSched = await apiFetch('/api/smart-wear/action', {
@@ -1217,8 +1217,8 @@ test('35. v3.1.0 SSH-Bastion audit_report allows non-root SHA-256 export & enfor
   assert.match(reportRes.json?.auditReport?.reportId || '', /^SSH-AUDIT-[A-Z0-9]+$/);
   assert.match(reportRes.json?.auditReport?.sha256Digest || '', /^[a-f0-9]{64}$/);
   assert.equal(typeof reportRes.json?.auditReport?.auditScore, 'number');
-  assert.equal(reportRes.json?.auditReport?.version, '3.16.0');
-  assert.equal(reportRes.json?.auditReport?.codename, 'Glacia Hematopo');
+  assert.equal(reportRes.json?.auditReport?.version, '3.18.0');
+  assert.equal(reportRes.json?.auditReport?.codename, 'Norda Numenio');
 
   const nonRootHarden = await apiFetch('/api/ssh-bastion/action', {
     method: 'POST',
@@ -1242,8 +1242,8 @@ test('36. v3.2.0 Live I/O Detective io_report allows non-root SHA-256 export & e
   assert.equal(reportRes.json?.ok, true);
   assert.match(reportRes.json?.ioReport?.reportId || '', /^io-[a-z0-9]+$/);
   assert.match(reportRes.json?.ioReport?.sha256Digest || '', /^[a-f0-9]{64}$/);
-  assert.equal(reportRes.json?.ioReport?.version, '3.16.0');
-  assert.equal(reportRes.json?.ioReport?.codename, 'Glacia Hematopo');
+  assert.equal(reportRes.json?.ioReport?.version, '3.18.0');
+  assert.equal(reportRes.json?.ioReport?.codename, 'Norda Numenio');
   assert.equal(typeof reportRes.json?.ioReport?.smbSessionCount, 'number');
 
   const nonRootKill = await apiFetch('/api/io-detective/action', {
@@ -1268,8 +1268,8 @@ test('37. v3.2.0 Live WebGUI Updater integrity_check allows non-root SHA-256 che
   assert.equal(chkRes.json?.ok, true);
   assert.match(chkRes.json?.integrityReport?.checkId || '', /^webui-chk-[a-z0-9]+$/);
   assert.match(chkRes.json?.integrityReport?.sha256Digest || '', /^[a-f0-9]{64}$/);
-  assert.equal(chkRes.json?.integrityReport?.activeVersion, '3.16.0');
-  assert.equal(chkRes.json?.integrityReport?.activeCodename, 'Glacia Hematopo');
+  assert.equal(chkRes.json?.integrityReport?.activeVersion, '3.18.0');
+  assert.equal(chkRes.json?.integrityReport?.activeCodename, 'Norda Numenio');
 
   const nonRootRollback = await apiFetch('/api/webui-updater/action', {
     method: 'POST',
@@ -1293,9 +1293,9 @@ test('38. v3.3.0 Hardware Audit hardware_report allows non-root SHA-256 export &
   assert.equal(rptRes.json?.ok, true);
   assert.match(rptRes.json?.hardwareReport?.reportId || '', /^HWAUDIT-\d{8}-[A-F0-9]{6}$/);
   assert.match(rptRes.json?.hardwareReport?.sha256 || '', /^[a-f0-9]{64}$/);
-  assert.equal(rptRes.json?.hardwareReport?.version, '3.16.0');
-  assert.equal(rptRes.json?.hardwareReport?.codename, 'Glacia Hematopo');
-  assert.match(rptRes.json?.hardwareReport?.reportText || '', /ArctisOS NAS v3\.16\.0 \(Glacia Hematopo\)/);
+  assert.equal(rptRes.json?.hardwareReport?.version, '3.18.0');
+  assert.equal(rptRes.json?.hardwareReport?.codename, 'Norda Numenio');
+  assert.match(rptRes.json?.hardwareReport?.reportText || '', /ArctisOS NAS v3\.18\.0 \(Norda Numenio\)/);
 
   const nonRootLed = await apiFetch('/api/enclosure-bmc/led', {
     method: 'POST',
@@ -1319,9 +1319,9 @@ test('39. v3.3.0 Bit-Rot Guard integrity_report allows non-root SHA-256 export &
   assert.equal(rptRes.json?.ok, true);
   assert.match(rptRes.json?.integrityReport?.reportId || '', /^BITROT-\d{8}-[A-F0-9]{6}$/);
   assert.match(rptRes.json?.integrityReport?.sha256 || '', /^[a-f0-9]{64}$/);
-  assert.equal(rptRes.json?.integrityReport?.version, '3.16.0');
-  assert.equal(rptRes.json?.integrityReport?.codename, 'Glacia Hematopo');
-  assert.match(rptRes.json?.integrityReport?.reportText || '', /ArctisOS NAS v3\.16\.0 \(Glacia Hematopo\)/);
+  assert.equal(rptRes.json?.integrityReport?.version, '3.18.0');
+  assert.equal(rptRes.json?.integrityReport?.codename, 'Norda Numenio');
+  assert.match(rptRes.json?.integrityReport?.reportText || '', /ArctisOS NAS v3\.18\.0 \(Norda Numenio\)/);
 
   const nonRootSeal = await apiFetch('/api/bitrot-guard/scan', {
     method: 'POST',
@@ -1439,8 +1439,8 @@ test('42. v3.12.0 Glacia Mergulo: Desktop Circle Dock state sync & SHA-256 Evide
   const dockGet = await apiFetch('/api/circle-dock/state', { token: stdToken });
   assert.equal(dockGet.status, 200);
   assert.equal(dockGet.json?.ok, true);
-  assert.equal(dockGet.json?.version, '3.16.0');
-  assert.equal(dockGet.json?.codename, 'Glacia Hematopo');
+  assert.equal(dockGet.json?.version, '3.18.0');
+  assert.equal(dockGet.json?.codename, 'Norda Numenio');
 
   const dockSave = await apiFetch('/api/circle-dock/state', {
     method: 'POST',
@@ -1535,8 +1535,8 @@ test('43. v3.12.0 Real Arch-Host APIs for DR-Simulator, /etc/arctisos Diff & Fle
   // 1. DR-Simulator status & SHA-256 report + root RBAC
   const drStatus = await apiFetch('/api/dr-simulator/status', { token: stdToken });
   assert.equal(drStatus.status, 200);
-  assert.equal(drStatus.json?.version, '3.16.0');
-  assert.equal(drStatus.json?.codename, 'Glacia Hematopo');
+  assert.equal(drStatus.json?.version, '3.18.0');
+  assert.equal(drStatus.json?.codename, 'Norda Numenio');
 
   const drReport = await apiFetch('/api/dr-simulator/action', {
     method: 'POST',
@@ -1640,8 +1640,8 @@ test('44. v3.13.0 Norda Arenario: Circle Dock 2.0 HUD/Stacks/Glass state persist
 
   const getRes = await apiFetch('/api/circle-dock/state', { token: stdToken });
   assert.equal(getRes.status, 200);
-  assert.equal(getRes.json?.version, '3.16.0');
-  assert.equal(getRes.json?.codename, 'Glacia Hematopo');
+  assert.equal(getRes.json?.version, '3.18.0');
+  assert.equal(getRes.json?.codename, 'Norda Numenio');
   assert.equal(getRes.json?.state?.glassPreset, 'obsidian');
   assert.equal(getRes.json?.state?.activeSubRingId, 'stack-security');
 
@@ -1679,8 +1679,8 @@ test('45. v3.13.0 Real Arch-Host APIs for Dataset Tree, Pacman CVE Radar & WireG
   // 2. Dataset Tree status, SHA-256 report + root RBAC on snapshot_dataset
   const dsStatus = await apiFetch('/api/dataset-tree/status', { token: stdToken });
   assert.equal(dsStatus.status, 200);
-  assert.equal(dsStatus.json?.version, '3.16.0');
-  assert.equal(dsStatus.json?.codename, 'Glacia Hematopo');
+  assert.equal(dsStatus.json?.version, '3.18.0');
+  assert.equal(dsStatus.json?.codename, 'Norda Numenio');
   assert.ok(Array.isArray(dsStatus.json?.datasets));
 
   const dsReport = await apiFetch('/api/dataset-tree/action', {
@@ -1702,8 +1702,8 @@ test('45. v3.13.0 Real Arch-Host APIs for Dataset Tree, Pacman CVE Radar & WireG
   // 3. Pacman & CVE Radar status, SHA-256 report + root RBAC on pre_update_snapshot
   const cveStatus = await apiFetch('/api/pacman-cve/status', { token: stdToken });
   assert.equal(cveStatus.status, 200);
-  assert.equal(cveStatus.json?.version, '3.16.0');
-  assert.equal(cveStatus.json?.codename, 'Glacia Hematopo');
+  assert.equal(cveStatus.json?.version, '3.18.0');
+  assert.equal(cveStatus.json?.codename, 'Norda Numenio');
   assert.ok(Array.isArray(cveStatus.json?.packages));
   assert.ok(Array.isArray(cveStatus.json?.preUpdateSnapshots));
 
@@ -1726,8 +1726,8 @@ test('45. v3.13.0 Real Arch-Host APIs for Dataset Tree, Pacman CVE Radar & WireG
   // 4. WireGuard & nftables Composer status, SHA-256 report + root RBAC on add_wg_peer & stage_nft_ruleset
   const netStatus = await apiFetch('/api/net-composer/status', { token: stdToken });
   assert.equal(netStatus.status, 200);
-  assert.equal(netStatus.json?.version, '3.16.0');
-  assert.equal(netStatus.json?.codename, 'Glacia Hematopo');
+  assert.equal(netStatus.json?.version, '3.18.0');
+  assert.equal(netStatus.json?.codename, 'Norda Numenio');
   assert.ok(Array.isArray(netStatus.json?.livePeers));
   assert.ok(Array.isArray(netStatus.json?.customPeers));
 
@@ -1788,8 +1788,8 @@ test('46. v3.14.0 Polusa Cepfo: Desktop Workspace Profiles state persistence & v
     },
   });
   assert.equal(postWs.status, 200);
-  assert.equal(postWs.json?.version, '3.16.0');
-  assert.equal(postWs.json?.codename, 'Glacia Hematopo');
+  assert.equal(postWs.json?.version, '3.18.0');
+  assert.equal(postWs.json?.codename, 'Norda Numenio');
   assert.equal(postWs.json?.activeProfileId, 'ws-custom-test');
 
   const getWs = await apiFetch('/api/workspace-profiles/state', { token });
@@ -1833,8 +1833,8 @@ test('47. v3.14.0 Real Arch-Host APIs for ZFS Replication, Compose Studio, Backu
   // 2. ZFS Replication
   const replStatus = await apiFetch('/api/zfs-replication/status', { token: stdToken });
   assert.equal(replStatus.status, 200);
-  assert.equal(replStatus.json?.version, '3.16.0');
-  assert.equal(replStatus.json?.codename, 'Glacia Hematopo');
+  assert.equal(replStatus.json?.version, '3.18.0');
+  assert.equal(replStatus.json?.codename, 'Norda Numenio');
   assert.ok(Array.isArray(replStatus.json?.jobs));
   const replRpt = await apiFetch('/api/zfs-replication/action', {
     method: 'POST',
@@ -1934,8 +1934,8 @@ test('48. v3.15.0 Arktika Harlekeno: Desktop Glass Widgets state persistence & v
 
   const getInitial = await apiFetch('/api/desktop-widgets/state', { token: adminToken });
   assert.equal(getInitial.status, 200);
-  assert.equal(getInitial.json?.version, '3.16.0');
-  assert.equal(getInitial.json?.codename, 'Glacia Hematopo');
+  assert.equal(getInitial.json?.version, '3.18.0');
+  assert.equal(getInitial.json?.codename, 'Norda Numenio');
 
   const postWidgets = await apiFetch('/api/desktop-widgets/state', {
     method: 'POST',
@@ -1980,8 +1980,8 @@ test('49. v3.15.0 Real Arch-Host APIs for Reverse Proxy/ACME, SMB/NFSv4/S3, RBAC
   // 1. Reverse Proxy & ACME-TLS
   const prxStatus = await apiFetch('/api/proxy-acme/status', { token: stdToken });
   assert.equal(prxStatus.status, 200);
-  assert.equal(prxStatus.json?.version, '3.16.0');
-  assert.equal(prxStatus.json?.codename, 'Glacia Hematopo');
+  assert.equal(prxStatus.json?.version, '3.18.0');
+  assert.equal(prxStatus.json?.codename, 'Norda Numenio');
   const prxRpt = await apiFetch('/api/proxy-acme/action', {
     method: 'POST',
     token: stdToken,
@@ -2114,8 +2114,8 @@ test('51. v3.16.0 Real Arch-Host APIs for Self-Hosted App Catalog/GPU, VFIO, Blo
   // 1. Self-Hosted App Catalog & GPU
   const catStatus = await apiFetch('/api/selfhosted-catalog/status', { token: stdToken });
   assert.equal(catStatus.status, 200);
-  assert.equal(catStatus.json?.version, '3.16.0');
-  assert.equal(catStatus.json?.codename, 'Glacia Hematopo');
+  assert.equal(catStatus.json?.version, '3.18.0');
+  assert.equal(catStatus.json?.codename, 'Norda Numenio');
   const catRpt = await apiFetch('/api/selfhosted-catalog/action', {
     method: 'POST',
     token: stdToken,
@@ -2234,6 +2234,397 @@ test('51. v3.16.0 Real Arch-Host APIs for Self-Hosted App Catalog/GPU, VFIO, Blo
   });
   assert.equal(cnrPathGuard.status, 400);
 });
+
+test('52. v3.17.0 Polusa Riso: Unauthenticated 401 checks & new Evidence Vault kinds', async () => {
+  for (const route of [
+    '/api/github-ota/status',
+    '/api/rclone-cloud/status',
+    '/api/kvm-snapshots/status',
+    '/api/observability-stack/status',
+    '/api/zero-trust-siem/status',
+  ]) {
+    const res = await apiFetch(route);
+    assert.equal(res.status, 401, `${route} must require authentication`);
+  }
+
+  for (const kind of ['github-ota', 'rclone-cloud', 'kvm-snapshots', 'observability-stack', 'zero-trust-siem']) {
+    const ev = await apiFetch('/api/evidence-vault/action', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        action: 'record',
+        kind,
+        title: `v3.17.0 ${kind} Audit`,
+        filename: `${kind}-v317.txt`,
+        summary: `Verifiziert für v3.17.0 Polusa Riso`,
+        contentText: `ArctisOS NAS v3.17.0 (Polusa Riso) ${kind} OK`,
+      },
+    });
+    assert.equal(ev.status, 200);
+    assert.equal(ev.json?.record?.kind, kind);
+  }
+});
+
+test('53. v3.17.0 Real Arch-Host APIs for GitHub-OTA, Rclone-Cloud, KVM-Snapshots, Observability & Zero-Trust/SIEM + root RBAC + safety guards', async () => {
+  const stdToken = nonRootToken;
+  assert.ok(stdToken);
+
+  // 1. GitHub-OTA-Updater & Mainline Update-Check
+  const otaStatus = await apiFetch('/api/github-ota/status', { token: stdToken });
+  assert.equal(otaStatus.status, 200);
+  assert.equal(otaStatus.json?.version, '3.18.0');
+  assert.equal(otaStatus.json?.codename, 'Norda Numenio');
+  const otaRpt = await apiFetch('/api/github-ota/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'ota_report' },
+  });
+  assert.equal(otaRpt.status, 200);
+  assert.match(otaRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  const otaCheck = await apiFetch('/api/github-ota/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'check_release', repo: 'itmkoeln/ArcNAS', channel: 'mainline' },
+  });
+  assert.equal(otaCheck.status, 200);
+  assert.equal(otaCheck.json?.repo, 'itmkoeln/ArcNAS');
+  assert.equal(otaCheck.json?.releaseTag, 'mainline');
+  const otaBadRepo = await apiFetch('/api/github-ota/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'check_release', repo: 'https://evil.example/../../etc' },
+  });
+  assert.equal(otaBadRepo.status, 400);
+  const otaDeny = await apiFetch('/api/github-ota/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'stage_ota_update', repo: 'itmkoeln/ArcNAS', releaseTag: 'mainline' },
+  });
+  assert.equal(otaDeny.status, 403);
+  assert.equal(otaDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+  const otaStage = await apiFetch('/api/github-ota/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'stage_ota_update', repo: 'itmkoeln/ArcNAS', releaseTag: 'mainline' },
+  });
+  assert.equal(otaStage.status, 200);
+  assert.match(otaStage.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  const otaBadRollback = await apiFetch('/api/github-ota/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'rollback_ota', rollbackId: '../etc/passwd' },
+  });
+  assert.equal(otaBadRollback.status, 400);
+
+  // 2. Rclone- & S3-Multi-Cloud-Sync-Studio
+  const rclStatus = await apiFetch('/api/rclone-cloud/status', { token: stdToken });
+  assert.equal(rclStatus.status, 200);
+  const rclRpt = await apiFetch('/api/rclone-cloud/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'rclone_report' },
+  });
+  assert.equal(rclRpt.status, 200);
+  assert.match(rclRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  const rclDeny = await apiFetch('/api/rclone-cloud/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'save_sync_job', name: 'Offsite-B2', provider: 's3-backblaze', sourcePath: '/tank/vault', remoteTarget: 'b2-crypt:arctis' },
+  });
+  assert.equal(rclDeny.status, 403);
+  assert.equal(rclDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+  const rclTraversal = await apiFetch('/api/rclone-cloud/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'save_sync_job', name: 'BadJob', sourcePath: '/tank/../etc/shadow', remoteTarget: 'b2-crypt:arctis' },
+  });
+  assert.equal(rclTraversal.status, 400);
+  const rclSave = await apiFetch('/api/rclone-cloud/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'save_sync_job', name: 'Offsite-B2', provider: 's3-backblaze', sourcePath: '/tank/vault', remoteTarget: 'b2-crypt:arctis', cryptEnabled: true, bwLimitDayMbps: 25, bwLimitNightMbps: 250 },
+  });
+  assert.equal(rclSave.status, 200);
+  assert.equal(rclSave.json?.job?.cryptEnabled, true);
+  const rclDry = await apiFetch('/api/rclone-cloud/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'run_dry_sync', jobId: rclSave.json.job.id },
+  });
+  assert.equal(rclDry.status, 200);
+  assert.equal(rclDry.json?.run?.cryptVerified, true);
+
+  // 3. KVM-VM-Snapshot-Manager & Cloud-Init-Studio
+  const kvmStatus = await apiFetch('/api/kvm-snapshots/status', { token: stdToken });
+  assert.equal(kvmStatus.status, 200);
+  const kvmRpt = await apiFetch('/api/kvm-snapshots/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'kvm_report' },
+  });
+  assert.equal(kvmRpt.status, 200);
+  assert.match(kvmRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  const kvmDeny = await apiFetch('/api/kvm-snapshots/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'create_vm_snapshot', vmName: 'arch-prod-01', snapName: 'pre-patch-v317' },
+  });
+  assert.equal(kvmDeny.status, 403);
+  assert.equal(kvmDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+  const kvmSnap = await apiFetch('/api/kvm-snapshots/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'create_vm_snapshot', vmName: 'arch-prod-01', snapName: 'pre-patch-v317', quiesceFs: true },
+  });
+  assert.equal(kvmSnap.status, 200);
+  const kvmCloneSame = await apiFetch('/api/kvm-snapshots/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'clone_vm', sourceVm: 'arch-prod-01', targetVm: 'arch-prod-01' },
+  });
+  assert.equal(kvmCloneSame.status, 400);
+  const kvmBadKey = await apiFetch('/api/kvm-snapshots/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'save_cloudinit_template', templateName: 'arch-base', adminUser: 'arctis-ops', sshPublicKey: 'invalid-password-only' },
+  });
+  assert.equal(kvmBadKey.status, 400);
+  const kvmGoodCi = await apiFetch('/api/kvm-snapshots/action', {
+    method: 'POST',
+    token: adminToken,
+    body: {
+      action: 'save_cloudinit_template',
+      templateName: 'arch-base',
+      adminUser: 'arctis-ops',
+      sshPublicKey: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIArctisOsZeroTrustDemoKeyMaterial1234567890 admin@arctis',
+    },
+  });
+  assert.equal(kvmGoodCi.status, 200);
+
+  // 4. Prometheus, Alertmanager & OpenTelemetry Observability Studio
+  const obsStatus = await apiFetch('/api/observability-stack/status', { token: stdToken });
+  assert.equal(obsStatus.status, 200);
+  const obsRpt = await apiFetch('/api/observability-stack/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'obs_report' },
+  });
+  assert.equal(obsRpt.status, 200);
+  assert.match(obsRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  const obsDeny = await apiFetch('/api/observability-stack/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'save_scrape_target', jobName: 'zfs_exporter', endpoint: '127.0.0.1:9134' },
+  });
+  assert.equal(obsDeny.status, 403);
+  assert.equal(obsDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+  const obsMetaBlock = await apiFetch('/api/observability-stack/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'save_scrape_target', jobName: 'meta_bad', endpoint: '169.254.169.254:80' },
+  });
+  assert.equal(obsMetaBlock.status, 400);
+  const obsHttpHook = await apiFetch('/api/observability-stack/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'trigger_alert_drill', alertName: 'TestAlert', receiver: 'ops', webhookUrl: 'http://insecure.local/hook' },
+  });
+  assert.equal(obsHttpHook.status, 400);
+  const obsGoodDrill = await apiFetch('/api/observability-stack/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'trigger_alert_drill', alertName: 'ArctisZfsDrill', receiver: 'gotify-ops', webhookUrl: 'https://alerts.corp.local/hook' },
+  });
+  assert.equal(obsGoodDrill.status, 200);
+
+  // 5. FIDO2 Hardware Keys, OpenSSH CA & SIEM Syslog Studio
+  const ztStatus = await apiFetch('/api/zero-trust-siem/status', { token: stdToken });
+  assert.equal(ztStatus.status, 200);
+  assert.ok(Array.isArray(ztStatus.json?.fidoKeys) && ztStatus.json.fidoKeys.length >= 1);
+  const ztRpt = await apiFetch('/api/zero-trust-siem/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'zerotrust_report' },
+  });
+  assert.equal(ztRpt.status, 200);
+  assert.match(ztRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  const ztDeny = await apiFetch('/api/zero-trust-siem/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'enroll_fido2_key', label: 'Nitrokey 3A Backup', user: 'admin' },
+  });
+  assert.equal(ztDeny.status, 403);
+  assert.equal(ztDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+  // Last active FIDO2 key lockout guard
+  const lastKeyId = ztStatus.json.fidoKeys[0].id;
+  const ztLockout = await apiFetch('/api/zero-trust-siem/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'revoke_fido2_key', keyId: lastKeyId },
+  });
+  assert.equal(ztLockout.status, 400);
+  assert.equal(ztLockout.json?.code, 'LAST_FIDO2_KEY_PROTECTED');
+  // Enroll backup FIDO2 key
+  const ztEnroll = await apiFetch('/api/zero-trust-siem/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'enroll_fido2_key', label: 'Nitrokey 3A Backup', user: 'admin' },
+  });
+  assert.equal(ztEnroll.status, 200);
+  // SSH-CA TTL bounds guard (1..720h)
+  const ztBadTtl = await apiFetch('/api/zero-trust-siem/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'sign_ssh_cert', principal: 'admin', ttlHours: 9999 },
+  });
+  assert.equal(ztBadTtl.status, 400);
+  const ztSign = await apiFetch('/api/zero-trust-siem/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'sign_ssh_cert', principal: 'admin', ttlHours: 12 },
+  });
+  assert.equal(ztSign.status, 200);
+  assert.equal(ztSign.json?.cert?.ttlHours, 12);
+  // SIEM Metadata IP guard + valid RFC 5424/CEF test event
+  const ztBadSiem = await apiFetch('/api/zero-trust-siem/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'test_siem_syslog', host: '169.254.169.254', port: 6514 },
+  });
+  assert.equal(ztBadSiem.status, 400);
+  const ztGoodSiem = await apiFetch('/api/zero-trust-siem/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'test_siem_syslog', host: 'siem.corp.local', port: 6514, protocol: 'tls-rfc5424' },
+  });
+  assert.equal(ztGoodSiem.status, 200);
+  assert.match(ztGoodSiem.json?.testRecord?.sampleEvent || '', /CEF:0\|ArctisOS\|NAS\|3\.18\.0/);
+});
+
+test('54. v3.18.0 Norda Numenio: Unauthenticated 401 checks & new Evidence Vault kinds', async () => {
+  for (const route of ['/api/live-topology/status', '/api/daily-focus/status']) {
+    const res = await apiFetch(route);
+    assert.equal(res.status, 401, `${route} must require authentication`);
+  }
+
+  for (const kind of ['live-topology', 'daily-focus']) {
+    const ev = await apiFetch('/api/evidence-vault/action', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        action: 'record',
+        kind,
+        title: `v3.18.0 ${kind} Audit`,
+        filename: `${kind}-v318.txt`,
+        summary: `Verifiziert für v3.18.0 Norda Numenio`,
+        contentText: `ArctisOS NAS v3.18.0 (Norda Numenio) ${kind} OK`,
+      },
+    });
+    assert.equal(ev.status, 200);
+    assert.equal(ev.json?.record?.kind, kind);
+  }
+});
+
+test('55. v3.18.0 Real Arch-Host APIs for Live Topology & Daily Focus + root RBAC + safety guards', async () => {
+  const stdToken = nonRootToken;
+  assert.ok(stdToken);
+
+  // 1. Interactive Live Topology API
+  const topoStatus = await apiFetch('/api/live-topology/status', { token: stdToken });
+  assert.equal(topoStatus.status, 200);
+  assert.equal(topoStatus.json?.version, '3.18.0');
+  assert.equal(topoStatus.json?.codename, 'Norda Numenio');
+  assert.ok(Array.isArray(topoStatus.json?.discoveredInterfaces));
+
+  const topoRpt = await apiFetch('/api/live-topology/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'topology_report' },
+  });
+  assert.equal(topoRpt.status, 200);
+  assert.match(topoRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  assert.match(topoRpt.json?.reportText || '', /ArctisOS NAS v3\.18\.0 \(Norda Numenio\)/);
+
+  const topoBadNode = await apiFetch('/api/live-topology/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'trace_impact', nodeId: '../etc/passwd', layer: 'storage' },
+  });
+  assert.equal(topoBadNode.status, 400);
+
+  const topoTrace = await apiFetch('/api/live-topology/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'trace_impact', nodeId: 'pool:tank', layer: 'storage', impactedCount: 5 },
+  });
+  assert.equal(topoTrace.status, 200);
+  assert.equal(topoTrace.json?.trace?.nodeId, 'pool:tank');
+
+  const topoPinDeny = await apiFetch('/api/live-topology/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'save_topology_pin', nodeId: 'pool:tank', layer: 'storage', note: 'Core Pool' },
+  });
+  assert.equal(topoPinDeny.status, 403);
+  assert.equal(topoPinDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const topoPinOk = await apiFetch('/api/live-topology/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'save_topology_pin', nodeId: 'pool:tank', layer: 'storage', note: 'Produktiver Kernpfad' },
+  });
+  assert.equal(topoPinOk.status, 200);
+  assert.equal(topoPinOk.json?.pin?.nodeId, 'pool:tank');
+
+  // 2. Daily Focus Deck API
+  const dailyStatus = await apiFetch('/api/daily-focus/status', { token: stdToken });
+  assert.equal(dailyStatus.status, 200);
+  assert.equal(dailyStatus.json?.version, '3.18.0');
+  assert.equal(dailyStatus.json?.codename, 'Norda Numenio');
+  assert.equal(dailyStatus.json?.totalTasks, 6);
+
+  const dailyRpt = await apiFetch('/api/daily-focus/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'daily_report' },
+  });
+  assert.equal(dailyRpt.status, 200);
+  assert.match(dailyRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  assert.match(dailyRpt.json?.reportText || '', /ArctisOS NAS v3\.18\.0 \(Norda Numenio\)/);
+
+  const dailyToggleDeny = await apiFetch('/api/daily-focus/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'toggle_task', taskId: 'storage-health', completed: true },
+  });
+  assert.equal(dailyToggleDeny.status, 403);
+  assert.equal(dailyToggleDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const dailyBadTask = await apiFetch('/api/daily-focus/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'toggle_task', taskId: 'arbitrary-unknown-task', completed: true },
+  });
+  assert.equal(dailyBadTask.status, 400);
+
+  const dailyToggleOk = await apiFetch('/api/daily-focus/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'toggle_task', taskId: 'storage-health', completed: true },
+  });
+  assert.equal(dailyToggleOk.status, 200);
+  assert.ok(dailyToggleOk.json?.completedTaskIds?.includes('storage-health'));
+
+  const dailyResetOk = await apiFetch('/api/daily-focus/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'reset_daily_tasks' },
+  });
+  assert.equal(dailyResetOk.status, 200);
+  assert.deepEqual(dailyResetOk.json?.completedTaskIds, []);
+});
+
+
 
 
 

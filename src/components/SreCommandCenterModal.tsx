@@ -102,6 +102,12 @@ export interface SreCommandCenterModalProps {
       | 'block-target'
       | 'ha-failover'
       | 'canary-freeze'
+      | 'github-ota'
+      | 'rclone-cloud'
+      | 'kvm-snapshots'
+      | 'observability-stack'
+      | 'zero-trust-siem'
+      | 'live-topology'
   ) => void;
   onNotify?: (message: string, type?: 'success' | 'info' | 'warning' | 'error') => void;
   connectionMode?: string;
@@ -1512,6 +1518,120 @@ export const SreCommandCenterModal: React.FC<SreCommandCenterModalProps> = ({
                   className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
                 >
                   Canary-Wächter öffnen
+                </button>
+              </div>
+
+              <div className="p-5 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <GitBranch className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>GitHub-OTA-Updater &amp; Offline-ISO</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    Mainline-/Stable-Check gegen itmkoeln/ArcNAS mit SHA-256-Prüfung, Offline-ISO-Link &amp; 1-Klick-Rollback.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('github-ota')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  OTA-Updater öffnen
+                </button>
+              </div>
+
+              <div className="p-5 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <Globe className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>Rclone &amp; S3 Multi-Cloud-Sync</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    Zero-Knowledge Crypt, Tag/Nacht-Bandbreiten-Zeitplan, Dry-Run &amp; systemd-Timer für S3/WebDAV/SFTP.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('rclone-cloud')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  Multi-Cloud-Studio öffnen
+                </button>
+              </div>
+
+              <div className="p-5 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <Box className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>KVM-Snapshots, Cloud-Init &amp; Kloning</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    FS-Quiesce/RAM-Snapshots, ZFS Thin-Clone &amp; gehärtetes Cloud-Init-YAML mit Ed25519/FIDO2-Key-Pflicht.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('kvm-snapshots')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  KVM-Snapshot-Studio öffnen
+                </button>
+              </div>
+
+              <div className="p-5 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <Activity className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>Prometheus, Alertmanager &amp; OTel</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    Scrape-Targets, prometheus.yml &amp; OTLP-Collector-YAML sowie HTTPS-Alertmanager-Testalarm-Drill.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('observability-stack')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  Observability-Studio öffnen
+                </button>
+              </div>
+
+              <div className="p-5 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <ShieldCheck className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>FIDO2, OpenSSH-CA &amp; SIEM-Syslog</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    YubiKey/Nitrokey mit Aussperrschutz, Kurzzeit-SSH-Zertifikate (1–720h) &amp; RFC-5424 TLS/CEF SIEM-Export.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('zero-trust-siem')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  Zero-Trust-Studio öffnen
+                </button>
+              </div>
+
+              <div className="p-5 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <ShieldCheck className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>Interaktive Live-Topologie</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    Laufwerke, Pools, Netzwerk, Docker &amp; KVM-VMs als klickbare Abhängigkeitskarte mit Impact-Trace &amp; SHA-256 Nachweis.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('live-topology')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  Live-Topologie öffnen
                 </button>
               </div>
             </div>

@@ -4,6 +4,7 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  GitBranch,
   Package,
   RefreshCw,
   RotateCcw,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import {
   fetchLiveWebuiUpdaterStatus,
+  runLiveGithubOtaAction,
   runLiveWebuiUpdaterAction,
   type WebuiIntegrityReport,
   type WebuiUpdaterStatusResponse,
@@ -94,6 +96,12 @@ export const LiveWebuiUpdaterPanel: React.FC<LiveWebuiUpdaterPanelProps> = ({
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [integrityReport, setIntegrityReport] = useState<WebuiIntegrityReport | null>(null);
+  const [githubMainlineInfo, setGithubMainlineInfo] = useState<{
+    repo: string;
+    releaseTag: string;
+    bundleSha256: string;
+    checkedAt: string;
+  } | null>(null);
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -147,6 +155,42 @@ export const LiveWebuiUpdaterPanel: React.FC<LiveWebuiUpdaterPanelProps> = ({
       onNotify(res.message);
     } catch (err) {
       onNotify(err instanceof Error ? err.message : 'WebGUI-Integritätsprüfung fehlgeschlagen.');
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  const handleGithubMainlineCheck = async () => {
+    setBusyKey('github-mainline');
+    try {
+      if (!isLive) {
+        setGithubMainlineInfo({
+          repo: 'itmkoeln/ArcNAS',
+          releaseTag: 'mainline',
+          bundleSha256: 'v317polusariso0000000000',
+          checkedAt: new Date().toLocaleTimeString('de-DE'),
+        });
+        onNotify(`GitHub-Mainline-Check (itmkoeln/ArcNAS) aktuell: v${ARCTIS_CURRENT_VERSION} (${ARCTIS_CURRENT_CODENAME}).`);
+        return;
+      }
+      if (!adminToken) {
+        onRequireAuth?.();
+        return;
+      }
+      const res = await runLiveGithubOtaAction(adminToken, {
+        action: 'check_release',
+        repo: 'itmkoeln/ArcNAS',
+        channel: 'mainline',
+      });
+      setGithubMainlineInfo({
+        repo: String(res.repo || 'itmkoeln/ArcNAS'),
+        releaseTag: String(res.releaseTag || 'mainline'),
+        bundleSha256: String(res.bundleSha256 || '').slice(0, 20),
+        checkedAt: new Date().toLocaleTimeString('de-DE'),
+      });
+      onNotify(String(res.message || 'GitHub-Mainline-Check abgeschlossen.'));
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'GitHub-Mainline-Check fehlgeschlagen.');
     } finally {
       setBusyKey(null);
     }
@@ -346,6 +390,39 @@ export const LiveWebuiUpdaterPanel: React.FC<LiveWebuiUpdaterPanelProps> = ({
               <span>SHA-256: {integrityReport.sha256Digest.slice(0, 24)}…</span>
             </div>
           )}
+
+          {/* Direkter GitHub-Mainline-Update-Check (itmkoeln/ArcNAS) */}
+          <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-lg border border-slate-200 dark:border-white/[0.08] bg-slate-50/40 dark:bg-[#050505]">
+            <div className="text-xs text-slate-700 dark:text-slate-300 space-y-0.5">
+              <div>
+                <span className="font-semibold text-slate-900 dark:text-white">GitHub Mainline Update-Check (itmkoeln/ArcNAS):</span>{' '}
+                Prüft direkt das Mainline-Bundle &amp; den Offline-ISO-Kanal (`mainline-iso`) inklusive SHA-256.
+              </div>
+              {githubMainlineInfo && (
+                <div className="font-mono text-[11px] text-emerald-700 dark:text-emerald-400">
+                  {githubMainlineInfo.repo}@{githubMainlineInfo.releaseTag} · SHA-256 {githubMainlineInfo.bundleSha256}… · Geprüft {githubMainlineInfo.checkedAt}
+                </div>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                disabled={busyKey !== null}
+                onClick={() => void handleGithubMainlineCheck()}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-white/[0.14] bg-white dark:bg-[#141414] text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-[#1E1E1E] disabled:opacity-50"
+              >
+                <GitBranch className="w-3.5 h-3.5" />
+                {busyKey === 'github-mainline' ? 'Prüfe GitHub…' : 'GitHub Mainline prüfen'}
+              </button>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent('arctis:open-github-ota'))}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg text-[#0067C0] dark:text-[#4CC2FF] hover:underline"
+              >
+                OTA-Studio öffnen
+              </button>
+            </div>
+          </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Upload & Einspielen */}

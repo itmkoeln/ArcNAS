@@ -161,25 +161,25 @@ export const GRAYSCALE_NAS_4BAY_LINES: string[] = [
 ];
 
 /**
- * High-detail pure 7-bit ASCII art generated for Feature Release v3.16.0
- * "Glacia Hematopo" (Austernfischer / Eurasian Oystercatcher, Haematopus ostralegus, 38 cols x 15 rows, pure 7-bit ASCII).
+ * High-detail pure 7-bit ASCII art generated for Feature Release v3.18.0
+ * "Norda Numenio" (Regenbrachvogel / Whimbrel, Numenius phaeopus, 38 cols x 15 rows, pure 7-bit ASCII).
  */
 export const GRAYSCALE_CURRENT_ANIMAL_LINES: string[] = [
-  '                 ..::--::..           ',
-  '               .-=*#%@@%#*=-.         ',
-  '            .-=#@@#:.()..%@@#=-.      ',
-  '   <========+%@@@%:......:%@@@%#=.    ',
-  '               .:=*#%@@@@%#*#%@@%+:   ',
-  '                  .-+#%@@@@@@%#+=--:. ',
-  '                .:=*#%@@@@@@@@@@@%#*-.',
-  '               :=#%@@@#::::+#@@@@@@@%#',
-  '              .+%@@@@#::::::+%@@@@@@@%',
-  '               :*%@@@#::::::*#@@@@@@%:',
-  '                 :=+%#:::::+%@@@@%#=: ',
-  '                    ..||..||..        ',
-  '                 ..:::||::||:::..     ',
-  '   .:-=~~~~--==+*#####^^##^^####*+=-~~',
-  ' .-=~~---::::----==============---::~~',
+  '                 ..::---::..          ',
+  '               .-=*#%@@@%#*=-.        ',
+  '             :=#%@@#:()::%@@%#-.      ',
+  '        ..:-=*#%@@@%#++#%@@@@%#=.     ',
+  '     .-=~~:-. .:+*%@@@@@@@@@@%#*=.    ',
+  '   .-~-.        .:=*#%@@@@@@@@@%#*:.  ',
+  '  .:.            :=#%@@@@@@@@@@@@@%#-.',
+  '                .+%@@@@%#*+++*#%@@@@@%',
+  '                .*%@@@@#=:..::=#%@@@@#',
+  '                 :+#%@@@%#==+#%@@@@%#:',
+  '                   .:=*#%%@@@%%#*=-:. ',
+  '                      ..||...||..     ',
+  '                  ..::::||:::||::::.. ',
+  '  .:-=~~~~--===+*#######^^###^^#####*+',
+  '.-=~~----::::----==================---',
 ];
 
 /** Backward-compatible alias pointing to the active release animal ASCII art */
