@@ -15,6 +15,88 @@
   --color-oled-elevated: #121212;
 }
 
+/* ========================================================================= */
+/* ARCTISOS UNIFIED GLASS DESIGN SYSTEM (Frost · Kristall · Obsidian)        */
+/* Synchronized globally across Desktop, Windows, Cards, Drawers & Modals    */
+/* while leaving DesktopCircleDock strictly untouched.                       */
+/* ========================================================================= */
+:root {
+  --arctis-accent: #0067c0;
+  --arctis-accent-hover: #0057a3;
+  --arctis-accent-soft: rgba(0, 103, 192, 0.12);
+  --arctis-accent-border: rgba(0, 103, 192, 0.32);
+
+  /* Default: Frost (Light Mode) */
+  --arctis-glass-surface: rgba(255, 255, 255, 0.78);
+  --arctis-glass-surface-strong: rgba(255, 255, 255, 0.9);
+  --arctis-glass-card: rgba(255, 255, 255, 0.84);
+  --arctis-glass-sub: rgba(241, 245, 249, 0.72);
+  --arctis-glass-border: rgba(15, 23, 42, 0.12);
+  --arctis-glass-blur: 20px;
+  --arctis-glass-shadow: 0 18px 46px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --arctis-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+:root[data-arctis-glass="crystal"] {
+  --arctis-glass-surface: rgba(244, 250, 255, 0.7);
+  --arctis-glass-surface-strong: rgba(248, 252, 255, 0.86);
+  --arctis-glass-card: rgba(248, 252, 255, 0.78);
+  --arctis-glass-sub: rgba(224, 242, 254, 0.45);
+  --arctis-glass-border: rgba(0, 103, 192, 0.18);
+  --arctis-glass-blur: 28px;
+  --arctis-glass-shadow: 0 18px 48px rgba(2, 24, 43, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+:root[data-arctis-glass="obsidian"] {
+  --arctis-glass-surface: rgba(241, 245, 249, 0.9);
+  --arctis-glass-surface-strong: rgba(255, 255, 255, 0.96);
+  --arctis-glass-card: rgba(255, 255, 255, 0.94);
+  --arctis-glass-sub: rgba(226, 232, 240, 0.72);
+  --arctis-glass-border: rgba(15, 23, 42, 0.16);
+  --arctis-glass-blur: 18px;
+  --arctis-glass-shadow: 0 22px 54px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+/* True OLED Dark Mode Glass Presets */
+.dark {
+  --arctis-accent: #4cc2ff;
+  --arctis-accent-hover: #74d1ff;
+  --arctis-accent-soft: rgba(76, 194, 255, 0.16);
+  --arctis-accent-border: rgba(76, 194, 255, 0.36);
+
+  /* Default: Frost (OLED Dark) */
+  --arctis-glass-surface: rgba(12, 12, 16, 0.72);
+  --arctis-glass-surface-strong: rgba(12, 12, 16, 0.88);
+  --arctis-glass-card: rgba(15, 16, 21, 0.78);
+  --arctis-glass-sub: rgba(255, 255, 255, 0.045);
+  --arctis-glass-border: rgba(255, 255, 255, 0.14);
+  --arctis-glass-blur: 22px;
+  --arctis-glass-shadow: 0 22px 58px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --arctis-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.dark[data-arctis-glass="crystal"] {
+  --arctis-glass-surface: rgba(6, 24, 40, 0.58);
+  --arctis-glass-surface-strong: rgba(5, 20, 35, 0.84);
+  --arctis-glass-card: rgba(8, 28, 46, 0.66);
+  --arctis-glass-sub: rgba(125, 211, 252, 0.075);
+  --arctis-glass-border: rgba(125, 211, 252, 0.24);
+  --arctis-glass-blur: 28px;
+  --arctis-glass-shadow: 0 22px 58px rgba(0, 0, 0, 0.66), inset 0 1px 0 rgba(186, 230, 253, 0.2);
+  --arctis-card-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.12);
+}
+
+.dark[data-arctis-glass="obsidian"] {
+  --arctis-glass-surface: rgba(4, 4, 6, 0.9);
+  --arctis-glass-surface-strong: rgba(5, 5, 7, 0.96);
+  --arctis-glass-card: rgba(8, 8, 11, 0.94);
+  --arctis-glass-sub: rgba(255, 255, 255, 0.04);
+  --arctis-glass-border: rgba(255, 255, 255, 0.14);
+  --arctis-glass-blur: 20px;
+  --arctis-glass-shadow: 0 26px 70px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --arctis-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
 @layer base {
   html {
     font-family: var(--font-sans);
@@ -34,6 +116,68 @@
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+
+  /* Unified Arch Blue accessible keyboard focus ring across all controls (excluding Circle Dock) */
+  :where(button, a, input, select, textarea):not([aria-label="ArctisOS Desktop Circle Dock 2.0 Live-HUD"] *):focus-visible {
+    outline: 2px solid var(--arctis-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* ========================================================================= */
+/* SEMANTIC UNIFIED SURFACE UTILITIES                                        */
+/* ========================================================================= */
+.arctis-surface-card {
+  background-color: var(--arctis-glass-card);
+  border-color: var(--arctis-glass-border);
+  box-shadow: var(--arctis-card-shadow);
+  backdrop-filter: blur(var(--arctis-glass-blur));
+  -webkit-backdrop-filter: blur(var(--arctis-glass-blur));
+}
+
+.arctis-surface-modal {
+  background-color: var(--arctis-glass-surface-strong);
+  border-color: var(--arctis-glass-border);
+  box-shadow: var(--arctis-glass-shadow);
+  backdrop-filter: blur(var(--arctis-glass-blur));
+  -webkit-backdrop-filter: blur(var(--arctis-glass-blur));
+}
+
+/* ========================================================================= */
+/* APP-WIDE HARMONIZATION FOR ALL 60+ STUDIO MODALS & 20+ WORKSPACE VIEWS    */
+/* Strictly excludes DesktopCircleDock so the Circle Dock stays 100% intact  */
+/* ========================================================================= */
+
+/* 1. All full-screen modal overlays & dialog shells inherit Frost/Kristall/Obsidian */
+[data-arctis-app-shell] .fixed.inset-0 > :where(div.rounded-2xl, div.rounded-xl) {
+  background-color: var(--arctis-glass-surface-strong);
+  border-color: var(--arctis-glass-border);
+  box-shadow: var(--arctis-glass-shadow);
+  backdrop-filter: blur(var(--arctis-glass-blur));
+  -webkit-backdrop-filter: blur(var(--arctis-glass-blur));
+}
+
+/* 2. All top-level cards & panels inside main workspace views inherit unified glass & hairline */
+[data-arctis-app-shell] main :where(section.rounded-xl, section.rounded-2xl, div.rounded-xl.border, div.rounded-2xl.border) {
+  border-color: var(--arctis-glass-border);
+}
+
+.dark[data-arctis-glass="crystal"] [data-arctis-app-shell] main :where(section.rounded-xl.border, section.rounded-2xl.border, .bg-\[\#0A0A0A\], .bg-\[\#08080A\], .bg-\[\#080808\], .bg-\[\#0D0D10\], .bg-\[\#0B0B0E\]),
+.dark[data-arctis-glass="frost"] [data-arctis-app-shell] main :where(section.rounded-xl.border, section.rounded-2xl.border, .bg-\[\#0A0A0A\], .bg-\[\#08080A\], .bg-\[\#080808\], .bg-\[\#0D0D10\], .bg-\[\#0B0B0E\]),
+.dark[data-arctis-glass="obsidian"] [data-arctis-app-shell] main :where(section.rounded-xl.border, section.rounded-2xl.border, .bg-\[\#0A0A0A\], .bg-\[\#08080A\], .bg-\[\#080808\], .bg-\[\#0D0D10\], .bg-\[\#0B0B0E\]) {
+  background-color: var(--arctis-glass-card);
+  box-shadow: var(--arctis-card-shadow);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* 3. Unified docked drawers (GlobalJobDrawer, GlobalLiveConsoleDrawer) */
+[data-arctis-app-shell] [data-arctis-drawer] {
+  background-color: var(--arctis-glass-surface-strong);
+  border-color: var(--arctis-glass-border);
+  box-shadow: var(--arctis-glass-shadow);
+  backdrop-filter: blur(var(--arctis-glass-blur));
+  -webkit-backdrop-filter: blur(var(--arctis-glass-blur));
 }
 
 /* Synology DSM 7-inspired Arctic Horizon Desktop Wallpaper (Light & True OLED #000000) */
@@ -80,26 +224,63 @@
   background: rgba(255, 255, 255, 0.28);
 }
 
-/* Kompakter Pro-Modus (high-density layout across all 110+ modules) */
+/* ========================================================================= */
+/* KOMPAKTER DICHTE-MODUS (App-wide High-Density Layout, excludes Circle Dock)*/
+/* ========================================================================= */
 html.arctis-compact {
   font-size: 14.5px;
 }
 
-html.arctis-compact main .space-y-6 > :not([hidden]) ~ :not([hidden]) {
-  margin-top: 1rem;
+html.arctis-compact [data-arctis-app-shell] main .space-y-6 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 0.9rem;
 }
 
-html.arctis-compact main .p-6 {
-  padding: 1rem;
+html.arctis-compact [data-arctis-app-shell] main .space-y-5 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 0.75rem;
 }
 
-html.arctis-compact main .p-5 {
-  padding: 0.875rem;
+html.arctis-compact [data-arctis-app-shell] main .space-y-4 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 0.65rem;
 }
 
-html.arctis-compact main table th,
-html.arctis-compact main table td {
-  padding-top: 0.45rem;
-  padding-bottom: 0.45rem;
+html.arctis-compact [data-arctis-app-shell] main .p-6 {
+  padding: 0.95rem;
 }
 
+html.arctis-compact [data-arctis-app-shell] main .p-5 {
+  padding: 0.8rem;
+}
+
+html.arctis-compact [data-arctis-app-shell] main .p-4 {
+  padding: 0.7rem;
+}
+
+html.arctis-compact [data-arctis-app-shell] main .gap-4 {
+  gap: 0.65rem;
+}
+
+html.arctis-compact [data-arctis-app-shell] main table th,
+html.arctis-compact [data-arctis-app-shell] main table td {
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
+}
+
+/* Compact mode for modals & desktop panels (strictly excluding Circle Dock) */
+html.arctis-compact [data-arctis-app-shell] .fixed.inset-0 > :where(div.rounded-2xl, div.rounded-xl) .p-5 {
+  padding: 0.85rem;
+}
+
+html.arctis-compact [data-arctis-app-shell] .fixed.inset-0 > :where(div.rounded-2xl, div.rounded-xl) .px-5.py-4 {
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+}
+
+html.arctis-compact [data-testid="desktop-icons-zone"] button {
+  min-height: 32px;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+html.arctis-compact [data-testid="desktop-status-sidebar"] > div > div {
+  padding: 0.65rem 0.75rem;
+}

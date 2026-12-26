@@ -680,6 +680,110 @@ const PHRASE_DICT: Record<string, { en: string; fr: string; it: string }> = {
     fr: 'Chronologie globale d’activité et d’audit en direct',
     it: 'Cronologia globale attività live e audit',
   },
+  // v3.21.0 Glacia Sterkorario — Capacity/RAID Planner, GPU Passthrough, Compose/Auto-TLS, Dual-NAS Failover & Webhook Router
+  'Speicher-Kapazitäts-, Kosten- & RAID-Ausbau-Planer': {
+    en: 'Storage Capacity, Cost & RAID Expansion Planner',
+    fr: 'Planificateur de capacité, coûts et extension RAID',
+    it: 'Pianificatore capacità, costi ed espansione RAID',
+  },
+  'GPU-Transcoding- & Hardware-Passthrough-Studio': {
+    en: 'GPU Transcoding & Hardware Passthrough Studio',
+    fr: 'Studio transcodage GPU et passthrough matériel',
+    it: 'Studio transcodifica GPU e passthrough hardware',
+  },
+  'Docker-Compose- & Reverse-Proxy-Studio mit Auto-TLS': {
+    en: 'Docker Compose & Reverse Proxy Studio with Auto-TLS',
+    fr: 'Studio Docker Compose et reverse proxy avec Auto-TLS',
+    it: 'Studio Docker Compose e reverse proxy con Auto-TLS',
+  },
+  'Dual-NAS-Failover, Cluster-Quorum & DR-Übungs-Studio': {
+    en: 'Dual-NAS Failover, Cluster Quorum & DR Drill Studio',
+    fr: 'Basculement Dual-NAS, quorum de cluster et studio DR',
+    it: 'Failover Dual-NAS, quorum cluster e studio DR',
+  },
+  'Benachrichtigungs- & Webhook-Router': {
+    en: 'Notification & Webhook Router',
+    fr: 'Routeur de notifications et webhooks',
+    it: 'Router notifiche e webhook',
+  },
+  // v3.22.0 Polusa Enanto — Security Hardening, 3-2-1 Air-Gap Vault, Disk/Migration, Live Perf & Local Media/OCR Pipeline
+  'Proaktiver Sicherheits-Härtungs- & Intrusion-Wächter': {
+    en: 'Proactive Security Hardening & Intrusion Guard',
+    fr: 'Garde proactive de durcissement et anti-intrusion',
+    it: 'Guardia proattiva di hardening e anti-intrusione',
+  },
+  'Offsite 3-2-1-Backup- & Air-Gap-USB-Tresor-Planer': {
+    en: 'Offsite 3-2-1 Backup & Air-Gap USB Vault Planner',
+    fr: 'Planificateur sauvegarde 3-2-1 et coffre USB Air-Gap',
+    it: 'Pianificatore backup 3-2-1 e cassaforte USB Air-Gap',
+  },
+  'Geführter Festplattentausch- & NAS-Migrations-Assistent': {
+    en: 'Guided Disk Replacement & NAS Migration Wizard',
+    fr: 'Assistant guidé de remplacement disque et migration NAS',
+    it: 'Procedura guidata sostituzione dischi e migrazione NAS',
+  },
+  'Live-Performance- & Netzwerk-Engpass-Detektor': {
+    en: 'Live Performance & Network Bottleneck Detector',
+    fr: 'Détecteur de performances live et goulots réseau',
+    it: 'Rilevatore prestazioni live e colli di bottiglia rete',
+  },
+  'Lokale Foto-, Medien- & OCR-Eingangs-Pipeline': {
+    en: 'Local Photo, Media & OCR Ingest Pipeline',
+    fr: 'Pipeline locale photo, médias et OCR',
+    it: 'Pipeline locale foto, media e OCR',
+  },
+  // v3.23.0 Arktika Pluvio — ZFS/TPM2 Key-Escrow, Client Backup Hub, LAN DNS/Adblock, Local Registry/Cache & KVM Cloud-Init Lab
+  'ZFS-Verschlüsselung, TPM2-Autounlock & Key-Escrow-Studio': {
+    en: 'ZFS Encryption, TPM2 Autounlock & Key-Escrow Studio',
+    fr: 'Studio chiffrement ZFS, déverrouillage TPM2 et séquestre de clés',
+    it: 'Studio crittografia ZFS, sblocco TPM2 e custodia chiavi',
+  },
+  'Time-Machine-, Borg- & Restic-Client-Backup-Zentrale': {
+    en: 'Time Machine, Borg & Restic Client Backup Hub',
+    fr: 'Centrale de sauvegarde client Time Machine, Borg et Restic',
+    it: 'Centro backup client Time Machine, Borg e Restic',
+  },
+  'Heimnetz-DNS, Ad-Blocker & Split-Horizon-DHCP-Studio': {
+    en: 'LAN DNS, Ad-Blocker & Split-Horizon DHCP Studio',
+    fr: 'Studio DNS local, bloqueur de pub et DHCP Split-Horizon',
+    it: 'Studio DNS locale, Ad-Blocker e DHCP Split-Horizon',
+  },
+  'Lokale Container-Registry, Pacman-LAN-Cache & Git-Spiegel': {
+    en: 'Local Container Registry, Pacman LAN Cache & Git Mirror',
+    fr: 'Registre local de conteneurs, cache Pacman LAN et miroir Git',
+    it: 'Registro container locale, cache Pacman LAN e mirror Git',
+  },
+  'KVM-Cloud-Init-Vorlagen, Test-Klone & Labor-Sandboxes': {
+    en: 'KVM Cloud-Init Templates, Test Clones & Lab Sandboxes',
+    fr: 'Modèles KVM Cloud-Init, clones de test et bacs à sable',
+    it: 'Modelli KVM Cloud-Init, cloni di test e sandbox di laboratorio',
+  },
+  // v3.24.0 Glacia Kalcario — Bare-Metal PXE/Secure-Boot/Burn-In, NVR/Frigate, Smart-Home MQTT/Zigbee/Matter, Edge AI Console & Desktop Tiling/HUD
+  'Bare-Metal-PXE-Netboot, UEFI-Secure-Boot & Hardware-Burn-In': {
+    en: 'Bare-Metal PXE Netboot, UEFI Secure Boot & Hardware Burn-In',
+    fr: 'Démarrage réseau PXE Bare-Metal, UEFI Secure Boot et rodage matériel',
+    it: 'Avvio di rete PXE Bare-Metal, UEFI Secure Boot e Burn-In hardware',
+  },
+  'Lokales NVR-Kamera- & Frigate-Aufnahme-Studio': {
+    en: 'Local NVR Camera & Frigate Recording Studio',
+    fr: 'Studio NVR local et enregistrement Frigate',
+    it: 'Studio NVR locale e registrazione Frigate',
+  },
+  'Smart-Home-, MQTT-, Zigbee- & Matter-Gateway-Zentrale': {
+    en: 'Smart-Home, MQTT, Zigbee & Matter Gateway Hub',
+    fr: 'Centrale domotique MQTT, Zigbee et passerelle Matter',
+    it: 'Centrale Smart-Home MQTT, Zigbee e gateway Matter',
+  },
+  'Lokale Edge-KI-Konsole für Ollama, Whisper & OCR-Suche': {
+    en: 'Local Edge AI Console for Ollama, Whisper & OCR Search',
+    fr: 'Console IA Edge locale pour Ollama, Whisper et recherche OCR',
+    it: 'Console AI Edge locale per Ollama, Whisper e ricerca OCR',
+  },
+  'Desktop-Fenster-Tiling, Arbeitsbereiche & Shortcut-HUD': {
+    en: 'Desktop Window Tiling, Virtual Workspaces & Shortcut HUD',
+    fr: 'Mosaïque de fenêtres, espaces de travail virtuels et HUD raccourcis',
+    it: 'Tiling finestre desktop, spazi di lavoro virtuali e HUD scorciatoie',
+  },
 };
 
 // Substring phrase replacements for dynamic German headings / descriptions when lang !== 'de'

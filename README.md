@@ -1,23 +1,44 @@
-# ArctisOS NAS (`v3.20.0` · *Norda Podicepo*)
+# ArctisOS NAS (`v3.23.0` · *Arktika Pluvio*)
 
-![Version](https://img.shields.io/badge/version-3.20.0-black?style=flat-square)
-![Codename](https://img.shields.io/badge/codename-Norda%20Podicepo-111111?style=flat-square)
+![Version](https://img.shields.io/badge/version-3.23.0-black?style=flat-square)
+![Codename](https://img.shields.io/badge/codename-Arktika%20Pluvio-111111?style=flat-square)
 ![License: MIT](https://img.shields.io/badge/License-MIT-white?style=flat-square)
 ![Node](https://img.shields.io/badge/node-%3E%3D20-black?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-black?style=flat-square)
 
-**ArctisOS NAS** ist eine moderne Arch-Linux-NAS-Steuerzentrale im True-OLED-Desktop-Design (`#000000`) mit vollwertigem Live-Arch-Host-Backend (`src/server/arctis-server.mjs`), NVMe-/PCIe-/ZFS-ARC-Tiefendiagnose, lokaler Volltextsuche, Familien- & Team-Kontingenten, globalem Live-Aktivitäts- & Audit-Zeitstrahl, verbesserter mobiler Notfall-Schnellsteuerung, Alltags-Fokus-Deck, Interaktiver Live-Topologie, Snapshot-Diff-Dateisuche, Wartungs- & Energie/PV-Autopilot, WireGuard-Mesh-Flotten-Update, Circle Dock 2.0, Multi-Tab-Split-View, SHA-256 Nachweis-Tresor und 3-Runden Pre-Shipment Release-Audit.
+**ArctisOS NAS** ist eine moderne Arch-Linux-NAS-Steuerzentrale im True-OLED-Desktop-Design (`#000000`) mit vollwertigem Live-Arch-Host-Backend (`src/server/arctis-server.mjs`), ZFS-Verschlüsselung & TPM2-Key-Escrow-Studio, Time-Machine-/Borg-/Restic-Client-Backup-Zentrale, Heimnetz-DNS-, Ad-Blocker- & Split-Horizon-DHCP-Studio, Lokaler Container-Registry / Pacman-LAN-Cache & Git-Spiegel, KVM-Cloud-Init-Vorlagen & Labor-Sandboxes, Proaktivem Sicherheits-Härtungs- & Intrusion-Wächter, Offsite 3-2-1 Air-Gap-Tresor, Alltags-Fokus-Deck, Interaktiver Live-Topologie, Circle Dock 2.0, SHA-256 Nachweis-Tresor und 3-Runden Pre-Shipment Release-Audit.
 
 ---
 
-## Highlights (v3.20.0 „Norda Podicepo“ — Ohrentaucher)
+## Highlights (v3.23.0 „Arktika Pluvio“ — Goldregenpfeifer)
 
-### Hardware-Tiefendiagnose, Lokale Volltextsuche, Kontingente, Audit-Zeitstrahl & Mobile Schnellsteuerung
+### Heimnetz-Infrastruktur, Verschlüsselung, Client-Backups & KVM-Labor
+- **ZFS-Verschlüsselung, TPM2-Autounlock & Key-Escrow-Studio (`ZfsTpmKeyEscrowModal`)**: Native ZFS AES-256-GCM Datasets, TPM2-PCR-Bindung (`0+2+7`), Sperr-/Entsperr-Steuerung, Offline-Notfall-Escrow, `systemd-cryptenroll`-Skriptgenerator und SHA-256 Nachweis (`/api/zfs-tpm-keyescrow/*`).
+- **Time-Machine-, Borg- & Restic-Client-Backup-Zentrale (`ClientBackupHubModal`)**: Einheitliche Sicherung von macOS-, Linux- und Windows-Clients mit ZFS-Quotas, Pfad-Schutz, Setup-Snippets und Prüfsummen-Verify (`/api/client-backup-hub/*`).
+- **Heimnetz-DNS, Ad-Blocker & Split-Horizon-DHCP-Studio (`LanDnsAdblockModal`)**: Lokale `.lan`-A/AAAA-Records, DNS-Blocklisten mit Blockrate-Telemetrie, DoT/DoH-Upstream, statische DHCP-Leases mit RFC1918-/MAC-Validierung und Unbound-/dnsmasq-Konfig-Export (`/api/lan-dns-adblock/*`).
+- **Lokale Container-Registry, Pacman-LAN-Cache & Git-Spiegel (`LocalRegistryMirrorModal`)**: Lokale OCI-Registry, Arch Pacman-LAN-Cache & Offline-Git-Spiegel mit strikter SSRF-Upstream-Sperre, Cache-Quotas und Garbage Collection (`/api/local-registry-mirror/*`).
+- **KVM-Cloud-Init-Vorlagen, Test-Klone & Labor-Sandboxes (`KvmCloudInitSandboxModal`)**: ZFS-Copy-on-Write Test-Klone, gehärtetes Cloud-Init-YAML, Snapshot-Rollback & Produktiv-VM-Schutz (`/api/kvm-cloudinit-sandbox/*`) — alle fünf Studios direkt eingebettet in **Alltags-Fokus-Deck**, **Live-Topologie** & **Circle Dock** mit `React.lazy` Code-Splitting.
+
+### Sicherheitshärtung, 3-2-1-Air-Gap-Backup, Migration, Performance & Lokale Medien-Pipeline (v3.22.0)
+- **Proaktiver Sicherheits-Härtungs- & Intrusion-Wächter (`SecurityHardeningGuardModal`)**: SSH-/SMB3-/nftables-/Kernel-Härtungs-Checkliste mit Sicherheits-Score, Port-Audit, Fail2ban-Sofort-Sperrliste mit Loopback-Aussperrschutz und SHA-256 Nachweis (`/api/security-hardening-guard/*`).
+- **Offsite 3-2-1-Backup- & Air-Gap-USB-Tresor-Planer (`AirGapBackupVaultModal`)**: 3-2-1-1-0 Backup-Matrix, Registrierung & Prüfsummen-Verifikation verschlüsselter LUKS2-USB-Wechselplatten mit Mount-Pfad-Schutz und Offsite-Rotationsskript (`/api/airgap-backup-vault/*`).
+- **Geführter Festplattentausch- & NAS-Migrations-Assistent (`DiskMigrationWizardModal`)**: ZFS-Replace-Assistent mit Boot-Disk-Schutz, Resilver-Prognose & SMART-Vorprüfung sowie Fremd-NAS-Import für Synology, QNAP, TrueNAS & Linux (`/api/disk-migration-wizard/*`).
+- **Live-Performance- & Netzwerk-Engpass-Detektor (`LivePerfBottleneckModal`)**: Live-Sonden für 2.5/10GbE-MTU, SMB3-Multichannel, ZFS-I/O-Wait & Container-RAM-Guard mit Tuning-Skript und SHA-256 Diagnose (`/api/live-perf-bottleneck/*`).
+- **Lokale Foto-, Medien- & OCR-Eingangs-Pipeline (`LocalMediaOcrPipelineModal`)**: 100 % lokale Foto-Deduplizierung, RAW-Vorschaubilder, PDF-OCR (Tesseract) & FFmpeg-Integritätsprüfung (`/api/local-media-ocr/*`).
+
+### Kapazitätsplanung, GPU-Passthrough, Auto-TLS-Proxy, Dual-NAS-Failover & Webhook-Router (v3.21.0)
+- **Speicher-Kapazitäts-, Kosten- & RAID-Ausbau-Planer (`CapacityRaidPlannerModal`)**: Netto-/Brutto-Rechner für OpenZFS (`RAIDZ1/2/3`, `Mirror`, `dRAID`), Btrfs & mdadm, 5-Jahres-TCO (Laufwerke + Strom), Runway-Prognose, Ausbau-Skriptgenerator und SHA-256 Nachweis (`/api/capacity-raid-planner/*`).
+- **GPU-Transcoding- & Hardware-Passthrough-Studio (`GpuPassthroughStudioModal`)**: Verwaltung für Intel QuickSync/VA-API, NVIDIA NVENC, exklusives VFIO-KVM-Passthrough & SR-IOV vGPU mit Konfliktschutz gegen gleichzeitige Container-/VM-Belegung und Runtime-Snippet-Export (`/api/gpu-passthrough-studio/*`).
+- **Docker-Compose- & Reverse-Proxy-Studio mit Auto-TLS (`ComposeProxyTlsModal`)**: Stack-zu-Domain-Routing für Caddy & Nginx mit ACME Let’s Encrypt, DNS-01-Wildcard & interner CA, HSTS/WebSocket-Optionen und LAN-/Container-Upstream-Schutz (`/api/compose-proxy-tls/*`).
+- **Dual-NAS-Failover, Cluster-Quorum & DR-Übungs-Studio (`DualNasFailoverModal`)**: Primary/Standby-VIP-Cockpit, QDevice-/WireGuard-Arbiter-Quorum, automatisches Split-Brain-Fencing, Keepalived-Generator und bestätigungspflichtige DR-Umschalt-Übungen (`/api/dual-nas-failover/*`).
+- **Benachrichtigungs- & Webhook-Router (`WebhookNotifyRouterModal`)**: Mehrkanal-Routing für `ntfy`/Push, Matrix, Telegram (mit Token-Maskierung), Webhook & E-Mail mit Ruhezeiten-Steuerung und externer HTTPS-Zielprüfung (`/api/webhook-notify-router/*`).
+
+### Hardware-Tiefendiagnose, Lokale Volltextsuche, Kontingente & Audit-Zeitstrahl (v3.20.0)
 - **NVMe-SMART-, PCIe-Lane- & ZFS-ARC-Tiefendiagnose (`HwNvmeZfsDiagnosticsModal`)**: NVMe-Wear/TBW-Restlebensdauer, PCIe-Link-Breiten- & Gen-Engpass-Audit, ZFS-ARC Min/Max-Tuning (`1–256 GiB`), `primarycache`, L2ARC-Schreiblimit, `/etc/modprobe.d/zfs.conf` Generator und SHA-256 Nachweis (`/api/hw-nvme-zfs/*`).
 - **Lokale Volltextsuche für Fotos, PDFs & Freigaben (`LocalFulltextSearchModal`)**: 100 % lokale Offline-Suche über OCR-PDFs, EXIF-Fotos & SMB-Freigaben mit Kategorie-Filtern und pfadgeschütztem Bereichs-Reindex (`/api/local-search/*`).
 - **Familien- & Team-Freigaben mit Speicher-Kontingenten (`FamilyQuotaSharesModal`)**: Rollenbasierte ZFS-`refquota`/Btrfs-`qgroup`-Kontingente, Soft-Limit-Warnungen, Schutz des letzten aktiven Administrators und Skript-Export (`/api/family-quotas/*`).
 - **Globaler Live-Aktivitäts- & Audit-Zeitstrahl (`GlobalActivityTimelineModal`)**: Einheitlicher Echtzeit-Stream über Hardware-, Speicher-, Sicherheits-, Netzwerk-, Backup- & Kontingent-Ereignisse mit Kategorie-/Schweregrad-Filtern, manuellen Admin-Audit-Notizen und Aufbewahrungsdauer (`/api/activity-timeline/*`).
-- **Verbesserte Mobile Notfall- & Schnellsteuerung (`MobileEmergencyView`)**: Touch-first 1-Tap-Sofortaktionen (`Sofort-Snapshot`, `SMB-Panik-Isolierung`, `Scrub pausieren/fortsetzen`, `Wake-on-LAN` mit MAC-Prüfung, `/api/mobile-emergency-ops/*`) sowie direkte Einbettung aller v3.20.0 Studios in **Alltags-Fokus-Deck** und **Interaktive Live-Topologie** mit erweitertem `React.lazy` Code-Splitting (`arctis-studios-lazy`).
+- **Verbesserte Mobile Notfall- & Schnellsteuerung (`MobileEmergencyView`)**: Touch-first 1-Tap-Sofortaktionen (`Sofort-Snapshot`, `SMB-Panik-Isolierung`, `Scrub pausieren/fortsetzen`, `Wake-on-LAN` mit MAC-Prüfung, `/api/mobile-emergency-ops/*`).
 
 ### Speicher-Intelligenz, Autopilot, Energie/PV & Multi-NAS WireGuard-Mesh (v3.19.0)
 - **Speicher-Intelligenz & Snapshot-Diff-Dateisuche (`SnapshotDiffSearchModal`)**: ZFS-/Btrfs-Snapshot-Delta-Vergleich (`deleted`, `modified`, `added`, `renamed`), Reflink-/Dedupe-Ersparnis, Live-Dateisuche und sichere 1-Klick-Wiederherstellung gelöschter Dateien mit strikter Pfad-Präfix-Allowlist (`/api/snapshot-diff/*`).
@@ -102,7 +123,7 @@ Das Repository enthält zwei aufeinander abgestimmte Auslieferungs-Workflows im 
 
 1. **`ArctisOS Mainline Offline ISO Download`** (`.github/workflows/arctisos-iso-download.yml`):
    Baut vollautomatisch im privilegierten Arch-Linux-Docker-Container (`mkarchiso`) eine bootfähige **ArctisOS NAS Mainline Offline-ISO** mit allen Standardvorgaben:
-   - **Version**: automatisch synchron (`v3.20.0` · *Norda Podicepo*)
+   - **Version**: automatisch synchron (`v3.21.0` · *Glacia Sterkorario*)
    - **Kernel**: Arch Linux **Mainline** (`linux`)
    - **Root-Dateisystem**: **Btrfs**
    - **SquashFS-Kompression**: **XZ**

@@ -124,17 +124,17 @@ export const DualViewStudioBanner: React.FC<DualViewStudioFrameProps> = ({
   };
 
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-white/[0.1] bg-white dark:bg-[#0A0A0A] p-4 sm:p-5 space-y-4">
+    <div className="rounded-2xl border border-slate-900/12 dark:border-white/[0.12] bg-white/86 dark:bg-[#0A0A0A]/82 p-4 sm:p-5 space-y-4 arctis-surface-card">
       {/* Header Row with Dual-View Segmented Switch */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <div className="text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="text-[11px] text-slate-500 dark:text-zinc-400">
             Dual-View Studio · {versionTag}
           </div>
           <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white mt-0.5">
             {t(title)}
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{subtitle}</p>
+          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">{subtitle}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -143,7 +143,7 @@ export const DualViewStudioBanner: React.FC<DualViewStudioFrameProps> = ({
               type="button"
               disabled={exporting}
               onClick={() => void handleExportReport()}
-              className="min-h-[38px] px-3 rounded-lg border border-slate-200 dark:border-white/[0.14] text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-sky-500/60 inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[38px] px-3 rounded-lg border border-slate-900/12 dark:border-white/[0.15] bg-white/70 dark:bg-white/[0.05] text-xs font-medium text-slate-700 dark:text-zinc-200 hover:border-[#0067C0]/60 dark:hover:border-[#4CC2FF]/60 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
               <span>{t('Prüfbericht exportieren (.txt)')}</span>
@@ -152,7 +152,7 @@ export const DualViewStudioBanner: React.FC<DualViewStudioFrameProps> = ({
           <div
             role="tablist"
             aria-label="Ansichtsmodus"
-            className="inline-flex items-center p-1 rounded-lg bg-slate-100 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/[0.08]"
+            className="inline-flex items-center p-1 rounded-lg bg-slate-900/[0.06] dark:bg-white/[0.06] border border-slate-900/10 dark:border-white/[0.12]"
           >
             <button
               type="button"
@@ -161,8 +161,8 @@ export const DualViewStudioBanner: React.FC<DualViewStudioFrameProps> = ({
               onClick={() => onModeChange('guided')}
               className={`min-h-[32px] px-3 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
                 mode === 'guided'
-                  ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-white/[0.14] text-[#0067C0] dark:text-[#4CC2FF] shadow-2xs border border-slate-900/10 dark:border-[#4CC2FF]/35'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <Sparkles className="w-3.5 h-3.5" />
@@ -175,8 +175,8 @@ export const DualViewStudioBanner: React.FC<DualViewStudioFrameProps> = ({
               onClick={() => onModeChange('expert')}
               className={`min-h-[32px] px-3 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
                 mode === 'expert'
-                  ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-white/[0.14] text-[#0067C0] dark:text-[#4CC2FF] shadow-2xs border border-slate-900/10 dark:border-[#4CC2FF]/35'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <Terminal className="w-3.5 h-3.5" />
@@ -243,7 +243,7 @@ export const DualViewStudioBanner: React.FC<DualViewStudioFrameProps> = ({
                 <button
                   type="button"
                   onClick={tpl.onApply}
-                  className="min-h-[36px] px-3 rounded-lg bg-[#0067C0] dark:bg-[#0078D4] hover:opacity-95 text-white text-xs font-semibold whitespace-nowrap text-center"
+                  className="min-h-[36px] px-3 rounded-lg bg-[#0067C0] hover:bg-[#0057a3] dark:bg-[#0077e6] dark:hover:bg-[#1688f5] text-white text-xs font-semibold whitespace-nowrap text-center transition-colors"
                 >
                   {tpl.actionLabel}
                 </button>
@@ -252,10 +252,10 @@ export const DualViewStudioBanner: React.FC<DualViewStudioFrameProps> = ({
           </div>
         </div>
       ) : (
-        <div className="space-y-2.5 pt-1 border-t border-slate-100 dark:border-white/[0.07]">
+        <div className="space-y-2.5 pt-1 border-t border-slate-900/10 dark:border-white/[0.08]">
           <div className="flex items-center justify-between gap-2">
-            <div className="text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5">
-              <ClipboardCheck className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+            <div className="text-xs font-semibold text-slate-700 dark:text-zinc-200 inline-flex items-center gap-1.5">
+              <ClipboardCheck className="w-3.5 h-3.5 text-[#0067C0] dark:text-[#4CC2FF]" />
               <span>{t('Experten-Checkliste')} (Arch Linux CLI)</span>
             </div>
             <span className="text-xs font-mono tabular-nums text-slate-500">

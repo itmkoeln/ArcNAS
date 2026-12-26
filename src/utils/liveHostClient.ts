@@ -14513,6 +14513,548 @@ export const runLiveMobileEmergencyAction = (token: string | null, body: Record<
     errorFallback: 'Mobile Schnellaktion fehlgeschlagen.',
   });
 
+// v3.21.0 Glacia Sterkorario: Capacity/RAID Planner, GPU Passthrough, Compose/Proxy Auto-TLS, Dual-NAS Failover & Webhook Router
+export interface LiveCapacityPlannerStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  plan: {
+    driveCount: number;
+    driveTb: number;
+    raidLevel: string;
+    usedTb: number;
+    annualGrowthTb: number;
+    pricePerDriveEur: number;
+    wattsPerDrive: number;
+    kwhPriceEur: number;
+    hotSpares: number;
+  };
+  history: Array<{ id: string; savedAtIso: string; summary: string }>;
+}
+
+export const fetchLiveCapacityPlannerStatus = (token: string | null) =>
+  apiJsonRequest<LiveCapacityPlannerStatusResponse>('/api/capacity-raid-planner/status', token, {
+    errorFallback: 'Kapazitäts- & RAID-Ausbauplan konnte nicht geladen werden.',
+  });
+
+export const runLiveCapacityPlannerAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/capacity-raid-planner/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Kapazitätsplaner-Aktion fehlgeschlagen.',
+  });
+
+export interface LiveGpuPassthroughStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  sriovVfs: number;
+  devices: Array<{
+    id: string;
+    pciAddress: string;
+    vendor: string;
+    model: string;
+    driver: string;
+    iommuGroup: number;
+    renderNode: string;
+    mode: 'host-vaapi' | 'nvenc-container' | 'vfio-kvm' | 'sriov-vgpu';
+    assignedTarget: string;
+    maxTranscodeStreams: number;
+    vramGb: number;
+    tempC: number;
+  }>;
+}
+
+export const fetchLiveGpuPassthroughStatus = (token: string | null) =>
+  apiJsonRequest<LiveGpuPassthroughStatusResponse>('/api/gpu-passthrough-studio/status', token, {
+    errorFallback: 'GPU-Passthrough-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveGpuPassthroughAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/gpu-passthrough-studio/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'GPU-Passthrough-Aktion fehlgeschlagen.',
+  });
+
+export interface LiveComposeProxyStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  proxyEngine: 'caddy' | 'nginx';
+  routes: Array<{
+    id: string;
+    stackName: string;
+    domain: string;
+    upstreamHost: string;
+    upstreamPort: number;
+    tlsMode: 'acme-letsencrypt' | 'internal-ca' | 'dns-01-wildcard';
+    hstsEnabled: boolean;
+    websocketEnabled: boolean;
+    status: string;
+  }>;
+}
+
+export const fetchLiveComposeProxyStatus = (token: string | null) =>
+  apiJsonRequest<LiveComposeProxyStatusResponse>('/api/compose-proxy-tls/status', token, {
+    errorFallback: 'Reverse-Proxy- & Auto-TLS-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveComposeProxyAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/compose-proxy-tls/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Reverse-Proxy-Aktion fehlgeschlagen.',
+  });
+
+export interface LiveDualNasFailoverStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  config: {
+    role: 'primary' | 'standby';
+    vipCidr: string;
+    peerHost: string;
+    quorumWitness: 'qdevice-lan' | 'wireguard-arbiter' | 'two-node-fencing';
+    rpoMinutes: number;
+    autoFenceSplitBrain: boolean;
+    syncState: string;
+    lastDrDrillIso: string;
+    lastDrResult: string;
+  };
+  drills: Array<{
+    id: string;
+    executedAtIso: string;
+    mode: string;
+    switchoverSec: number;
+    quorumVotes: string;
+    status: string;
+  }>;
+}
+
+export const fetchLiveDualNasFailoverStatus = (token: string | null) =>
+  apiJsonRequest<LiveDualNasFailoverStatusResponse>('/api/dual-nas-failover/status', token, {
+    errorFallback: 'Dual-NAS-Failover-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveDualNasFailoverAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/dual-nas-failover/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Dual-NAS-Failover-Aktion fehlgeschlagen.',
+  });
+
+export interface LiveWebhookRouterStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  channels: Array<{
+    id: string;
+    name: string;
+    provider: 'ntfy' | 'matrix' | 'telegram' | 'webhook' | 'email';
+    target: string;
+    minSeverity: 'info' | 'warn' | 'critical';
+    categories: string[];
+    quietHoursRespect: boolean;
+    enabled: boolean;
+  }>;
+  deliveries: Array<{
+    id: string;
+    channelId: string;
+    channelName: string;
+    provider: string;
+    severity: string;
+    sentAtIso: string;
+    status: string;
+  }>;
+}
+
+export const fetchLiveWebhookRouterStatus = (token: string | null) =>
+  apiJsonRequest<LiveWebhookRouterStatusResponse>('/api/webhook-notify-router/status', token, {
+    errorFallback: 'Webhook-Router-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveWebhookRouterAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/webhook-notify-router/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Webhook-Router-Aktion fehlgeschlagen.',
+  });
+
+// =========================================================================
+// v3.22.0 "Polusa Enanto" (Steinschmätzer) — Live Host API Clients
+// =========================================================================
+
+export interface LiveSecurityHardeningStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  score: number;
+  openPorts: Array<{ port: number; service: string; scope: string; hardened: boolean }>;
+  controls: Array<{ id: string; label: string; category: string; enabled: boolean; weight: number }>;
+  bans: Array<{ ip: string; jail: string; hits: number; bannedAtIso: string; reason: string }>;
+}
+
+export const fetchLiveSecurityHardeningStatus = (token: string | null) =>
+  apiJsonRequest<LiveSecurityHardeningStatusResponse>('/api/security-hardening-guard/status', token, {
+    errorFallback: 'Sicherheits-Härtungs-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveSecurityHardeningAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/security-hardening-guard/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Sicherheits-Härtungs-Aktion fehlgeschlagen.',
+  });
+
+export interface LiveAirGapVaultStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  rule32110: { copies: number; mediaTypes: number; offsiteCopies: number; airGappedCopies: number; zeroErrors: boolean };
+  vaults: Array<{
+    id: string;
+    label: string;
+    mountPath: string;
+    encryptedLuks2: boolean;
+    offsiteLocation: string;
+    lastSyncIso: string;
+    lastVerifyStatus: string;
+    retentionDays: number;
+    offlineAirGapped: boolean;
+  }>;
+  verifications: Array<{ id: string; vaultId: string; label: string; verifiedAtIso: string; checksumErrors: number; status: string }>;
+}
+
+export const fetchLiveAirGapVaultStatus = (token: string | null) =>
+  apiJsonRequest<LiveAirGapVaultStatusResponse>('/api/airgap-backup-vault/status', token, {
+    errorFallback: 'Air-Gap-USB-Tresor-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveAirGapVaultAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/airgap-backup-vault/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Air-Gap-USB-Tresor-Aktion fehlgeschlagen.',
+  });
+
+export interface LiveDiskMigrationStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  activePlan: {
+    poolName: string;
+    oldDevice: string;
+    newDevice: string;
+    estimatedResilverHours: number;
+    badblocksPrecheck: boolean;
+    status: string;
+  };
+  migrations: Array<{
+    id: string;
+    sourceVendor: 'synology' | 'qnap' | 'truenas' | 'linux';
+    sourceHost: string;
+    targetPath: string;
+    protocol: 'rsync-ssh' | 'zfs-send';
+    estimatedGb: number;
+    status: string;
+  }>;
+}
+
+export const fetchLiveDiskMigrationStatus = (token: string | null) =>
+  apiJsonRequest<LiveDiskMigrationStatusResponse>('/api/disk-migration-wizard/status', token, {
+    errorFallback: 'Festplattentausch- & Migrations-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveDiskMigrationAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/disk-migration-wizard/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Festplattentausch- & Migrations-Aktion fehlgeschlagen.',
+  });
+
+export interface LivePerfBottleneckStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  profile: {
+    mtu: number;
+    smbMultichannel: boolean;
+    zfsPrefetch: boolean;
+    containerMemGuardPct: number;
+  };
+  probes: Array<{ id: string; domain: string; valueLabel: string; thresholdLabel: string; status: 'ok' | 'warn' | 'info'; hint: string }>;
+}
+
+export const fetchLivePerfBottleneckStatus = (token: string | null) =>
+  apiJsonRequest<LivePerfBottleneckStatusResponse>('/api/live-perf-bottleneck/status', token, {
+    errorFallback: 'Performance- & Engpass-Status konnte nicht geladen werden.',
+  });
+
+export const runLivePerfBottleneckAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/live-perf-bottleneck/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Performance- & Engpass-Aktion fehlgeschlagen.',
+  });
+
+export interface LiveLocalMediaOcrStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  lastRunIso: string;
+  rules: Array<{
+    id: string;
+    name: string;
+    mode: 'photo-dedupe' | 'raw-preview' | 'paperless-ocr' | 'media-healthcheck';
+    watchPath: string;
+    schedule: string;
+    processedCount: number;
+    savedGb: number;
+    enabled: boolean;
+  }>;
+}
+
+export const fetchLiveLocalMediaOcrStatus = (token: string | null) =>
+  apiJsonRequest<LiveLocalMediaOcrStatusResponse>('/api/local-media-ocr/status', token, {
+    errorFallback: 'Medien- & OCR-Pipeline-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveLocalMediaOcrAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/local-media-ocr/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Medien- & OCR-Pipeline-Aktion fehlgeschlagen.',
+  });
+
+// ============================================================================
+// v3.23.0 Arktika Pluvio: 5 Live Host Studio Clients
+// ============================================================================
+export interface LiveZfsTpmKeyEscrowStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  tpmPresent: boolean;
+  clevisActive: boolean;
+  datasets: Array<{
+    dataset: string;
+    cipher: string;
+    unlockMode: 'tpm2+passphrase' | 'tang-clevis' | 'yubikey-fido2' | 'passphrase-only';
+    pcrBank: number[];
+    keyLoaded: boolean;
+    escrowVerified: boolean;
+    lastRotatedIso: string;
+  }>;
+}
+
+export const fetchLiveZfsTpmKeyEscrowStatus = (token: string | null) =>
+  apiJsonRequest<LiveZfsTpmKeyEscrowStatusResponse>('/api/zfs-tpm-keyescrow/status', token, {
+    errorFallback: 'ZFS-Verschlüsselungs- & TPM2-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveZfsTpmKeyEscrowAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/zfs-tpm-keyescrow/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'ZFS-TPM2-Key-Escrow-Aktion fehlgeschlagen.',
+  });
+
+export interface LiveClientBackupHubStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  clients: Array<{
+    id: string;
+    name: string;
+    protocol: 'timemachine' | 'borg' | 'restic';
+    repoPath: string;
+    quotaGb: number;
+    usedGb: number;
+    encrypted: boolean;
+    lastSuccessIso: string;
+    status: 'ok' | 'warn';
+  }>;
+}
+
+export const fetchLiveClientBackupHubStatus = (token: string | null) =>
+  apiJsonRequest<LiveClientBackupHubStatusResponse>('/api/client-backup-hub/status', token, {
+    errorFallback: 'Client-Backup-Zentrale konnte nicht geladen werden.',
+  });
+
+export const runLiveClientBackupHubAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/client-backup-hub/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Client-Backup-Aktion fehlgeschlagen.',
+  });
+
+export interface LiveLanDnsAdblockStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  resolver: string;
+  dotUpstream: string;
+  blockedPct24h: number;
+  queries24h: number;
+  blocklists: Array<{ id: string; name: string; entries: number; enabled: boolean }>;
+  records: Array<{ hostname: string; ipv4: string; type: string; splitHorizon: boolean }>;
+  leases: Array<{ hostname: string; ipv4: string; mac: string; staticLease: boolean }>;
+}
+
+export const fetchLiveLanDnsAdblockStatus = (token: string | null) =>
+  apiJsonRequest<LiveLanDnsAdblockStatusResponse>('/api/lan-dns-adblock/status', token, {
+    errorFallback: 'Heimnetz-DNS- & Ad-Blocker-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveLanDnsAdblockAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/lan-dns-adblock/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Heimnetz-DNS-Aktion fehlgeschlagen.',
+  });
+
+export interface LiveLocalRegistryMirrorStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  mirrors: Array<{
+    id: string;
+    name: string;
+    kind: 'oci-registry' | 'pacman-cache' | 'git-mirror';
+    upstreamUrl: string;
+    localEndpoint: string;
+    cacheQuotaGb: number;
+    usedGb: number;
+    hitRatioPct: number;
+    lastSyncIso: string;
+  }>;
+}
+
+export const fetchLiveLocalRegistryMirrorStatus = (token: string | null) =>
+  apiJsonRequest<LiveLocalRegistryMirrorStatusResponse>('/api/local-registry-mirror/status', token, {
+    errorFallback: 'OCI-Registry- & Pacman-Cache-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveLocalRegistryMirrorAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/local-registry-mirror/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'OCI-Registry-/Mirror-Aktion fehlgeschlagen.',
+  });
+
+export interface LiveKvmCloudInitSandboxStatusResponse {
+  ok: boolean;
+  version: string;
+  codename: string;
+  hostname: string;
+  checkedAt: string;
+  sandboxes: Array<{
+    id: string;
+    name: string;
+    template: 'arch-minimal' | 'debian-12' | 'ubuntu-2404-lts' | 'alpine-edge';
+    vcpus: number;
+    ramMb: number;
+    vlanId: number;
+    snapshotBase: string;
+    isolatedNetwork: boolean;
+    state: 'running' | 'paused';
+    createdAtIso: string;
+  }>;
+}
+
+export const fetchLiveKvmCloudInitSandboxStatus = (token: string | null) =>
+  apiJsonRequest<LiveKvmCloudInitSandboxStatusResponse>('/api/kvm-cloudinit-sandbox/status', token, {
+    errorFallback: 'KVM-Cloud-Init-Sandbox-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveKvmCloudInitSandboxAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/kvm-cloudinit-sandbox/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'KVM-Sandbox-Aktion fehlgeschlagen.',
+  });
+
+// ============================================================================
+// v3.24.0 Glacia Kalcario: 4 Live Host Studio Clients
+// ============================================================================
+export const fetchLivePxeBaremetalStatus = (token: string | null) =>
+  apiJsonRequest<Record<string, unknown>>('/api/pxe-baremetal/status', token, {
+    errorFallback: 'Bare-Metal-PXE-, Secure-Boot- & Burn-In-Status konnte nicht geladen werden.',
+  });
+
+export const runLivePxeBaremetalAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/pxe-baremetal/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Bare-Metal-PXE-/Burn-In-Aktion fehlgeschlagen.',
+  });
+
+export const fetchLiveNvrFrigateStatus = (token: string | null) =>
+  apiJsonRequest<Record<string, unknown>>('/api/nvr-frigate/status', token, {
+    errorFallback: 'NVR- & Frigate-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveNvrFrigateAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/nvr-frigate/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'NVR-/Frigate-Aktion fehlgeschlagen.',
+  });
+
+export const fetchLiveSmarthomeGatewayStatus = (token: string | null) =>
+  apiJsonRequest<Record<string, unknown>>('/api/smarthome-gateway/status', token, {
+    errorFallback: 'Smart-Home-Gateway-Status konnte nicht geladen werden.',
+  });
+
+export const runLiveSmarthomeGatewayAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/smarthome-gateway/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Smart-Home-Gateway-Aktion fehlgeschlagen.',
+  });
+
+export const fetchLiveEdgeAiConsoleStatus = (token: string | null) =>
+  apiJsonRequest<Record<string, unknown>>('/api/edge-ai-console/status', token, {
+    errorFallback: 'Lokale Edge-KI-Konsole konnte nicht geladen werden.',
+  });
+
+export const runLiveEdgeAiConsoleAction = (token: string | null, body: Record<string, unknown>) =>
+  apiJsonRequest<Record<string, unknown>>('/api/edge-ai-console/action', token, {
+    method: 'POST',
+    body,
+    errorFallback: 'Edge-KI-Aktion fehlgeschlagen.',
+  });
+
+
+
 
 
 

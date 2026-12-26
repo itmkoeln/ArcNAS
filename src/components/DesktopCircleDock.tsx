@@ -9,6 +9,7 @@ import {
   ChevronRight,
   Columns2,
   Compass,
+  CornerUpRight,
   Cpu,
   Disc,
   FileCheck2,
@@ -41,6 +42,8 @@ import {
 } from 'lucide-react';
 import type { NasState } from '../types/nas';
 import {
+  CIRCLE_DOCK_DEFAULT_X_PCT,
+  CIRCLE_DOCK_DEFAULT_Y_PCT,
   CIRCLE_DOCK_SUBRINGS,
   clampDockCoord,
   computeCircleDockHudMetrics,
@@ -204,14 +207,14 @@ export const DesktopCircleDock: React.FC<DesktopCircleDockProps> = ({
       }
       const nextXPct = clampDockCoord(
         origin.origXPct + (dx / Math.max(320, window.innerWidth)) * 100,
-        14,
-        86,
+        12,
+        90,
         origin.origXPct
       );
       const nextYPct = clampDockCoord(
         origin.origYPct + (dy / Math.max(320, window.innerHeight)) * 100,
-        18,
-        82,
+        16,
+        84,
         origin.origYPct
       );
       onChangeState({
@@ -327,8 +330,8 @@ export const DesktopCircleDock: React.FC<DesktopCircleDockProps> = ({
       <div
         data-circle-dock="collapsed"
         style={{
-          left: `${dockState.xPct}%`,
-          top: `${dockState.yPct}%`,
+          left: `clamp(148px, ${dockState.xPct}%, calc(100vw - 156px))`,
+          top: `clamp(72px, ${dockState.yPct}%, calc(100vh - 34px))`,
           transform: 'translate(-50%, -50%)',
         }}
         onPointerDown={handleHubPointerDown}
@@ -387,8 +390,8 @@ export const DesktopCircleDock: React.FC<DesktopCircleDockProps> = ({
       onWheel={handleWheel}
       onKeyDown={handleKeyDown}
       style={{
-        left: `${dockState.xPct}%`,
-        top: `${dockState.yPct}%`,
+        left: `clamp(192px, ${dockState.xPct}%, calc(100vw - 196px))`,
+        top: `clamp(244px, ${dockState.yPct}%, calc(100vh - 208px))`,
         transform: 'translate(-50%, -50%)',
       }}
       className="fixed z-30 select-none focus:outline-none"
@@ -517,7 +520,12 @@ export const DesktopCircleDock: React.FC<DesktopCircleDockProps> = ({
           <div
             onPointerDown={handleHubPointerDown}
             onDoubleClick={() =>
-              onChangeState({ ...dockState, xPct: 72, yPct: 52, rotationDeg: 0 })
+              onChangeState({
+                ...dockState,
+                xPct: CIRCLE_DOCK_DEFAULT_X_PCT,
+                yPct: CIRCLE_DOCK_DEFAULT_Y_PCT,
+                rotationDeg: 0,
+              })
             }
             title="Ziehen zum Verschieben · Doppelklick zentriert · Mausrad dreht den Ring"
             className={`relative z-10 w-[144px] h-[144px] rounded-full border shadow-[0_14px_38px_rgba(0,0,0,0.35)] flex flex-col items-center justify-center text-center px-3 touch-none transition-colors ${
@@ -768,6 +776,27 @@ export const DesktopCircleDock: React.FC<DesktopCircleDockProps> = ({
               <RefreshCw className="w-3 h-3" />
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={() =>
+              onChangeState({
+                ...dockState,
+                xPct: CIRCLE_DOCK_DEFAULT_X_PCT,
+                yPct: CIRCLE_DOCK_DEFAULT_Y_PCT,
+                rotationDeg: 0,
+              })
+            }
+            aria-label="Circle Dock oben rechts andocken"
+            title="Oben rechts andocken (Standardposition)"
+            className={`p-1.5 rounded-full transition-colors ${
+              isObsidian
+                ? 'text-zinc-300 hover:bg-white/10'
+                : 'text-slate-700 dark:text-zinc-300 hover:bg-black/8 dark:hover:bg-white/10'
+            }`}
+          >
+            <CornerUpRight className="w-3.5 h-3.5" />
+          </button>
 
           <button
             type="button"

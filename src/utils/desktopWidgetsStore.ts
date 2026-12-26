@@ -35,11 +35,13 @@ export const DEFAULT_PINNED_SPLIT_TABS: NavSectionId[] = [
 ];
 
 export const DEFAULT_DESKTOP_WIDGETS: DesktopWidgetPlacement[] = [
-  { id: 'storage-health', xPct: 3, yPct: 10, visible: true, compact: false },
-  { id: 'power-thermals', xPct: 3, yPct: 34, visible: true, compact: false },
-  { id: 'ops-ingress', xPct: 3, yPct: 58, visible: true, compact: false },
-  { id: 'systemd-pulse', xPct: 24, yPct: 10, visible: true, compact: true },
+  { id: 'storage-health', xPct: 2, yPct: 10, visible: true, compact: false },
+  { id: 'systemd-pulse', xPct: 40, yPct: 10, visible: true, compact: false },
+  { id: 'power-thermals', xPct: 2, yPct: 38, visible: true, compact: false },
+  { id: 'ops-ingress', xPct: 40, yPct: 38, visible: true, compact: false },
 ];
+
+const DESKTOP_WIDGETS_GRID_MIGRATION_KEY = 'arctis_desktop_widgets_grid_v322_migrated';
 
 export function createDefaultDesktopWidgetsState(): DesktopWidgetsStoreState {
   return {
@@ -91,7 +93,33 @@ export function loadDesktopWidgetsLocal(): DesktopWidgetsStoreState {
   try {
     const raw = window.localStorage.getItem(DESKTOP_WIDGETS_STORAGE_KEY);
     if (!raw) return createDefaultDesktopWidgetsState();
-    return sanitizeDesktopWidgetsState(JSON.parse(raw) as Partial<DesktopWidgetsStoreState>);
+    const sanitized = sanitizeDesktopWidgetsState(JSON.parse(raw) as Partial<DesktopWidgetsStoreState>);
+    const migrated = window.localStorage.getItem(DESKTOP_WIDGETS_GRID_MIGRATION_KEY) === '1';
+    if (!migrated) {
+      window.localStorage.setItem(DESKTOP_WIDGETS_GRID_MIGRATION_KEY, '1');
+      const ops = sanitized.widgets.find((w) => w.id === 'ops-ingress');
+      const pwr = sanitized.widgets.find((w) => w.id === 'power-thermals');
+      const isLegacyStack =
+        ops &&
+        pwr &&
+        Math.abs(ops.xPct - 2) <= 2 &&
+        Math.abs(ops.yPct - 62) <= 4 &&
+        Math.abs(pwr.xPct - 2) <= 2 &&
+        Math.abs(pwr.yPct - 36) <= 4;
+      if (isLegacyStack) {
+        const next: DesktopWidgetsStoreState = {
+          ...sanitized,
+          widgets: DEFAULT_DESKTOP_WIDGETS.map((def) => {
+            const existing = sanitized.widgets.find((w) => w.id === def.id);
+            return { ...def, visible: existing ? existing.visible : true };
+          }),
+          updatedAtIso: new Date().toISOString(),
+        };
+        saveDesktopWidgetsLocal(next);
+        return next;
+      }
+    }
+    return sanitized;
   } catch {
     return createDefaultDesktopWidgetsState();
   }

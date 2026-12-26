@@ -56,6 +56,9 @@ import {
   Focus,
   Columns2,
   ArrowLeftRight,
+  ChevronDown,
+  ChevronUp,
+  Keyboard,
 } from 'lucide-react';
 import { PWAInstallButton } from './PWAInstallButton';
 import { GlobalJobDrawer } from './GlobalJobDrawer';
@@ -156,12 +159,87 @@ const FamilyQuotaSharesModal = lazy(() =>
 const GlobalActivityTimelineModal = lazy(() =>
   import('./GlobalActivityTimelineModal').then((m) => ({ default: m.GlobalActivityTimelineModal }))
 );
+const CapacityRaidPlannerModal = lazy(() =>
+  import('./CapacityRaidPlannerModal').then((m) => ({ default: m.CapacityRaidPlannerModal }))
+);
+const GpuPassthroughStudioModal = lazy(() =>
+  import('./GpuPassthroughStudioModal').then((m) => ({ default: m.GpuPassthroughStudioModal }))
+);
+const ComposeProxyTlsModal = lazy(() =>
+  import('./ComposeProxyTlsModal').then((m) => ({ default: m.ComposeProxyTlsModal }))
+);
+const DualNasFailoverModal = lazy(() =>
+  import('./DualNasFailoverModal').then((m) => ({ default: m.DualNasFailoverModal }))
+);
+const WebhookNotifyRouterModal = lazy(() =>
+  import('./WebhookNotifyRouterModal').then((m) => ({ default: m.WebhookNotifyRouterModal }))
+);
+const SecurityHardeningGuardModal = lazy(() =>
+  import('./SecurityHardeningGuardModal').then((m) => ({ default: m.SecurityHardeningGuardModal }))
+);
+const AirGapBackupVaultModal = lazy(() =>
+  import('./AirGapBackupVaultModal').then((m) => ({ default: m.AirGapBackupVaultModal }))
+);
+const DiskMigrationWizardModal = lazy(() =>
+  import('./DiskMigrationWizardModal').then((m) => ({ default: m.DiskMigrationWizardModal }))
+);
+const LivePerfBottleneckModal = lazy(() =>
+  import('./LivePerfBottleneckModal').then((m) => ({ default: m.LivePerfBottleneckModal }))
+);
+const LocalMediaOcrPipelineModal = lazy(() =>
+  import('./LocalMediaOcrPipelineModal').then((m) => ({ default: m.LocalMediaOcrPipelineModal }))
+);
+const ZfsTpmKeyEscrowModal = lazy(() =>
+  import('./ZfsTpmKeyEscrowModal').then((m) => ({ default: m.ZfsTpmKeyEscrowModal }))
+);
+const ClientBackupHubModal = lazy(() =>
+  import('./ClientBackupHubModal').then((m) => ({ default: m.ClientBackupHubModal }))
+);
+const LanDnsAdblockModal = lazy(() =>
+  import('./LanDnsAdblockModal').then((m) => ({ default: m.LanDnsAdblockModal }))
+);
+const LocalRegistryMirrorModal = lazy(() =>
+  import('./LocalRegistryMirrorModal').then((m) => ({ default: m.LocalRegistryMirrorModal }))
+);
+const KvmCloudInitSandboxModal = lazy(() =>
+  import('./KvmCloudInitSandboxModal').then((m) => ({ default: m.KvmCloudInitSandboxModal }))
+);
+const PxeBaremetalBurninModal = lazy(() =>
+  import('./PxeBaremetalBurninModal').then((m) => ({ default: m.PxeBaremetalBurninModal }))
+);
+const NvrFrigateStudioModal = lazy(() =>
+  import('./NvrFrigateStudioModal').then((m) => ({ default: m.NvrFrigateStudioModal }))
+);
+const SmarthomeGatewayModal = lazy(() =>
+  import('./SmarthomeGatewayModal').then((m) => ({ default: m.SmarthomeGatewayModal }))
+);
+const EdgeAiConsoleModal = lazy(() =>
+  import('./EdgeAiConsoleModal').then((m) => ({ default: m.EdgeAiConsoleModal }))
+);
+import { DesktopShortcutHudModal } from './DesktopShortcutHudModal';
+import {
+  loadWorkspaceTilingState,
+  saveWorkspaceTilingState,
+  type DesktopShortcutItem,
+  type DesktopWorkspaceTilingState,
+  type VirtualWorkspaceSlot,
+  type WindowTilingPreset,
+} from '../utils/workspaceTilingStore';
 import { DesktopGlassWidgets } from './DesktopGlassWidgets';
+import {
+  DEFAULT_DESKTOP_ICON_RAIL_POS,
+  DesktopIconRail,
+  loadDesktopIconRailPosition,
+  saveDesktopIconRailPosition,
+  type DesktopIconRailPosition,
+} from './DesktopIconRail';
 import {
   SreCommandCenterModal,
   type SreCommandCenterTab,
 } from './SreCommandCenterModal';
 import {
+  CIRCLE_DOCK_DEFAULT_X_PCT,
+  CIRCLE_DOCK_DEFAULT_Y_PCT,
   loadCircleDockState,
   recordCircleDockVisit,
   sanitizeCircleDockState,
@@ -183,6 +261,12 @@ import {
   saveDesktopWidgetsLocal,
   type DesktopWidgetsStoreState,
 } from '../utils/desktopWidgetsStore';
+import {
+  applyArctisDensityToDocument,
+  applyArctisGlassPresetToDocument,
+  getArctisGlassTokens,
+  getUnifiedChromeIconBadgeClass,
+} from '../utils/arctisUiTheme';
 import {
   ALERT_SOURCE_META,
   AlertMuteState,
@@ -659,7 +743,30 @@ export const Layout: React.FC<LayoutProps> = ({
   const [localSearchModalOpen, setLocalSearchModalOpen] = useState(false);
   const [familyQuotasModalOpen, setFamilyQuotasModalOpen] = useState(false);
   const [activityTimelineModalOpen, setActivityTimelineModalOpen] = useState(false);
-  const [splitRatio, setSplitRatio] = useState<'50-50' | '60-40' | '40-60'>('50-50');
+  const [capacityRaidModalOpen, setCapacityRaidModalOpen] = useState(false);
+  const [gpuPassthroughModalOpen, setGpuPassthroughModalOpen] = useState(false);
+  const [composeProxyModalOpen, setComposeProxyModalOpen] = useState(false);
+  const [dualNasFailoverModalOpen, setDualNasFailoverModalOpen] = useState(false);
+  const [webhookRouterModalOpen, setWebhookRouterModalOpen] = useState(false);
+  const [securityHardeningModalOpen, setSecurityHardeningModalOpen] = useState(false);
+  const [airGapVaultModalOpen, setAirGapVaultModalOpen] = useState(false);
+  const [diskMigrationModalOpen, setDiskMigrationModalOpen] = useState(false);
+  const [livePerfModalOpen, setLivePerfModalOpen] = useState(false);
+  const [localMediaOcrModalOpen, setLocalMediaOcrModalOpen] = useState(false);
+  const [zfsTpmKeyEscrowModalOpen, setZfsTpmKeyEscrowModalOpen] = useState(false);
+  const [clientBackupHubModalOpen, setClientBackupHubModalOpen] = useState(false);
+  const [lanDnsAdblockModalOpen, setLanDnsAdblockModalOpen] = useState(false);
+  const [localRegistryMirrorModalOpen, setLocalRegistryMirrorModalOpen] = useState(false);
+  const [kvmCloudInitSandboxModalOpen, setKvmCloudInitSandboxModalOpen] = useState(false);
+  const [pxeBaremetalModalOpen, setPxeBaremetalModalOpen] = useState(false);
+  const [nvrFrigateModalOpen, setNvrFrigateModalOpen] = useState(false);
+  const [smarthomeGatewayModalOpen, setSmarthomeGatewayModalOpen] = useState(false);
+  const [edgeAiConsoleModalOpen, setEdgeAiConsoleModalOpen] = useState(false);
+  const [shortcutHudOpen, setShortcutHudOpen] = useState(false);
+  const [workspaceTilingState, setWorkspaceTilingState] = useState<DesktopWorkspaceTilingState>(() =>
+    loadWorkspaceTilingState()
+  );
+  const [splitRatio, setSplitRatio] = useState<'50-50' | '65-35' | '60-40' | '40-60' | 'quad'>('50-50');
   const [workspaceProfilesState, setWorkspaceProfilesState] = useState<WorkspaceProfilesStoreState>(() =>
     loadWorkspaceProfilesLocal()
   );
@@ -674,9 +781,35 @@ export const Layout: React.FC<LayoutProps> = ({
   });
   const [circleDockLiveSynced, setCircleDockLiveSynced] = useState(false);
   const circleDockSyncTimerRef = useRef<number | null>(null);
+  const [iconRailPosition, setIconRailPosition] = useState<DesktopIconRailPosition>(() =>
+    loadDesktopIconRailPosition()
+  );
+  const [rightStatusCollapsed, setRightStatusCollapsed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.localStorage.getItem('arctis_right_status_collapsed_v1') === '1';
+  });
   const [alertMuteState, setAlertMuteState] = useState<AlertMuteState>(() => loadAlertMuteState());
   const [notifSeverityFilter, setNotifSeverityFilter] = useState<'all' | 'critical' | 'warn' | 'info'>('all');
   const [inboxInitialTab, setInboxInitialTab] = useState<'inbox' | 'mute' | 'rules'>('inbox');
+
+  const updateIconRailPosition = (next: DesktopIconRailPosition) => {
+    setIconRailPosition(next);
+    saveDesktopIconRailPosition(next);
+  };
+
+  const toggleRightStatusCollapsed = () => {
+    setRightStatusCollapsed((prev) => {
+      const next = !prev;
+      if (typeof window !== 'undefined') {
+        try {
+          window.localStorage.setItem('arctis_right_status_collapsed_v1', next ? '1' : '0');
+        } catch {
+          // ignore storage quota
+        }
+      }
+      return next;
+    });
+  };
 
   const updateCircleDockState = (next: CircleDockState) => {
     setCircleDockState(next);
@@ -900,6 +1033,26 @@ export const Layout: React.FC<LayoutProps> = ({
     const onOpenLocalSearch = () => setLocalSearchModalOpen(true);
     const onOpenFamilyQuotas = () => setFamilyQuotasModalOpen(true);
     const onOpenActivityTimeline = () => setActivityTimelineModalOpen(true);
+    const onOpenCapacityRaid = () => setCapacityRaidModalOpen(true);
+    const onOpenGpuPassthrough = () => setGpuPassthroughModalOpen(true);
+    const onOpenComposeProxy = () => setComposeProxyModalOpen(true);
+    const onOpenDualNasFailover = () => setDualNasFailoverModalOpen(true);
+    const onOpenWebhookRouter = () => setWebhookRouterModalOpen(true);
+    const onOpenSecurityHardening = () => setSecurityHardeningModalOpen(true);
+    const onOpenAirGapVault = () => setAirGapVaultModalOpen(true);
+    const onOpenDiskMigration = () => setDiskMigrationModalOpen(true);
+    const onOpenLivePerf = () => setLivePerfModalOpen(true);
+    const onOpenLocalMediaOcr = () => setLocalMediaOcrModalOpen(true);
+    const onOpenZfsTpmKeyEscrow = () => setZfsTpmKeyEscrowModalOpen(true);
+    const onOpenClientBackupHub = () => setClientBackupHubModalOpen(true);
+    const onOpenLanDnsAdblock = () => setLanDnsAdblockModalOpen(true);
+    const onOpenLocalRegistryMirror = () => setLocalRegistryMirrorModalOpen(true);
+    const onOpenKvmCloudInitSandbox = () => setKvmCloudInitSandboxModalOpen(true);
+    const onOpenPxeBaremetal = () => setPxeBaremetalModalOpen(true);
+    const onOpenNvrFrigate = () => setNvrFrigateModalOpen(true);
+    const onOpenSmarthomeGateway = () => setSmarthomeGatewayModalOpen(true);
+    const onOpenEdgeAiConsole = () => setEdgeAiConsoleModalOpen(true);
+    const onOpenShortcutHud = () => setShortcutHudOpen((prev) => !prev);
     const onToggleSplitView = () => {
       if (!onChangeSplitSection) return;
       if (splitSection) {
@@ -956,6 +1109,26 @@ export const Layout: React.FC<LayoutProps> = ({
     window.addEventListener('arctis:open-local-search', onOpenLocalSearch);
     window.addEventListener('arctis:open-family-quotas', onOpenFamilyQuotas);
     window.addEventListener('arctis:open-activity-timeline', onOpenActivityTimeline);
+    window.addEventListener('arctis:open-capacity-raid-planner', onOpenCapacityRaid);
+    window.addEventListener('arctis:open-gpu-passthrough', onOpenGpuPassthrough);
+    window.addEventListener('arctis:open-compose-proxy-tls', onOpenComposeProxy);
+    window.addEventListener('arctis:open-dual-nas-failover', onOpenDualNasFailover);
+    window.addEventListener('arctis:open-webhook-router', onOpenWebhookRouter);
+    window.addEventListener('arctis:open-security-hardening', onOpenSecurityHardening);
+    window.addEventListener('arctis:open-airgap-vault', onOpenAirGapVault);
+    window.addEventListener('arctis:open-disk-migration', onOpenDiskMigration);
+    window.addEventListener('arctis:open-live-perf', onOpenLivePerf);
+    window.addEventListener('arctis:open-local-media-ocr', onOpenLocalMediaOcr);
+    window.addEventListener('arctis:open-zfs-tpm-keyescrow', onOpenZfsTpmKeyEscrow);
+    window.addEventListener('arctis:open-client-backup-hub', onOpenClientBackupHub);
+    window.addEventListener('arctis:open-lan-dns-adblock', onOpenLanDnsAdblock);
+    window.addEventListener('arctis:open-local-registry-mirror', onOpenLocalRegistryMirror);
+    window.addEventListener('arctis:open-kvm-cloudinit-sandbox', onOpenKvmCloudInitSandbox);
+    window.addEventListener('arctis:open-pxe-baremetal', onOpenPxeBaremetal);
+    window.addEventListener('arctis:open-nvr-frigate', onOpenNvrFrigate);
+    window.addEventListener('arctis:open-smarthome-gateway', onOpenSmarthomeGateway);
+    window.addEventListener('arctis:open-edge-ai-console', onOpenEdgeAiConsole);
+    window.addEventListener('arctis:open-shortcut-hud', onOpenShortcutHud);
     window.addEventListener('arctis:toggle-split-view', onToggleSplitView);
     return () => {
       window.removeEventListener('arctis:open-handover-passport', onOpenPassport);
@@ -1003,9 +1176,130 @@ export const Layout: React.FC<LayoutProps> = ({
       window.removeEventListener('arctis:open-local-search', onOpenLocalSearch);
       window.removeEventListener('arctis:open-family-quotas', onOpenFamilyQuotas);
       window.removeEventListener('arctis:open-activity-timeline', onOpenActivityTimeline);
+      window.removeEventListener('arctis:open-capacity-raid-planner', onOpenCapacityRaid);
+      window.removeEventListener('arctis:open-gpu-passthrough', onOpenGpuPassthrough);
+      window.removeEventListener('arctis:open-compose-proxy-tls', onOpenComposeProxy);
+      window.removeEventListener('arctis:open-dual-nas-failover', onOpenDualNasFailover);
+      window.removeEventListener('arctis:open-webhook-router', onOpenWebhookRouter);
+      window.removeEventListener('arctis:open-security-hardening', onOpenSecurityHardening);
+      window.removeEventListener('arctis:open-airgap-vault', onOpenAirGapVault);
+      window.removeEventListener('arctis:open-disk-migration', onOpenDiskMigration);
+      window.removeEventListener('arctis:open-live-perf', onOpenLivePerf);
+      window.removeEventListener('arctis:open-local-media-ocr', onOpenLocalMediaOcr);
+      window.removeEventListener('arctis:open-zfs-tpm-keyescrow', onOpenZfsTpmKeyEscrow);
+      window.removeEventListener('arctis:open-client-backup-hub', onOpenClientBackupHub);
+      window.removeEventListener('arctis:open-lan-dns-adblock', onOpenLanDnsAdblock);
+      window.removeEventListener('arctis:open-local-registry-mirror', onOpenLocalRegistryMirror);
+      window.removeEventListener('arctis:open-kvm-cloudinit-sandbox', onOpenKvmCloudInitSandbox);
+      window.removeEventListener('arctis:open-pxe-baremetal', onOpenPxeBaremetal);
+      window.removeEventListener('arctis:open-nvr-frigate', onOpenNvrFrigate);
+      window.removeEventListener('arctis:open-smarthome-gateway', onOpenSmarthomeGateway);
+      window.removeEventListener('arctis:open-edge-ai-console', onOpenEdgeAiConsole);
+      window.removeEventListener('arctis:open-shortcut-hud', onOpenShortcutHud);
       window.removeEventListener('arctis:toggle-split-view', onToggleSplitView);
     };
   }, [activeSection, splitSection, onChangeSplitSection]);
+
+  const handleSelectVirtualWorkspace = (wsId: VirtualWorkspaceSlot['id']) => {
+    const target = workspaceTilingState.workspaces.find((w) => w.id === wsId);
+    if (!target) return;
+    const nextState: DesktopWorkspaceTilingState = {
+      ...workspaceTilingState,
+      activeWorkspaceId: wsId,
+    };
+    setWorkspaceTilingState(nextState);
+    saveWorkspaceTilingState(nextState);
+    if (target.activeAppId) {
+      onSelectSection(target.activeAppId);
+      setWindowState('maximized');
+    } else {
+      setWindowState('desktop');
+    }
+    if (onChangeSplitSection) {
+      if (target.tilingPreset === 'full') {
+        onChangeSplitSection(null);
+      } else {
+        onChangeSplitSection(target.secondaryAppId || (target.activeAppId === 'storage' ? 'smartctl' : 'storage'));
+        setSplitRatio(
+          target.tilingPreset === 'split-65'
+            ? '65-35'
+            : target.tilingPreset === 'quad'
+            ? 'quad'
+            : '50-50'
+        );
+      }
+    }
+    onNotify?.(`Arbeitsbereich gewechselt: ${target.label} (${target.tilingPreset})`);
+  };
+
+  const handleApplyWindowTilingPreset = (preset: WindowTilingPreset) => {
+    const nextWorkspaces = workspaceTilingState.workspaces.map((ws) =>
+      ws.id === workspaceTilingState.activeWorkspaceId ? { ...ws, tilingPreset: preset } : ws
+    );
+    const nextState: DesktopWorkspaceTilingState = {
+      ...workspaceTilingState,
+      workspaces: nextWorkspaces,
+    };
+    setWorkspaceTilingState(nextState);
+    saveWorkspaceTilingState(nextState);
+    if (preset === 'full') {
+      onChangeSplitSection?.(null);
+      setSplitRatio('50-50');
+    } else {
+      setWindowState('maximized');
+      if (!splitSection && onChangeSplitSection) {
+        onChangeSplitSection(activeSection === 'storage' ? 'smartctl' : 'storage');
+      }
+      setSplitRatio(preset === 'split-65' ? '65-35' : preset === 'quad' ? 'quad' : '50-50');
+    }
+  };
+
+  const handleRunDesktopShortcut = (item: DesktopShortcutItem) => {
+    if (item.actionType === 'command-palette') {
+      setSearchOpen(true);
+    } else if (item.actionType === 'workspace') {
+      handleSelectVirtualWorkspace(item.actionValue as VirtualWorkspaceSlot['id']);
+    } else if (item.actionType === 'tiling') {
+      handleApplyWindowTilingPreset(item.actionValue as WindowTilingPreset);
+    } else if (item.actionType === 'event') {
+      window.dispatchEvent(new CustomEvent(item.actionValue));
+    }
+  };
+
+  useEffect(() => {
+    const onGlobalKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const inInput =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+      if (e.key === 'Escape' && shortcutHudOpen) {
+        setShortcutHudOpen(false);
+        return;
+      }
+      if (inInput) return;
+      if (e.key === '?' || (e.altKey && e.key.toLowerCase() === 'k')) {
+        e.preventDefault();
+        setShortcutHudOpen((prev) => !prev);
+      } else if (e.altKey && ['1', '2', '3', '4'].includes(e.key)) {
+        e.preventDefault();
+        handleSelectVirtualWorkspace(`ws-${e.key}` as VirtualWorkspaceSlot['id']);
+      } else if (e.altKey && e.key.toLowerCase() === 'm') {
+        e.preventDefault();
+        handleApplyWindowTilingPreset('full');
+      } else if (e.altKey && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        handleApplyWindowTilingPreset('split-65');
+      } else if (e.altKey && e.key.toLowerCase() === 'q') {
+        e.preventDefault();
+        handleApplyWindowTilingPreset('quad');
+      }
+    };
+    window.addEventListener('keydown', onGlobalKeyDown);
+    return () => window.removeEventListener('keydown', onGlobalKeyDown);
+  }, [shortcutHudOpen, workspaceTilingState, activeSection, splitSection]);
 
   const handleUpdateAlertMuteState = (next: AlertMuteState) => {
     setAlertMuteState(next);
@@ -1113,7 +1407,7 @@ export const Layout: React.FC<LayoutProps> = ({
   };
 
   useEffect(() => {
-    document.documentElement.classList.toggle('arctis-compact', compactMode);
+    applyArctisDensityToDocument(compactMode);
     try {
       window.localStorage.setItem('arctis_ui_density', compactMode ? 'compact' : 'comfortable');
     } catch {
@@ -1121,6 +1415,10 @@ export const Layout: React.FC<LayoutProps> = ({
     }
     persistPrefsToHost({ pinnedFavorites, compactMode, viewRole });
   }, [compactMode]);
+
+  useEffect(() => {
+    applyArctisGlassPresetToDocument(circleDockState.glassPreset);
+  }, [circleDockState.glassPreset]);
 
   useEffect(() => {
     try {
@@ -1657,6 +1955,66 @@ export const Layout: React.FC<LayoutProps> = ({
     } else if (entry.specialAction === 'open_activity_timeline') {
       closeAllPopovers();
       setActivityTimelineModalOpen(true);
+    } else if (entry.specialAction === 'open_capacity_raid_planner') {
+      closeAllPopovers();
+      setCapacityRaidModalOpen(true);
+    } else if (entry.specialAction === 'open_gpu_passthrough') {
+      closeAllPopovers();
+      setGpuPassthroughModalOpen(true);
+    } else if (entry.specialAction === 'open_compose_proxy_tls') {
+      closeAllPopovers();
+      setComposeProxyModalOpen(true);
+    } else if (entry.specialAction === 'open_dual_nas_failover') {
+      closeAllPopovers();
+      setDualNasFailoverModalOpen(true);
+    } else if (entry.specialAction === 'open_webhook_router') {
+      closeAllPopovers();
+      setWebhookRouterModalOpen(true);
+    } else if (entry.specialAction === 'open_security_hardening') {
+      closeAllPopovers();
+      setSecurityHardeningModalOpen(true);
+    } else if (entry.specialAction === 'open_airgap_vault') {
+      closeAllPopovers();
+      setAirGapVaultModalOpen(true);
+    } else if (entry.specialAction === 'open_disk_migration') {
+      closeAllPopovers();
+      setDiskMigrationModalOpen(true);
+    } else if (entry.specialAction === 'open_live_perf') {
+      closeAllPopovers();
+      setLivePerfModalOpen(true);
+    } else if (entry.specialAction === 'open_local_media_ocr') {
+      closeAllPopovers();
+      setLocalMediaOcrModalOpen(true);
+    } else if (entry.specialAction === 'open_zfs_tpm_keyescrow') {
+      closeAllPopovers();
+      setZfsTpmKeyEscrowModalOpen(true);
+    } else if (entry.specialAction === 'open_client_backup_hub') {
+      closeAllPopovers();
+      setClientBackupHubModalOpen(true);
+    } else if (entry.specialAction === 'open_lan_dns_adblock') {
+      closeAllPopovers();
+      setLanDnsAdblockModalOpen(true);
+    } else if (entry.specialAction === 'open_local_registry_mirror') {
+      closeAllPopovers();
+      setLocalRegistryMirrorModalOpen(true);
+    } else if (entry.specialAction === 'open_kvm_cloudinit_sandbox') {
+      closeAllPopovers();
+      setKvmCloudInitSandboxModalOpen(true);
+    } else if (entry.specialAction === 'open_pxe_baremetal') {
+      closeAllPopovers();
+      setPxeBaremetalModalOpen(true);
+    } else if (entry.specialAction === 'open_nvr_frigate') {
+      closeAllPopovers();
+      setNvrFrigateModalOpen(true);
+    } else if (entry.specialAction === 'open_smarthome_gateway') {
+      closeAllPopovers();
+      setSmarthomeGatewayModalOpen(true);
+    } else if (entry.specialAction === 'open_edge_ai_console') {
+      closeAllPopovers();
+      setEdgeAiConsoleModalOpen(true);
+    } else if (entry.specialAction === 'open_shortcut_hud') {
+      closeAllPopovers();
+      setShortcutHudOpen(true);
     } else if (entry.specialAction === 'toggle_split_view') {
       closeAllPopovers();
       window.dispatchEvent(new CustomEvent('arctis:toggle-split-view'));
@@ -1706,6 +2064,26 @@ export const Layout: React.FC<LayoutProps> = ({
       open_local_search: 'arctis:open-local-search',
       open_family_quotas: 'arctis:open-family-quotas',
       open_activity_timeline: 'arctis:open-activity-timeline',
+      open_capacity_raid_planner: 'arctis:open-capacity-raid-planner',
+      open_gpu_passthrough: 'arctis:open-gpu-passthrough',
+      open_compose_proxy_tls: 'arctis:open-compose-proxy-tls',
+      open_dual_nas_failover: 'arctis:open-dual-nas-failover',
+      open_webhook_router: 'arctis:open-webhook-router',
+      open_security_hardening: 'arctis:open-security-hardening',
+      open_airgap_vault: 'arctis:open-airgap-vault',
+      open_disk_migration: 'arctis:open-disk-migration',
+      open_live_perf: 'arctis:open-live-perf',
+      open_local_media_ocr: 'arctis:open-local-media-ocr',
+      open_zfs_tpm_keyescrow: 'arctis:open-zfs-tpm-keyescrow',
+      open_client_backup_hub: 'arctis:open-client-backup-hub',
+      open_lan_dns_adblock: 'arctis:open-lan-dns-adblock',
+      open_local_registry_mirror: 'arctis:open-local-registry-mirror',
+      open_kvm_cloudinit_sandbox: 'arctis:open-kvm-cloudinit-sandbox',
+      open_pxe_baremetal: 'arctis:open-pxe-baremetal',
+      open_nvr_frigate: 'arctis:open-nvr-frigate',
+      open_smarthome_gateway: 'arctis:open-smarthome-gateway',
+      open_edge_ai_console: 'arctis:open-edge-ai-console',
+      open_shortcut_hud: 'arctis:open-shortcut-hud',
       toggle_split_view: 'arctis:toggle-split-view',
     };
     const nextDock = recordCircleDockVisit(circleDockState, {
@@ -1843,13 +2221,24 @@ export const Layout: React.FC<LayoutProps> = ({
   };
 
   const showFloatingWidgets = windowState === 'desktop' || widgetsOpen;
+  const uiGlass = getArctisGlassTokens(circleDockState.glassPreset);
+  const chromeIconBadge = getUnifiedChromeIconBadgeClass(circleDockState.glassPreset, false);
+  const chromeIconBadgeActive = getUnifiedChromeIconBadgeClass(circleDockState.glassPreset, true);
 
   return (
-    <div className="h-screen w-screen overflow-hidden flex flex-col dsm-desktop-bg text-slate-900 dark:text-[#F4F6F9] relative select-none">
+    <div
+      data-arctis-app-shell
+      data-arctis-glass={circleDockState.glassPreset}
+      data-arctis-density={compactMode ? 'compact' : 'standard'}
+      className="h-screen w-screen overflow-hidden flex flex-col dsm-desktop-bg text-slate-900 dark:text-[#F4F6F9] relative select-none"
+    >
       {/* ================================================================= */}
-      {/* SYNOLOGY DSM 7 STYLE TOP TASKBAR (44px)                           */}
+      {/* UNIFIED ARCTISOS GLASS TOP TASKBAR (44px, synced to Glass Preset) */}
       {/* ================================================================= */}
-      <header className="h-11 px-2.5 sm:px-3.5 bg-white/82 dark:bg-black/92 backdrop-blur-xl border-b border-slate-300/60 dark:border-white/[0.1] flex items-center justify-between gap-2 shrink-0 z-50">
+      <header
+        data-testid="arctis-top-taskbar"
+        className={`h-11 px-2.5 sm:px-3.5 border-b flex items-center justify-between gap-2 shrink-0 z-50 transition-colors ${uiGlass.bar}`}
+      >
         {/* Left Zone: Main Menu (4-tile) + Brand + Open App Taskbar Tabs */}
         <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
           <button
@@ -1863,10 +2252,8 @@ export const Layout: React.FC<LayoutProps> = ({
             }}
             title="Hauptmenü (Alle Apps)"
             aria-label="Hauptmenü öffnen"
-            className={`w-8 h-8 rounded-md inline-flex items-center justify-center transition-colors shrink-0 ${
-              mainMenuOpen
-                ? 'bg-[#0077e6] text-white'
-                : 'text-slate-700 dark:text-slate-200 hover:bg-black/[0.06] dark:hover:bg-white/[0.1]'
+            className={`w-8 h-8 rounded-lg inline-flex items-center justify-center transition-colors shrink-0 ${
+              mainMenuOpen ? uiGlass.barBtnActiveSolid : uiGlass.barBtn
             }`}
           >
             <LayoutGrid className="w-4 h-4" />
@@ -1887,14 +2274,14 @@ export const Layout: React.FC<LayoutProps> = ({
               }
             }}
             title={windowState === 'desktop' ? 'Aktives Fenster anzeigen' : 'DSM Desktop & Widgets anzeigen'}
-            className="hidden sm:flex items-center gap-2 px-2 py-1 rounded-md hover:bg-black/[0.05] dark:hover:bg-white/[0.08] shrink-0 transition-colors"
+            className={`hidden sm:flex items-center gap-2 px-2 py-1 rounded-lg shrink-0 ${uiGlass.barBtn}`}
           >
             <ArctisLogo size="sm" showWordmark />
           </button>
 
-          <span className="hidden sm:inline-block h-4 w-px bg-slate-300 dark:bg-white/[0.14] mx-1 shrink-0" />
+          <span className="hidden sm:inline-block h-4 w-px bg-slate-900/12 dark:bg-white/[0.14] mx-1 shrink-0" />
 
-          {/* Open App Tabs on Top Taskbar (authentic DSM multitasking strip) */}
+          {/* Open App Tabs on Top Taskbar (Unified Monochrome Glass Medallions + Arch Blue Focus) */}
           <div className="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0">
             {openTabs.map((tabId) => {
               const app = visibleApps.find((a) => a.id === tabId);
@@ -1910,30 +2297,32 @@ export const Layout: React.FC<LayoutProps> = ({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') launchApp(tabId);
                   }}
-                  className={`group relative h-8 px-2.5 rounded-md inline-flex items-center gap-2 text-xs transition-colors cursor-pointer shrink-0 ${
+                  className={`group relative h-8 px-2.5 rounded-lg inline-flex items-center gap-2 text-xs transition-colors cursor-pointer shrink-0 ${
                     isFocused
-                      ? 'bg-white dark:bg-white/[0.12] text-slate-950 dark:text-white font-semibold shadow-2xs border border-slate-200/80 dark:border-white/[0.12]'
-                      : 'text-slate-700 dark:text-slate-300 hover:bg-black/[0.05] dark:hover:bg-white/[0.07]'
+                      ? `${uiGlass.barBtnActiveSoft} text-slate-950 dark:text-white`
+                      : uiGlass.barBtn
                   }`}
                 >
                   <span
-                    className={`w-4 h-4 rounded-[4px] ${app.iconBg} text-white inline-flex items-center justify-center shrink-0`}
+                    className={`w-5 h-5 rounded-full inline-flex items-center justify-center shrink-0 transition-colors ${
+                      isFocused ? chromeIconBadgeActive : chromeIconBadge
+                    }`}
                   >
-                    <Icon className="w-2.5 h-2.5" />
+                    <Icon className="w-3 h-3" />
                   </span>
                   <span className="max-w-[120px] truncate whitespace-nowrap">{app.shortLabel}</span>
                   <button
                     type="button"
                     onClick={(e) => closeAppTab(tabId, e)}
                     aria-label={`${app.shortLabel} schließen`}
-                    className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-black/10 dark:hover:bg-white/15 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-opacity"
+                    className="opacity-0 group-hover:opacity-100 p-0.5 rounded-md hover:bg-black/10 dark:hover:bg-white/15 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-opacity"
                   >
                     <X className="w-3 h-3" />
                   </button>
                   {isFocused && (
                     <span
                       aria-hidden="true"
-                      className="absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-[#0077e6] dark:bg-[#4CC2FF]"
+                      className="absolute bottom-0 left-2.5 right-2.5 h-[2px] rounded-full bg-[#0067C0] dark:bg-[#4CC2FF]"
                     />
                   )}
                 </div>
@@ -2001,16 +2390,14 @@ export const Layout: React.FC<LayoutProps> = ({
           <div
             role="group"
             aria-label="Bedienmodus umschalten"
-            className="hidden sm:inline-flex items-center p-0.5 rounded-md border border-slate-200 dark:border-white/12 bg-slate-100/90 dark:bg-white/[0.06] shrink-0"
+            className={`hidden sm:inline-flex items-center p-0.5 rounded-lg shrink-0 ${uiGlass.segmentedTrack}`}
           >
             <button
               type="button"
               onClick={() => handleChangeExperienceMode('daily')}
               title="Schlanke Alltags-Ansicht mit Kern-Cockpits"
-              className={`px-2 h-7 rounded text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
-                experienceMode === 'daily'
-                  ? 'bg-white dark:bg-[#171717] text-slate-900 dark:text-white shadow-xs font-semibold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              className={`px-2 h-7 rounded-md text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                experienceMode === 'daily' ? uiGlass.segmentedActive : uiGlass.segmentedInactive
               }`}
             >
               Alltag
@@ -2019,15 +2406,82 @@ export const Layout: React.FC<LayoutProps> = ({
               type="button"
               onClick={() => handleChangeExperienceMode('expert')}
               title="Vollständiger Experten-Modus mit allen 189 Fachmodulen"
-              className={`px-2 h-7 rounded text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
-                experienceMode === 'expert'
-                  ? 'bg-white dark:bg-[#171717] text-[#0067C0] dark:text-[#4CC2FF] shadow-xs font-semibold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              className={`px-2 h-7 rounded-md text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                experienceMode === 'expert' ? uiGlass.segmentedActive : uiGlass.segmentedInactive
               }`}
             >
               Experte
             </button>
           </div>
+
+          {/* Kompakter Dichte-Schalter in der Top-Leiste (Standard | Kompakt) */}
+          <div
+            role="group"
+            data-testid="topbar-density-toggle"
+            aria-label="UI-Dichte umschalten"
+            className={`hidden md:inline-flex items-center p-0.5 rounded-lg shrink-0 ${uiGlass.segmentedTrack}`}
+          >
+            <button
+              type="button"
+              onClick={() => setCompactMode(false)}
+              aria-pressed={!compactMode}
+              title="Standard-Abstände in allen Ansichten, Listen und Modals"
+              className={`px-2 h-7 rounded-md text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                !compactMode ? uiGlass.segmentedActive : uiGlass.segmentedInactive
+              }`}
+            >
+              Standard
+            </button>
+            <button
+              type="button"
+              onClick={() => setCompactMode(true)}
+              aria-pressed={compactMode}
+              title="Kompakte Informationsdichte für Tabellen, Seitenleisten, Widgets und Modals"
+              className={`px-2 h-7 rounded-md text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                compactMode ? uiGlass.segmentedActive : uiGlass.segmentedInactive
+              }`}
+            >
+              Kompakt
+            </button>
+          </div>
+
+          {/* Virtuelle Arbeitsbereiche (1–4) & Shortcut-HUD Trigger */}
+          <div
+            role="group"
+            data-testid="topbar-workspaces-switcher"
+            aria-label="Virtuelle Arbeitsbereiche"
+            className={`hidden xl:inline-flex items-center p-0.5 rounded-lg shrink-0 ${uiGlass.segmentedTrack}`}
+          >
+            {workspaceTilingState.workspaces.map((ws) => {
+              const active = ws.id === workspaceTilingState.activeWorkspaceId;
+              return (
+                <button
+                  key={ws.id}
+                  type="button"
+                  onClick={() => handleSelectVirtualWorkspace(ws.id)}
+                  aria-pressed={active}
+                  title={`Arbeitsbereich ${ws.index}: ${ws.label} (Alt+${ws.index})`}
+                  className={`px-2 h-7 rounded-md text-[11px] font-mono tabular-nums transition-colors whitespace-nowrap shrink-0 ${
+                    active ? uiGlass.segmentedActive : uiGlass.segmentedInactive
+                  }`}
+                >
+                  {ws.index}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            data-testid="topbar-shortcut-hud-btn"
+            onClick={() => setShortcutHudOpen(true)}
+            title="Desktop-Tiling, Arbeitsbereiche & Tastenkürzel-HUD öffnen (? / Alt+K)"
+            aria-label="Tastenkürzel-HUD öffnen"
+            className={`hidden lg:inline-flex items-center gap-1 px-2 h-7 rounded-lg text-[11px] font-mono shrink-0 ${uiGlass.barBtn}`}
+          >
+            <Keyboard className="w-3.5 h-3.5" />
+            <span>?</span>
+          </button>
 
           {connectionMode === 'live-host' && isAdminAuthenticated && (
             <span
@@ -2083,15 +2537,13 @@ export const Layout: React.FC<LayoutProps> = ({
               }}
               title="Andockbare globale Live-Konsole & Job-Leiste umschalten (Strg+J)"
               aria-label="Globale Live-Konsole umschalten"
-              className={`h-8 px-2 rounded-md inline-flex items-center gap-1.5 text-xs transition-colors whitespace-nowrap shrink-0 ${
-                globalConsoleOpen
-                  ? 'bg-[#0077e6] text-white font-semibold'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-black/[0.06] dark:hover:bg-white/[0.1]'
+              className={`h-8 px-2 rounded-lg inline-flex items-center gap-1.5 text-xs transition-colors whitespace-nowrap shrink-0 ${
+                globalConsoleOpen ? uiGlass.barBtnActiveSolid : uiGlass.barBtn
               }`}
             >
               <Terminal
                 className={`w-3.5 h-3.5 ${
-                  globalConsoleOpen ? 'text-white' : 'text-[#0077e6] dark:text-[#4CC2FF]'
+                  globalConsoleOpen ? 'text-white' : 'text-[#0067C0] dark:text-[#4CC2FF]'
                 }`}
               />
               <span className="hidden xl:inline">Konsole</span>
@@ -2113,15 +2565,13 @@ export const Layout: React.FC<LayoutProps> = ({
                   : 'Kompakte Smartphone-Notfallkonsole für Pools, Dienste, Incidents & Reboot öffnen'
               }
               aria-label="Mobile Notfallkonsole umschalten"
-              className={`h-8 px-2 rounded-md inline-flex items-center gap-1.5 text-xs transition-colors whitespace-nowrap shrink-0 ${
-                mobileConsoleOpen
-                  ? 'bg-[#0077e6] text-white font-semibold'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-black/[0.06] dark:hover:bg-white/[0.1]'
+              className={`h-8 px-2 rounded-lg inline-flex items-center gap-1.5 text-xs transition-colors whitespace-nowrap shrink-0 ${
+                mobileConsoleOpen ? uiGlass.barBtnActiveSolid : uiGlass.barBtn
               }`}
             >
               <Smartphone
                 className={`w-3.5 h-3.5 ${
-                  mobileConsoleOpen ? 'text-white' : 'text-[#0077e6] dark:text-[#4CC2FF]'
+                  mobileConsoleOpen ? 'text-white' : 'text-[#0067C0] dark:text-[#4CC2FF]'
                 }`}
               />
               <span className="hidden xl:inline">
@@ -2138,12 +2588,12 @@ export const Layout: React.FC<LayoutProps> = ({
             }}
             title={`Über ArctisOS v${ARCTIS_CURRENT_VERSION} · ${ARCTIS_TOTAL_FEATURES} Features · Lizenzen & Verlauf`}
             aria-label="Über ArctisOS öffnen"
-            className="h-8 px-2 rounded-md inline-flex items-center gap-1.5 text-[11px] font-mono tabular-nums text-slate-700 dark:text-slate-200 hover:bg-black/[0.06] dark:hover:bg-white/[0.1] transition-colors whitespace-nowrap shrink-0"
+            className={`h-8 px-2 rounded-lg inline-flex items-center gap-1.5 text-[11px] font-mono tabular-nums whitespace-nowrap shrink-0 ${uiGlass.barBtn}`}
           >
-            <Tag className="w-3.5 h-3.5 text-[#0077e6] dark:text-[#4CC2FF]" />
+            <Tag className="w-3.5 h-3.5 text-[#0067C0] dark:text-[#4CC2FF]" />
             <span className="font-semibold">v{ARCTIS_CURRENT_VERSION}</span>
-            <span className="hidden xl:inline text-slate-400 dark:text-slate-500">·</span>
-            <span className="hidden xl:inline text-slate-500 dark:text-slate-400">
+            <span className="hidden xl:inline text-slate-400 dark:text-zinc-500">·</span>
+            <span className="hidden xl:inline text-slate-500 dark:text-zinc-400">
               {ARCTIS_TOTAL_FEATURES} Features
             </span>
           </button>
@@ -2157,10 +2607,8 @@ export const Layout: React.FC<LayoutProps> = ({
             }}
             title={windowState === 'desktop' ? 'App-Fenster anzeigen' : 'Desktop & Circle Dock anzeigen'}
             aria-label="Desktop umschalten"
-            className={`h-8 px-2 rounded-md inline-flex items-center gap-1.5 text-xs transition-colors whitespace-nowrap shrink-0 ${
-              windowState === 'desktop'
-                ? 'bg-[#0077e6]/12 dark:bg-[#4CC2FF]/15 text-[#0067C0] dark:text-[#4CC2FF] font-semibold'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-black/[0.06] dark:hover:bg-white/[0.1]'
+            className={`h-8 px-2 rounded-lg inline-flex items-center gap-1.5 text-xs transition-colors whitespace-nowrap shrink-0 ${
+              windowState === 'desktop' ? uiGlass.barBtnActiveSoft : uiGlass.barBtn
             }`}
           >
             <Monitor className="w-3.5 h-3.5" />
@@ -2176,10 +2624,8 @@ export const Layout: React.FC<LayoutProps> = ({
             }}
             title="SRE-Kommandozentrale (SHA-256 Tresor, SLA-Ledger, RAID-Planer & Governance)"
             aria-label="SRE-Kommandozentrale öffnen"
-            className={`h-8 px-2 rounded-md inline-flex items-center gap-1.5 text-xs transition-colors whitespace-nowrap shrink-0 ${
-              sreModalOpen
-                ? 'bg-[#0077e6]/12 dark:bg-[#4CC2FF]/15 text-[#0067C0] dark:text-[#4CC2FF] font-semibold'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-black/[0.06] dark:hover:bg-white/[0.1]'
+            className={`h-8 px-2 rounded-lg inline-flex items-center gap-1.5 text-xs transition-colors whitespace-nowrap shrink-0 ${
+              sreModalOpen ? uiGlass.barBtnActiveSoft : uiGlass.barBtn
             }`}
           >
             <Compass className="w-3.5 h-3.5" />
@@ -2211,10 +2657,8 @@ export const Layout: React.FC<LayoutProps> = ({
                   : 'Desktop Split-View aktivieren: 2 ArctisOS-Apps nebeneinander anzeigen (Alt+S)'
               }
               aria-label="Desktop Split-View umschalten"
-              className={`h-8 px-2 rounded-md inline-flex items-center gap-1.5 text-xs transition-colors whitespace-nowrap shrink-0 ${
-                splitSection
-                  ? 'bg-[#0077e6] text-white font-semibold'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-black/[0.06] dark:hover:bg-white/[0.1]'
+              className={`h-8 px-2 rounded-lg inline-flex items-center gap-1.5 text-xs transition-colors whitespace-nowrap shrink-0 ${
+                splitSection ? uiGlass.barBtnActiveSolid : uiGlass.barBtn
               }`}
             >
               <Columns2 className="w-3.5 h-3.5" />
@@ -2232,10 +2676,8 @@ export const Layout: React.FC<LayoutProps> = ({
                 : 'Einzelfenster-Fokusmodus (Funktionsfolge) aktivieren: Hält immer nur 1 Subanwendung gleichzeitig auf dem Desktop aktiv.'
             }
             aria-label="Einzelfenster-Fokusmodus (Funktionsfolge) umschalten"
-            className={`h-8 px-2 rounded-md inline-flex items-center gap-1.5 text-xs transition-colors whitespace-nowrap shrink-0 ${
-              singleAppFocusMode
-                ? 'bg-[#0077e6]/12 dark:bg-[#4CC2FF]/15 text-[#0067C0] dark:text-[#4CC2FF] font-semibold border border-[#0077e6]/30 dark:border-[#4CC2FF]/30'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-black/[0.06] dark:hover:bg-white/[0.1]'
+            className={`h-8 px-2 rounded-lg inline-flex items-center gap-1.5 text-xs transition-colors whitespace-nowrap shrink-0 ${
+              singleAppFocusMode ? uiGlass.barBtnActiveSoft : uiGlass.barBtn
             }`}
           >
             <Focus className="w-3.5 h-3.5" />
@@ -2251,25 +2693,24 @@ export const Layout: React.FC<LayoutProps> = ({
                 : 'Aktuell: Standard-Nutzer-Ansicht (reduziert auf Dateien, Freigaben, Backups & Status). Klicken für volle Admin-Ansicht.'
             }
             aria-label="Ansichts-Rolle umschalten"
-            className={`h-8 px-2 rounded-md inline-flex items-center gap-1.5 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+            className={`h-8 px-2 rounded-lg inline-flex items-center gap-1.5 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
               viewRole === 'standard'
-                ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 font-semibold'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-black/[0.06] dark:hover:bg-white/[0.1]'
+                ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 font-semibold'
+                : uiGlass.barBtn
             }`}
           >
             <Shield className="w-3.5 h-3.5" />
             <span className="hidden xl:inline">{viewRole === 'admin' ? 'Admin' : 'Nutzer'}</span>
           </button>
 
+          {/* Compact mobile/small-viewport density icon fallback (< md) */}
           <button
             type="button"
             onClick={() => setCompactMode((v) => !v)}
-            title={compactMode ? 'Kompakter Pro-Modus aktiv — klicken für Standard-Abstände' : 'Kompakten Pro-Modus für hohe Informationsdichte aktivieren'}
+            title={compactMode ? 'Kompakte Dichte aktiv — klicken für Standard-Abstände' : 'Kompakte Informationsdichte aktivieren'}
             aria-label="Kompakten Pro-Modus umschalten"
-            className={`w-8 h-8 rounded-md inline-flex items-center justify-center transition-colors shrink-0 ${
-              compactMode
-                ? 'bg-[#0077e6]/12 dark:bg-[#4CC2FF]/15 text-[#0067C0] dark:text-[#4CC2FF]'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-black/[0.06] dark:hover:bg-white/[0.1]'
+            className={`md:hidden w-8 h-8 rounded-lg inline-flex items-center justify-center transition-colors shrink-0 ${
+              compactMode ? uiGlass.barBtnActiveSoft : uiGlass.barBtn
             }`}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -2287,10 +2728,8 @@ export const Layout: React.FC<LayoutProps> = ({
             }}
             title="Globale Schnellsuche & Befehlspalette (Strg+K)"
             aria-label="Suche öffnen"
-            className={`h-8 px-2 rounded-md inline-flex items-center gap-1.5 text-xs transition-colors ${
-              searchOpen
-                ? 'bg-[#0077e6] text-white'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-black/[0.06] dark:hover:bg-white/[0.1]'
+            className={`h-8 px-2 rounded-lg inline-flex items-center gap-1.5 text-xs transition-colors ${
+              searchOpen ? uiGlass.barBtnActiveSolid : uiGlass.barBtn
             }`}
           >
             <Search className="w-3.5 h-3.5" />
@@ -2314,12 +2753,12 @@ export const Layout: React.FC<LayoutProps> = ({
                   : 'Benachrichtigungs- & Alarm-Center'
             }
             aria-label="Benachrichtigungen anzeigen"
-            className={`relative w-8 h-8 rounded-md inline-flex items-center justify-center transition-colors ${
+            className={`relative w-8 h-8 rounded-lg inline-flex items-center justify-center transition-colors ${
               notifOpen
-                ? 'bg-[#0077e6] text-white'
+                ? uiGlass.barBtnActiveSolid
                 : isGlobalAlertMuted || isQuietHoursNow
                   ? 'text-amber-600 dark:text-amber-400 hover:bg-black/[0.06] dark:hover:bg-white/[0.1]'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-black/[0.06] dark:hover:bg-white/[0.1]'
+                  : uiGlass.barBtn
             }`}
           >
             {isGlobalAlertMuted || isQuietHoursNow ? (
@@ -2348,10 +2787,8 @@ export const Layout: React.FC<LayoutProps> = ({
               }}
               title={`Sprache wechseln (${allArchLanguages.length} Arch-Linux-Sprachen)`}
               aria-label="Sprache wählen"
-              className={`notranslate h-8 px-2 rounded-md inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                langMenuOpen
-                  ? 'bg-[#0077e6] text-white'
-                  : 'text-slate-700 dark:text-slate-200 hover:bg-black/[0.06] dark:hover:bg-white/[0.1]'
+              className={`notranslate h-8 px-2 rounded-lg inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                langMenuOpen ? uiGlass.barBtnActiveSolid : uiGlass.barBtn
               }`}
             >
               <Globe className="w-3.5 h-3.5" />
@@ -2360,7 +2797,7 @@ export const Layout: React.FC<LayoutProps> = ({
             {langMenuOpen && (
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="notranslate absolute right-0 top-10 z-50 w-72 bg-white/98 dark:bg-[#0C0C0C]/98 backdrop-blur-2xl border border-slate-200 dark:border-white/[0.14] rounded-xl shadow-2xl p-2 text-xs space-y-2"
+                className={`notranslate absolute right-0 top-10 z-50 w-72 border rounded-2xl p-2.5 text-xs space-y-2 ${uiGlass.popover}`}
               >
                 <div className="relative">
                   <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2 pointer-events-none" />
@@ -2371,7 +2808,7 @@ export const Layout: React.FC<LayoutProps> = ({
                     placeholder={`Arch-Sprache suchen (${allArchLanguages.length})...`}
                     aria-label="Arch-Linux-Sprache filtern"
                     autoFocus
-                    className="w-full pl-8 pr-2.5 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/[0.12] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#0067C0] dark:focus:border-[#4CC2FF]"
+                    className="w-full pl-8 pr-2.5 py-1.5 text-xs rounded-lg bg-slate-900/[0.04] dark:bg-white/[0.06] border border-slate-900/12 dark:border-white/[0.14] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#0067C0] dark:focus:border-[#4CC2FF]"
                   />
                 </div>
                 <div className="max-h-60 overflow-y-auto space-y-0.5 pr-0.5">
@@ -2393,13 +2830,13 @@ export const Layout: React.FC<LayoutProps> = ({
                           }}
                           className={`w-full px-2.5 py-1.5 rounded-lg text-left flex items-center justify-between gap-2 transition-colors ${
                             active
-                              ? 'bg-[#0077e6]/12 dark:bg-[#4CC2FF]/15 text-[#0067C0] dark:text-[#4CC2FF] font-semibold'
-                              : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.07]'
+                              ? uiGlass.barBtnActiveSoft
+                              : 'text-slate-700 dark:text-slate-200 hover:bg-slate-900/[0.06] dark:hover:bg-white/[0.08]'
                           }`}
                         >
                           <div className="min-w-0">
                             <div className="truncate">{item.nativeName}</div>
-                            <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                            <div className="text-[10px] text-slate-500 dark:text-zinc-400 truncate">
                               {item.nameDe} · {item.verified ? 'Verifiziert' : 'Auto-Übersetzung'}
                             </div>
                           </div>
@@ -2409,7 +2846,7 @@ export const Layout: React.FC<LayoutProps> = ({
                     })
                   )}
                 </div>
-                <div className="pt-1.5 border-t border-slate-200/80 dark:border-white/[0.08] text-[10px] leading-snug text-slate-500 dark:text-slate-400">
+                <div className="pt-1.5 border-t border-slate-900/10 dark:border-white/[0.09] text-[10px] leading-snug text-slate-500 dark:text-zinc-400">
                   {getMachineTranslationNotice(lang)}
                 </div>
               </div>
@@ -2420,7 +2857,7 @@ export const Layout: React.FC<LayoutProps> = ({
             type="button"
             onClick={onToggleDarkMode}
             title={darkMode ? 'Zu DSM Hell wechseln' : 'Zu True OLED Dark Mode (#000000) wechseln'}
-            className="h-8 px-2 rounded-md inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-black/[0.06] dark:hover:bg-white/[0.1] transition-colors whitespace-nowrap shrink-0"
+            className={`h-8 px-2 rounded-lg inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${uiGlass.barBtn}`}
           >
             {darkMode ? (
               <>
@@ -2447,10 +2884,8 @@ export const Layout: React.FC<LayoutProps> = ({
             }}
             title="Konto & Systemoptionen"
             aria-label="Benutzermenü öffnen"
-            className={`w-8 h-8 rounded-md inline-flex items-center justify-center transition-colors ${
-              userMenuOpen
-                ? 'bg-[#0077e6] text-white'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-black/[0.06] dark:hover:bg-white/[0.1]'
+            className={`w-8 h-8 rounded-lg inline-flex items-center justify-center transition-colors ${
+              userMenuOpen ? uiGlass.barBtnActiveSolid : uiGlass.barBtn
             }`}
           >
             <User className="w-4 h-4" />
@@ -2464,10 +2899,8 @@ export const Layout: React.FC<LayoutProps> = ({
             }}
             title={showFloatingWidgets ? 'System-Widgets ausblenden' : 'DSM System-Widgets einblenden'}
             aria-label="Widgets umschalten"
-            className={`w-8 h-8 rounded-md inline-flex items-center justify-center transition-colors ${
-              showFloatingWidgets
-                ? 'bg-[#0077e6]/12 dark:bg-[#4CC2FF]/15 text-[#0067C0] dark:text-[#4CC2FF]'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-black/[0.06] dark:hover:bg-white/[0.1]'
+            className={`w-8 h-8 rounded-lg inline-flex items-center justify-center transition-colors ${
+              showFloatingWidgets ? uiGlass.barBtnActiveSoft : uiGlass.barBtn
             }`}
           >
             {showFloatingWidgets ? (
@@ -2505,7 +2938,7 @@ export const Layout: React.FC<LayoutProps> = ({
           </div>
         )}
 
-        {/* Subtle Bottom-Left Desktop Release Emblem (click opens Release History) */}
+        {/* Subtle Bottom-Left Desktop Release Emblem (synced to active Glass Preset) */}
         {windowState === 'desktop' && (
           <button
             type="button"
@@ -2513,25 +2946,25 @@ export const Layout: React.FC<LayoutProps> = ({
               e.stopPropagation();
               openAboutDialog('history');
             }}
-            className="hidden sm:flex items-center gap-2.5 absolute bottom-4 left-5 z-10 px-3 py-1.5 rounded-lg bg-white/55 dark:bg-black/65 hover:bg-white/80 dark:hover:bg-black/85 backdrop-blur-md border border-slate-900/10 dark:border-white/[0.1] text-left transition-colors"
+            className={`hidden sm:flex items-center gap-2.5 absolute bottom-3 left-3 z-10 px-3 py-1.5 rounded-xl border text-left transition-colors ${uiGlass.panel} ${uiGlass.panelRowHover}`}
             title="Über ArctisOS & Release-Historie öffnen"
           >
-            <span className="font-mono text-[11px] font-semibold text-slate-900 dark:text-white tabular-nums">
+            <span className={`font-mono text-[11px] font-semibold tabular-nums ${uiGlass.panelText}`}>
               v{ARCTIS_CURRENT_VERSION}
             </span>
-            <span className="text-slate-400 dark:text-slate-600">·</span>
-            <span className="text-[11px] font-medium text-slate-700 dark:text-slate-200">
+            <span className={uiGlass.panelMuted}>·</span>
+            <span className={`text-[11px] font-medium ${uiGlass.panelSubText}`}>
               {ARCTIS_CURRENT_CODENAME}
             </span>
             {ARCTIS_CURRENT_ANIMAL_DE && (
-              <span className="text-[10.5px] text-slate-500 dark:text-slate-400 hidden md:inline">
+              <span className={`text-[10.5px] hidden md:inline ${uiGlass.panelMuted}`}>
                 ({ARCTIS_CURRENT_ANIMAL_DE})
               </span>
             )}
           </button>
         )}
 
-        {/* v3.15.0 Verschiebbare Milchglas-Desktop-Widgets neben dem Circle Dock */}
+        {/* v3.15.0 Verschiebbare Milchglas-Desktop-Widgets in eigener Mittel-Zone */}
         {windowState === 'desktop' && (
           <DesktopGlassWidgets
             nasState={state}
@@ -2542,10 +2975,22 @@ export const Layout: React.FC<LayoutProps> = ({
             onChangeState={persistDesktopWidgets}
             onNavigateSection={(sec) => launchApp(sec)}
             onTriggerEvent={(evtName) => window.dispatchEvent(new CustomEvent(evtName))}
+            iconColumnCount={1}
+            reserveLeftIconRail={iconRailPosition.dockedLeft}
+            reserveRightSidebar={showFloatingWidgets || (circleDockState.visible && circleDockState.xPct >= 62)}
+            onResetAllDesktopLayout={() => {
+              updateIconRailPosition({ ...DEFAULT_DESKTOP_ICON_RAIL_POS });
+              updateCircleDockState({
+                ...circleDockState,
+                xPct: CIRCLE_DOCK_DEFAULT_X_PCT,
+                yPct: CIRCLE_DOCK_DEFAULT_Y_PCT,
+                rotationDeg: 0,
+              });
+            }}
           />
         )}
 
-        {/* v3.13.0 Circle Dock 2.0 Frosted-Glass Live-HUD (Telemetry Ring, Sub-Rings, Glass Presets & Shift+Click Split-View) */}
+        {/* v3.13.0 Circle Dock 2.0 Frosted-Glass Live-HUD (Oben Rechts angedockt & frei verschiebbar) */}
         {windowState === 'desktop' && (
           <DesktopCircleDock
             dockState={circleDockState}
@@ -2565,38 +3010,23 @@ export const Layout: React.FC<LayoutProps> = ({
           />
         )}
 
-        {/* DSM Desktop Shortcut Icons (Left Column Grid — always crisp on Desktop) */}
-        <div
-          className={`absolute inset-y-0 left-0 z-10 p-5 grid grid-flow-col grid-rows-5 auto-cols-[96px] gap-2.5 content-start justify-start pointer-events-auto ${
-            windowState === 'maximized' ? 'hidden' : 'hidden sm:grid'
-          }`}
-        >
-          {visibleDesktopIconIds.map((id) => {
-            const app = visibleApps.find((a) => a.id === id);
-            if (!app) return null;
-            const Icon = app.icon;
-            return (
-              <button
-                key={app.id}
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  launchApp(app.id);
-                }}
-                className="group flex flex-col items-center justify-start gap-1.5 p-2 rounded-xl hover:bg-white/45 dark:hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-[#4CC2FF] transition-colors"
-              >
-                <span
-                  className={`w-12 h-12 rounded-2xl ${app.iconBg} text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform`}
-                >
-                  <Icon className="w-6 h-6" />
-                </span>
-                <span className="text-[11px] leading-tight text-center font-medium text-slate-900 dark:text-slate-100 drop-shadow-xs line-clamp-2">
-                  {app.shortLabel}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        {/* Kompakte vertikale Milchglas-Icon-Leiste links (im selben Stil wie Circle Dock, verschiebbar) */}
+        <DesktopIconRail
+          apps={visibleDesktopIconIds
+            .map((id) => visibleApps.find((a) => a.id === id))
+            .filter((a): a is (typeof visibleApps)[number] => Boolean(a))
+            .map((app) => ({
+              id: app.id,
+              shortLabel: app.shortLabel,
+              label: app.label,
+              icon: app.icon,
+            }))}
+          glassPreset={circleDockState.glassPreset}
+          position={iconRailPosition}
+          onChangePosition={updateIconRailPosition}
+          onLaunchApp={(id) => launchApp(id)}
+          hidden={windowState === 'maximized'}
+        />
 
         {/* =============================================================== */}
         {/* AUTHENTIC DSM 7 APPLICATION WINDOW                              */}
@@ -2604,19 +3034,19 @@ export const Layout: React.FC<LayoutProps> = ({
         {windowState !== 'desktop' && (
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`relative z-20 flex flex-col w-full h-full overflow-hidden bg-[#F5F7FA] dark:bg-[#050505] transition-all duration-200 select-text ${
+            className={`relative z-20 flex flex-col w-full h-full overflow-hidden transition-all duration-200 select-text ${uiGlass.windowShell} ${
               windowState === 'maximized'
                 ? 'rounded-none border-0'
-                : 'sm:max-w-[1480px] sm:rounded-xl border border-slate-300/90 dark:border-white/[0.12] shadow-[0_22px_60px_-14px_rgba(15,23,42,0.34)] dark:shadow-[0_28px_80px_-8px_rgba(0,0,0,0.95)]'
+                : 'sm:max-w-[1480px] sm:rounded-2xl border'
             }`}
           >
-            {/* DSM Window Title Bar */}
-            <div className="h-11 px-3 sm:px-4 bg-white dark:bg-[#0A0A0A] border-b border-slate-200 dark:border-white/[0.09] flex items-center justify-between gap-4 shrink-0 select-none">
+            {/* Unified Glass Window Title Bar */}
+            <div className={`h-11 px-3 sm:px-4 border-b flex items-center justify-between gap-4 shrink-0 select-none ${uiGlass.windowHeader}`}>
               <div className="flex items-center gap-2.5 min-w-0">
                 <button
                   type="button"
                   onClick={() => setMobileNavOpen((v) => !v)}
-                  className="lg:hidden p-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.08]"
+                  className={`lg:hidden p-1.5 rounded-lg ${uiGlass.barBtn}`}
                   aria-label="Seitenleiste umschalten"
                 >
                   <PanelLeftOpen className="w-4 h-4" />
@@ -2625,7 +3055,7 @@ export const Layout: React.FC<LayoutProps> = ({
                   type="button"
                   onClick={() => setSidebarCompact((v) => !v)}
                   title={sidebarCompact ? 'Seitenleiste erweitern' : 'Seitenleiste einklappen'}
-                  className="hidden lg:inline-flex p-1.5 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.08] transition-colors"
+                  className={`hidden lg:inline-flex p-1.5 rounded-lg ${uiGlass.barBtn}`}
                 >
                   {sidebarCompact ? (
                     <PanelLeftOpen className="w-4 h-4" />
@@ -2634,26 +3064,26 @@ export const Layout: React.FC<LayoutProps> = ({
                   )}
                 </button>
                 <span
-                  className={`w-6 h-6 rounded-md ${currentApp.iconBg} text-white inline-flex items-center justify-center shrink-0`}
+                  className={`w-7 h-7 rounded-full inline-flex items-center justify-center shrink-0 ${chromeIconBadgeActive}`}
                 >
                   <currentApp.icon className="w-3.5 h-3.5" />
                 </span>
                 <span className="text-sm font-semibold text-slate-900 dark:text-white truncate">
                   {currentApp.label}
                 </span>
-                <span className="hidden md:inline text-xs text-slate-400 dark:text-slate-500 truncate">
+                <span className="hidden md:inline text-xs text-slate-400 dark:text-zinc-500 truncate">
                   — {currentApp.group}
                 </span>
               </div>
 
-              {/* DSM Window Controls (-, □, ×) */}
+              {/* Window Controls (-, □, ×) */}
               <div className="flex items-center gap-0.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => setWindowState('desktop')}
                   title="Minimieren (DSM Desktop & Widgets anzeigen)"
                   aria-label="Fenster minimieren"
-                  className="w-8 h-7 rounded-md inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.09] hover:text-slate-900 dark:hover:text-white transition-colors"
+                  className={`w-8 h-7 rounded-lg inline-flex items-center justify-center ${uiGlass.barBtn}`}
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
@@ -2664,7 +3094,7 @@ export const Layout: React.FC<LayoutProps> = ({
                   }
                   title={windowState === 'maximized' ? 'Wiederherstellen' : 'Maximieren'}
                   aria-label="Fenstergröße umschalten"
-                  className="w-8 h-7 rounded-md inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.09] hover:text-slate-900 dark:hover:text-white transition-colors"
+                  className={`w-8 h-7 rounded-lg inline-flex items-center justify-center ${uiGlass.barBtn}`}
                 >
                   {windowState === 'maximized' ? (
                     <Square className="w-3 h-3" />
@@ -2677,17 +3107,17 @@ export const Layout: React.FC<LayoutProps> = ({
                   onClick={() => closeAppTab(activeSection)}
                   title="Anwendung schließen"
                   aria-label="Fenster schließen"
-                  className="w-8 h-7 rounded-md inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-red-600 hover:text-white transition-colors"
+                  className="w-8 h-7 rounded-lg inline-flex items-center justify-center text-slate-500 dark:text-zinc-400 hover:bg-red-600 hover:text-white transition-colors"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
 
-            {/* DSM Window Body: Classic Left Category Pane + Crisp White/OLED Content Area */}
+            {/* Unified Glass Window Body: Left Category Pane + Main Content Area */}
             <div className="flex-1 min-h-0 flex relative">
               <aside
-                className={`hidden lg:flex flex-col bg-[#F0F3F7] dark:bg-[#080808] border-r border-slate-200 dark:border-white/[0.08] transition-all duration-200 shrink-0 select-none ${
+                className={`hidden lg:flex flex-col border-r transition-all duration-200 shrink-0 select-none ${uiGlass.windowSidebar} ${
                   sidebarCompact ? 'w-16' : 'w-60'
                 }`}
               >
@@ -2696,29 +3126,29 @@ export const Layout: React.FC<LayoutProps> = ({
                   {!sidebarCompact ? (
                     <div className="px-1.5 space-y-1.5">
                       <div className="flex items-center justify-between gap-1.5 px-1.5">
-                        <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                        <span className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">
                           Arbeitsbereich
                         </span>
                         <button
                           type="button"
                           onClick={() => setWorkspaceModalOpen(true)}
-                          className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[#0077e6] dark:text-[#4CC2FF] hover:underline whitespace-nowrap"
+                          className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[#0067C0] dark:text-[#4CC2FF] hover:underline whitespace-nowrap"
                         >
                           <SlidersHorizontal className="w-3 h-3" />
                           Anpassen
                         </button>
                       </div>
-                      <div className="grid grid-cols-5 gap-1 p-1 rounded-lg bg-slate-200/70 dark:bg-white/[0.05]">
+                      <div className={`grid grid-cols-5 gap-1 p-1 rounded-lg ${uiGlass.segmentedTrack}`}>
                         {WORKSPACE_PROFILES.map((p) => (
                           <button
                             key={p.id}
                             type="button"
                             title={p.label}
                             onClick={() => handleChangeWorkspaceProfile(p.id)}
-                            className={`px-1 py-1 rounded text-[10px] font-semibold truncate transition-colors ${
+                            className={`px-1 py-1 rounded-md text-[10px] font-semibold truncate transition-colors ${
                               workspaceProfile === p.id
-                                ? 'bg-white dark:bg-[#0A0A0A] text-[#0077e6] dark:text-[#4CC2FF] shadow-2xs'
-                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                                ? uiGlass.segmentedActive
+                                : uiGlass.segmentedInactive
                             }`}
                           >
                             {p.shortLabel}
@@ -2971,7 +3401,7 @@ export const Layout: React.FC<LayoutProps> = ({
                     className="absolute inset-0 bg-black/50 backdrop-blur-xs"
                     onClick={() => setMobileNavOpen(false)}
                   />
-                  <aside className="relative z-10 w-64 max-w-[82%] bg-[#F0F3F7] dark:bg-[#080808] border-r border-slate-200 dark:border-white/[0.1] overflow-y-auto p-3 space-y-4">
+                  <aside className={`relative z-10 w-64 max-w-[82%] border-r overflow-y-auto p-3 space-y-4 ${uiGlass.windowSidebar}`}>
                     {GROUP_ORDER.map((groupName) => {
                       const items = visibleApps.filter((a) => a.group === groupName);
                       return (
@@ -2988,10 +3418,10 @@ export const Layout: React.FC<LayoutProps> = ({
                                   key={item.id}
                                   type="button"
                                   onClick={() => launchApp(item.id)}
-                                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs ${
+                                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-colors ${
                                     active
-                                      ? 'bg-[#0077e6] text-white font-semibold'
-                                      : 'text-slate-700 dark:text-slate-300'
+                                      ? uiGlass.barBtnActiveSolid
+                                      : uiGlass.barBtn
                                   }`}
                                 >
                                   <Icon className="w-4 h-4 shrink-0" />
@@ -3008,39 +3438,41 @@ export const Layout: React.FC<LayoutProps> = ({
               )}
 
               {/* Main Application Content Viewport (Single-Pane or v3.13.0 Desktop Split-View) */}
-              <main className="flex-1 min-w-0 overflow-y-auto bg-[#F7F9FC] dark:bg-black pb-20 md:pb-0">
+              <main className={`flex-1 min-w-0 overflow-y-auto pb-20 md:pb-0 ${uiGlass.windowMain}`}>
                 {splitSection && splitSecondaryContent ? (
                   <div className="h-full flex flex-col min-h-0">
                     {/* Split-View Workspace Control Bar */}
-                    <div className="px-4 py-2 bg-white/95 dark:bg-[#0B0B0B] border-b border-slate-200 dark:border-white/[0.1] flex flex-wrap items-center justify-between gap-2 shrink-0">
+                    <div className={`px-4 py-2 border-b flex flex-wrap items-center justify-between gap-2 shrink-0 ${uiGlass.subBar}`}>
                       <div className="flex items-center gap-2 text-xs min-w-0">
-                        <Columns2 className="w-3.5 h-3.5 text-[#0077e6] dark:text-[#4CC2FF] shrink-0" />
+                        <Columns2 className="w-3.5 h-3.5 text-[#0067C0] dark:text-[#4CC2FF] shrink-0" />
                         <span className="font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                           Desktop Split-View
                         </span>
                         <span className="text-slate-400 hidden sm:inline">·</span>
-                        <span className="text-slate-600 dark:text-slate-300 truncate font-mono text-[11px]">
+                        <span className="text-slate-600 dark:text-zinc-300 truncate font-mono text-[11px]">
                           Links: {currentApp.shortLabel}
                         </span>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <div className="inline-flex items-center rounded-md border border-slate-200 dark:border-white/[0.12] bg-slate-50 dark:bg-[#141414] p-0.5 text-[10.5px] font-mono">
+                        <div className={`inline-flex items-center rounded-lg p-0.5 text-[10.5px] font-mono ${uiGlass.segmentedTrack}`}>
                           {(
                             [
                               ['50-50', '50/50'],
+                              ['65-35', '65/35'],
                               ['60-40', '60/40'],
                               ['40-60', '40/60'],
+                              ['quad', '2×2'],
                             ] as const
                           ).map(([id, label]) => (
                             <button
                               key={id}
                               type="button"
                               onClick={() => setSplitRatio(id)}
-                              className={`px-2 py-0.5 rounded transition-colors ${
+                              className={`px-2 py-0.5 rounded-md transition-colors ${
                                 splitRatio === id
-                                  ? 'bg-[#0077e6] text-white font-semibold'
-                                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                                  ? uiGlass.barBtnActiveSolid
+                                  : uiGlass.segmentedInactive
                               }`}
                             >
                               {label}
@@ -3117,8 +3549,8 @@ export const Layout: React.FC<LayoutProps> = ({
                     </div>
 
                     {/* v3.15.0 Multi-Tab-Schnellleiste für Split-View (Klick = Links · Shift+Klick = Rechts) */}
-                    <div className="flex items-center gap-1.5 px-3 py-1.5 border-b border-slate-200/80 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#090909] overflow-x-auto shrink-0">
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1 whitespace-nowrap">
+                    <div className={`flex items-center gap-1.5 px-3 py-1.5 border-b overflow-x-auto shrink-0 ${uiGlass.subBar}`}>
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-zinc-400 mr-1 whitespace-nowrap">
                         Multi-Tab (Shift=Rechts):
                       </span>
                       {desktopWidgetsState.pinnedSplitTabs.map((tabSec) => {
@@ -3138,10 +3570,10 @@ export const Layout: React.FC<LayoutProps> = ({
                               }
                             }}
                             title={`Klick: ${tabApp.label} links · Shift+Klick: rechts öffnen`}
-                            className={`px-2 py-0.5 rounded-md text-[11px] font-medium border transition-colors whitespace-nowrap ${
+                            className={`px-2 py-0.5 rounded-lg text-[11px] font-medium border transition-colors whitespace-nowrap ${
                               isLeft || isRight
-                                ? 'border-slate-900 dark:border-white bg-slate-900 dark:bg-white text-white dark:text-black'
-                                : 'border-slate-200 dark:border-white/[0.12] bg-white dark:bg-[#141414] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.08]'
+                                ? 'border-[#0067C0] dark:border-[#4CC2FF] bg-[#0067C0] dark:bg-[#0077e6] text-white font-semibold'
+                                : uiGlass.secondaryBtn
                             }`}
                           >
                             {tabApp.shortLabel}
@@ -3159,7 +3591,7 @@ export const Layout: React.FC<LayoutProps> = ({
                               updatedAtIso: new Date().toISOString(),
                             })
                           }
-                          className="px-2 py-0.5 rounded-md text-[11px] font-medium border border-dashed border-slate-300 dark:border-white/20 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white whitespace-nowrap"
+                          className="px-2 py-0.5 rounded-lg text-[11px] font-medium border border-dashed border-slate-300 dark:border-white/20 text-slate-600 dark:text-zinc-300 hover:border-[#0067C0] dark:hover:border-[#4CC2FF] hover:text-[#0067C0] dark:hover:text-[#4CC2FF] whitespace-nowrap"
                         >
                           + {currentApp.shortLabel} anpinnen
                         </button>
@@ -3170,17 +3602,19 @@ export const Layout: React.FC<LayoutProps> = ({
                     <ExperienceModeProvider mode={experienceMode} onChangeMode={handleChangeExperienceMode}>
                       <div
                         className={`flex-1 min-h-0 grid grid-cols-1 ${
-                          splitRatio === '60-40'
+                          splitRatio === '65-35'
+                            ? 'xl:grid-cols-[13fr_7fr]'
+                            : splitRatio === '60-40'
                             ? 'xl:grid-cols-[3fr_2fr]'
                             : splitRatio === '40-60'
                             ? 'xl:grid-cols-[2fr_3fr]'
                             : 'xl:grid-cols-2'
-                        } divide-y xl:divide-y-0 xl:divide-x divide-slate-200 dark:divide-white/[0.1]`}
+                        } divide-y xl:divide-y-0 xl:divide-x divide-slate-900/10 dark:divide-white/[0.1]`}
                       >
                         <section className="min-w-0 overflow-y-auto p-3 sm:p-4">
-                          <div className="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-200 dark:border-white/[0.08]">
+                          <div className="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-900/10 dark:border-white/[0.09]">
                             <div>
-                              <div className="text-[10.5px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                              <div className="text-[10.5px] font-mono uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                                 Links · {currentApp.group}
                               </div>
                               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -3191,10 +3625,10 @@ export const Layout: React.FC<LayoutProps> = ({
                           {children}
                         </section>
 
-                        <section className="min-w-0 overflow-y-auto p-3 sm:p-4 bg-white/50 dark:bg-[#050505]">
-                          <div className="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-200 dark:border-white/[0.08]">
+                        <section className="min-w-0 overflow-y-auto p-3 sm:p-4 bg-white/35 dark:bg-black/30">
+                          <div className="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-900/10 dark:border-white/[0.09]">
                             <div>
-                              <div className="text-[10.5px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                              <div className="text-[10.5px] font-mono uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                                 Rechts · {permittedApps.find((a) => a.id === splitSection)?.group || 'Split-Modul'}
                               </div>
                               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -3210,7 +3644,7 @@ export const Layout: React.FC<LayoutProps> = ({
                 ) : (
                   <div className={`${compactMode ? 'p-3 sm:p-4 lg:p-5' : 'p-4 sm:p-6 lg:p-7'} max-w-[1360px] mx-auto`}>
                     {viewRole === 'standard' && (
-                      <div className="mb-4 px-3.5 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="mb-4 px-3.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span className="inline-flex items-center gap-2 text-emerald-800 dark:text-emerald-200">
                           <Shield className="w-3.5 h-3.5 shrink-0" />
                           <span>
@@ -3226,9 +3660,9 @@ export const Layout: React.FC<LayoutProps> = ({
                         </button>
                       </div>
                     )}
-                    <div className={`flex flex-wrap items-center justify-between gap-4 ${compactMode ? 'pb-3 mb-4' : 'pb-4 mb-6'} border-b border-slate-200 dark:border-white/[0.08]`}>
+                    <div className={`flex flex-wrap items-center justify-between gap-4 ${compactMode ? 'pb-3 mb-4' : 'pb-4 mb-6'} border-b border-slate-900/10 dark:border-white/[0.09]`}>
                       <div>
-                        <div className="text-xs text-slate-500 dark:text-slate-400">
+                        <div className="text-xs text-slate-500 dark:text-zinc-400">
                           {currentApp.group}
                         </div>
                         <h1 className="text-xl font-semibold tracking-tight text-slate-950 dark:text-white mt-0.5">
@@ -3239,7 +3673,7 @@ export const Layout: React.FC<LayoutProps> = ({
                         <button
                           type="button"
                           onClick={() => launchApp('isobuilder')}
-                          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#0077e6] hover:bg-[#0062bd] dark:bg-[#0078D4] dark:hover:bg-[#1890EB] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                          className={`inline-flex items-center gap-2 px-4 py-2 text-xs rounded-lg whitespace-nowrap shrink-0 ${uiGlass.primaryBtn}`}
                         >
                           <Disc className="w-3.5 h-3.5" />
                           Arch Install ISO bauen
@@ -3258,174 +3692,235 @@ export const Layout: React.FC<LayoutProps> = ({
         )}
 
         {/* =============================================================== */}
-        {/* ICONIC DSM RIGHT-SIDE FLOATING SYSTEM WIDGETS PANEL             */}
+        {/* COLLAPSIBLE RIGHT-SIDE SYSTEM STATUS PANEL (DOCKED BELOW DOCK)  */}
         {/* =============================================================== */}
-        {showFloatingWidgets && (
-          <aside
-            onClick={(e) => e.stopPropagation()}
-            className="absolute top-3 right-3 bottom-3 z-30 w-[300px] max-w-[90vw] overflow-y-auto space-y-3 pointer-events-auto"
-          >
-            {/* Widget 1: Systemzustand (System Health) */}
-            <div className="p-4 rounded-xl bg-white/88 dark:bg-[#0B0B0B]/94 backdrop-blur-xl border border-slate-200/90 dark:border-white/[0.12] shadow-lg">
-              <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/70 dark:border-white/[0.08]">
-                <span className="text-xs font-semibold text-slate-900 dark:text-white">
-                  Systemzustand
-                </span>
-                <button
-                  type="button"
-                  onClick={() => launchApp('operations')}
-                  className="text-[11px] font-medium text-[#0077e6] dark:text-[#4CC2FF] hover:underline"
-                >
-                  Details
-                </button>
-              </div>
-              <div className="mt-3 flex items-center gap-3">
-                {warningDisks.length > 0 ? (
-                  <AlertTriangle className="w-8 h-8 text-amber-500 shrink-0" />
-                ) : (
-                  <CheckCircle2 className="w-8 h-8 text-emerald-500 shrink-0" />
-                )}
-                <div className="min-w-0">
-                  <div className="text-sm font-semibold text-slate-900 dark:text-white">
-                    {warningDisks.length > 0 ? 'Achtung (SmartCtl)' : 'In Ordnung'}
-                  </div>
-                  <div className="text-[11px] font-mono text-slate-500 truncate">
-                    {state.hostname} · {state.uptimeText}
-                  </div>
-                </div>
-              </div>
-              <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-white/[0.07] grid grid-cols-2 gap-2 text-[11px] font-mono">
-                <button
-                  type="button"
-                  onClick={() => launchApp('sensors')}
-                  className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-[#0077e6] dark:hover:text-[#4CC2FF] text-left"
-                >
-                  <Thermometer className="w-3.5 h-3.5 text-[#0077e6] dark:text-[#4CC2FF] shrink-0" />
-                  <span className="tabular-nums">CPU {cpuSensorTemp.toFixed(0)}° · NVMe {nvmeSensorMax.toFixed(0)}°</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => launchApp('operations')}
-                  className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-[#0077e6] dark:hover:text-[#4CC2FF] text-left"
-                >
-                  <BatteryCharging className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                  <span className="tabular-nums">USV {state.upsNut.batteryChargePct}%</span>
-                </button>
-              </div>
-            </div>
+        {showFloatingWidgets && (() => {
+          const dockOccupiesTopRight =
+            windowState === 'desktop' &&
+            circleDockState.visible &&
+            circleDockState.xPct >= 62 &&
+            circleDockState.yPct <= 54;
+          const sidebarTopClass = dockOccupiesTopRight
+            ? circleDockState.collapsed
+              ? 'top-[74px]'
+              : 'top-[428px]'
+            : 'top-3';
+          const isObsidianGlass = uiGlass.isObsidian;
+          const statusCardGlass = uiGlass.panel;
+          const statusTitleText = uiGlass.panelText;
+          const statusSubText = uiGlass.panelSubText;
+          const statusMutedText = uiGlass.panelMuted;
+          const statusDivider = uiGlass.panelDivider;
 
-            {/* Widget 2: Speicher (Storage Pools + VeraCrypt) */}
-            <div className="p-4 rounded-xl bg-white/88 dark:bg-[#0B0B0B]/94 backdrop-blur-xl border border-slate-200/90 dark:border-white/[0.12] shadow-lg space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200/70 dark:border-white/[0.08]">
-                <span className="text-xs font-semibold text-slate-900 dark:text-white">
-                  Speicher &amp; Tresore
-                </span>
-                <button
-                  type="button"
-                  onClick={() => launchApp('storage')}
-                  className="text-[11px] font-medium text-[#0077e6] dark:text-[#4CC2FF] hover:underline"
-                >
-                  Öffnen
-                </button>
-              </div>
-              <div className="space-y-2.5">
-                {state.pools.map((pool) => {
-                  const pct = Math.round((pool.usedGb / pool.totalGb) * 100);
-                  return (
-                    <div key={pool.id} className="text-xs">
-                      <div className="flex items-center justify-between font-mono">
-                        <span className="font-semibold text-slate-800 dark:text-slate-100">
-                          {pool.name}{' '}
-                          <span className="font-normal text-slate-400">({pool.fsType})</span>
-                        </span>
-                        <span className="tabular-nums text-slate-600 dark:text-slate-300">
-                          {pct}%
-                        </span>
-                      </div>
-                      <div className="mt-1 h-1.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
-                        <div
-                          className="h-full bg-[#0077e6] dark:bg-[#4CC2FF] rounded-full"
-                          style={{ width: `${pct}%` }}
-                        />
+          return (
+            <aside
+              data-testid="desktop-status-sidebar"
+              data-status-collapsed={rightStatusCollapsed ? 'true' : 'false'}
+              onClick={(e) => e.stopPropagation()}
+              className={`absolute ${sidebarTopClass} right-3 ${
+                rightStatusCollapsed ? '' : 'bottom-3'
+              } z-20 w-[320px] max-w-[90vw] flex flex-col gap-2.5 pointer-events-auto transition-[top] duration-200`}
+            >
+              {/* Collapsible Header Bar directly below Circle Dock */}
+              <button
+                type="button"
+                onClick={toggleRightStatusCollapsed}
+                aria-expanded={!rightStatusCollapsed}
+                aria-label={
+                  rightStatusCollapsed
+                    ? 'Systemstatus-Leiste aufklappen'
+                    : 'Systemstatus-Leiste einklappen'
+                }
+                className={`w-full px-3.5 py-2.5 rounded-2xl backdrop-blur-2xl border flex items-center justify-between gap-2 text-left transition-colors shrink-0 ${statusCardGlass}`}
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  {warningDisks.length > 0 ? (
+                    <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
+                  ) : (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                  )}
+                  <span className={`text-xs font-semibold truncate ${statusTitleText}`}>
+                    Systemstatus
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className={`text-[11px] font-mono tabular-nums ${statusMutedText}`}>
+                    {usedPct}% · USV {state.upsNut.batteryChargePct}%
+                  </span>
+                  {rightStatusCollapsed ? (
+                    <ChevronDown className={`w-3.5 h-3.5 ${statusMutedText}`} />
+                  ) : (
+                    <ChevronUp className={`w-3.5 h-3.5 ${statusMutedText}`} />
+                  )}
+                </div>
+              </button>
+
+              {!rightStatusCollapsed && (
+                <div className="flex-1 min-h-0 overflow-y-auto space-y-2.5 pr-0.5">
+                  {/* Widget 1: Systemzustand (System Health) */}
+                  <div className={`p-3.5 rounded-2xl backdrop-blur-2xl border ${statusCardGlass}`}>
+                    <div className={`flex items-center justify-between pb-2 border-b ${statusDivider}`}>
+                      <span className={`text-xs font-semibold ${statusTitleText}`}>
+                        Systemzustand
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => launchApp('operations')}
+                        className="text-[11px] font-medium text-[#0077e6] dark:text-[#4CC2FF] hover:underline"
+                      >
+                        Details
+                      </button>
+                    </div>
+                    <div className="mt-2.5 flex items-center gap-3">
+                      {warningDisks.length > 0 ? (
+                        <AlertTriangle className="w-7 h-7 text-amber-500 shrink-0" />
+                      ) : (
+                        <CheckCircle2 className="w-7 h-7 text-emerald-500 shrink-0" />
+                      )}
+                      <div className="min-w-0">
+                        <div className={`text-sm font-semibold ${statusTitleText}`}>
+                          {warningDisks.length > 0 ? 'Achtung (SmartCtl)' : 'In Ordnung'}
+                        </div>
+                        <div className={`text-[11px] font-mono truncate ${statusMutedText}`}>
+                          {state.hostname} · {state.uptimeText}
+                        </div>
                       </div>
                     </div>
-                  );
-                })}
-              </div>
-              <div className="pt-2 border-t border-slate-100 dark:border-white/[0.07] flex items-center justify-between text-[11px] font-mono text-slate-500">
-                <span className="inline-flex items-center gap-1">
-                  <Lock className="w-3 h-3 text-[#0077e6] dark:text-[#4CC2FF]" />
-                  VeraCrypt (Bitwarden)
-                </span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                  {mountedVcCount} gemountet
-                </span>
-              </div>
-            </div>
+                    <div className={`mt-2.5 pt-2 border-t ${statusDivider} grid grid-cols-2 gap-2 text-[11px] font-mono`}>
+                      <button
+                        type="button"
+                        onClick={() => launchApp('sensors')}
+                        className={`flex items-center gap-1.5 hover:text-[#0077e6] dark:hover:text-[#4CC2FF] text-left ${statusSubText}`}
+                      >
+                        <Thermometer className="w-3.5 h-3.5 text-[#0077e6] dark:text-[#4CC2FF] shrink-0" />
+                        <span className="tabular-nums">CPU {cpuSensorTemp.toFixed(0)}° · NVMe {nvmeSensorMax.toFixed(0)}°</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => launchApp('operations')}
+                        className={`flex items-center gap-1.5 hover:text-[#0077e6] dark:hover:text-[#4CC2FF] text-left ${statusSubText}`}
+                      >
+                        <BatteryCharging className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                        <span className="tabular-nums">USV {state.upsNut.batteryChargePct}%</span>
+                      </button>
+                    </div>
+                  </div>
 
-            {/* Widget 3: Ressourcen-Monitor & Dienste */}
-            <div className="p-4 rounded-xl bg-white/88 dark:bg-[#0B0B0B]/94 backdrop-blur-xl border border-slate-200/90 dark:border-white/[0.12] shadow-lg space-y-2.5 text-xs">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200/70 dark:border-white/[0.08]">
-                <span className="font-semibold text-slate-900 dark:text-white">
-                  Ressourcen &amp; Dienste
-                </span>
-                <button
-                  type="button"
-                  onClick={() => launchApp('dashboard')}
-                  className="text-[11px] font-medium text-[#0077e6] dark:text-[#4CC2FF] hover:underline"
-                >
-                  Monitor
-                </button>
-              </div>
-              <div className="flex items-center justify-between font-mono">
-                <span className="text-slate-500">Gesamtbelegung</span>
-                <span className="tabular-nums text-slate-900 dark:text-white font-semibold">
-                  {(usedStorageGb / 1000).toFixed(1)} / {(totalStorageGb / 1000).toFixed(1)} TB ({usedPct}%)
-                </span>
-              </div>
-              <div className="flex items-center justify-between font-mono">
-                <span className="text-slate-500">Docker / LXDE / KVM</span>
-                <span className="tabular-nums text-slate-900 dark:text-white">
-                  {runningContainers} · {runningLxde} · {runningVms}
-                </span>
-              </div>
-              <div className="flex items-center justify-between font-mono">
-                <span className="text-slate-500">SMB3 / NFS Clients</span>
-                <span className="tabular-nums text-slate-900 dark:text-white">
-                  {activeSmbClients + activeNfsMounts} aktiv
-                </span>
-              </div>
-              <div className="flex items-center justify-between font-mono">
-                <span className="text-slate-500">VPN Tunnel aktiv</span>
-                <span className="tabular-nums text-emerald-600 dark:text-emerald-400">
-                  {activeVpnClients} Client(s)
-                </span>
-              </div>
-              <div className="pt-2 border-t border-slate-100 dark:border-white/[0.07] flex items-center justify-between text-[11px] font-mono text-slate-500">
-                <span className="inline-flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3 text-emerald-500" />
-                  PQC Hardening
-                </span>
-                <span>ML-KEM-768</span>
-              </div>
-            </div>
-          </aside>
-        )}
+                  {/* Widget 2: Speicher (Storage Pools + VeraCrypt) */}
+                  <div className={`p-3.5 rounded-2xl backdrop-blur-2xl border space-y-2.5 ${statusCardGlass}`}>
+                    <div className={`flex items-center justify-between pb-2 border-b ${statusDivider}`}>
+                      <span className={`text-xs font-semibold ${statusTitleText}`}>
+                        Speicher &amp; Tresore
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => launchApp('storage')}
+                        className="text-[11px] font-medium text-[#0077e6] dark:text-[#4CC2FF] hover:underline"
+                      >
+                        Öffnen
+                      </button>
+                    </div>
+                    <div className="space-y-2">
+                      {state.pools.map((pool) => {
+                        const pct = Math.round((pool.usedGb / pool.totalGb) * 100);
+                        return (
+                          <div key={pool.id} className="text-xs">
+                            <div className="flex items-center justify-between font-mono">
+                              <span className={`font-semibold ${statusTitleText}`}>
+                                {pool.name}{' '}
+                                <span className={`font-normal ${statusMutedText}`}>({pool.fsType})</span>
+                              </span>
+                              <span className={`tabular-nums ${statusSubText}`}>
+                                {pct}%
+                              </span>
+                            </div>
+                            <div className={`mt-1 h-1.5 rounded-full overflow-hidden ${isObsidianGlass ? 'bg-white/10' : 'bg-slate-900/10 dark:bg-white/10'}`}>
+                              <div
+                                className="h-full bg-[#0077e6] dark:bg-[#4CC2FF] rounded-full"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div className={`pt-2 border-t ${statusDivider} flex items-center justify-between text-[11px] font-mono ${statusMutedText}`}>
+                      <span className="inline-flex items-center gap-1">
+                        <Lock className="w-3 h-3 text-[#0077e6] dark:text-[#4CC2FF]" />
+                        VeraCrypt (Bitwarden)
+                      </span>
+                      <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                        {mountedVcCount} gemountet
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Widget 3: Ressourcen-Monitor & Dienste */}
+                  <div className={`p-3.5 rounded-2xl backdrop-blur-2xl border space-y-2 text-xs ${statusCardGlass}`}>
+                    <div className={`flex items-center justify-between pb-2 border-b ${statusDivider}`}>
+                      <span className={`font-semibold ${statusTitleText}`}>
+                        Ressourcen &amp; Dienste
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => launchApp('dashboard')}
+                        className="text-[11px] font-medium text-[#0077e6] dark:text-[#4CC2FF] hover:underline"
+                      >
+                        Monitor
+                      </button>
+                    </div>
+                    <div className="flex items-center justify-between font-mono">
+                      <span className={statusMutedText}>Gesamtbelegung</span>
+                      <span className={`tabular-nums font-semibold ${statusTitleText}`}>
+                        {(usedStorageGb / 1000).toFixed(1)} / {(totalStorageGb / 1000).toFixed(1)} TB ({usedPct}%)
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between font-mono">
+                      <span className={statusMutedText}>Docker / LXDE / KVM</span>
+                      <span className={`tabular-nums ${statusTitleText}`}>
+                        {runningContainers} · {runningLxde} · {runningVms}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between font-mono">
+                      <span className={statusMutedText}>SMB3 / NFS Clients</span>
+                      <span className={`tabular-nums ${statusTitleText}`}>
+                        {activeSmbClients + activeNfsMounts} aktiv
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between font-mono">
+                      <span className={statusMutedText}>VPN Tunnel aktiv</span>
+                      <span className="tabular-nums text-emerald-600 dark:text-emerald-400">
+                        {activeVpnClients} Client(s)
+                      </span>
+                    </div>
+                    <div className={`pt-2 border-t ${statusDivider} flex items-center justify-between text-[11px] font-mono ${statusMutedText}`}>
+                      <span className="inline-flex items-center gap-1">
+                        <ShieldCheck className="w-3 h-3 text-emerald-500" />
+                        PQC Hardening
+                      </span>
+                      <span>ML-KEM-768</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </aside>
+          );
+        })()}
 
         {/* =============================================================== */}
-        {/* DSM MAIN MENU APP LAUNCHER OVERLAY (Top-Left 4-tile grid)       */}
+        {/* UNIFIED GLASS MAIN MENU APP LAUNCHER OVERLAY                    */}
         {/* =============================================================== */}
         {mainMenuOpen && (
           <div
             onClick={(e) => e.stopPropagation()}
-            className="absolute top-2 left-2.5 z-50 w-[94vw] max-w-[640px] bg-white/94 dark:bg-[#0B0B0B]/96 backdrop-blur-2xl border border-slate-200/90 dark:border-white/[0.14] rounded-2xl shadow-2xl overflow-hidden"
+            className={`absolute top-2 left-2.5 z-50 w-[94vw] max-w-[640px] border rounded-2xl overflow-hidden ${uiGlass.popover}`}
           >
-            <div className="px-5 py-3.5 border-b border-slate-200/80 dark:border-white/[0.08] flex items-center justify-between">
+            <div className="px-5 py-3.5 border-b border-slate-900/10 dark:border-white/[0.1] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <ArctisLogo size="sm" showWordmark />
-                <span className="text-xs text-slate-500 dark:text-slate-400">Hauptmenü</span>
+                <span className="text-xs text-slate-500 dark:text-zinc-400">Hauptmenü</span>
               </div>
-              <span className="text-[11px] font-mono text-slate-500">{state.hostname}</span>
+              <span className="text-[11px] font-mono text-slate-500 dark:text-zinc-400">{state.hostname}</span>
             </div>
 
             <div className="p-5 grid grid-cols-3 sm:grid-cols-4 gap-3 max-h-[70vh] overflow-y-auto">
@@ -3437,14 +3932,16 @@ export const Layout: React.FC<LayoutProps> = ({
                     key={app.id}
                     type="button"
                     onClick={() => launchApp(app.id)}
-                    className={`flex flex-col items-center gap-2 p-3 rounded-xl transition-colors ${
+                    className={`group flex flex-col items-center gap-2 p-3 rounded-xl transition-colors ${
                       active
-                        ? 'bg-[#0077e6]/12 dark:bg-[#4CC2FF]/15 text-[#0067C0] dark:text-[#4CC2FF]'
-                        : 'hover:bg-slate-100 dark:hover:bg-white/[0.07] text-slate-800 dark:text-slate-100'
+                        ? uiGlass.barBtnActiveSoft
+                        : 'hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.08] text-slate-800 dark:text-zinc-100'
                     }`}
                   >
                     <span
-                      className={`w-11 h-11 rounded-2xl ${app.iconBg} text-white flex items-center justify-center shadow-sm`}
+                      className={`w-11 h-11 rounded-full flex items-center justify-center transition-colors ${
+                        active ? chromeIconBadgeActive : chromeIconBadge
+                      }`}
                     >
                       <Icon className="w-5 h-5" />
                     </span>
@@ -3464,7 +3961,7 @@ export const Layout: React.FC<LayoutProps> = ({
         {searchOpen && (
           <div
             onClick={(e) => e.stopPropagation()}
-            className="absolute inset-x-0 top-6 z-50 mx-auto w-[94vw] max-w-xl bg-white/96 dark:bg-[#0B0B0B]/98 backdrop-blur-2xl border border-slate-200 dark:border-white/[0.15] rounded-2xl shadow-2xl overflow-hidden"
+            className={`absolute inset-x-0 top-6 z-50 mx-auto w-[94vw] max-w-xl border rounded-2xl overflow-hidden ${uiGlass.popover}`}
           >
             <div className="p-3.5 border-b border-slate-100 dark:border-white/[0.08] flex items-center gap-2.5">
               <Search className="w-4 h-4 text-[#0077e6] dark:text-[#4CC2FF] shrink-0" />
@@ -3610,12 +4107,8 @@ export const Layout: React.FC<LayoutProps> = ({
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span
-                          className={`w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0 text-white ${
-                            entry.kind === 'action'
-                              ? 'bg-gradient-to-br from-[#0077e6] to-[#0284c7]'
-                              : entry.kind === 'wizard'
-                              ? 'bg-gradient-to-br from-emerald-500 to-teal-700'
-                              : entry.appRef?.iconBg || 'bg-slate-700'
+                          className={`w-7 h-7 rounded-full inline-flex items-center justify-center shrink-0 transition-colors ${
+                            active ? chromeIconBadgeActive : chromeIconBadge
                           }`}
                         >
                           {entry.kind === 'action' ? (
@@ -3634,7 +4127,7 @@ export const Layout: React.FC<LayoutProps> = ({
                           <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
                             {entry.title}
                           </div>
-                          <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                          <div className="text-[11px] text-slate-500 dark:text-zinc-400 truncate">
                             {entry.subtitle}
                           </div>
                         </div>
@@ -3681,7 +4174,7 @@ export const Layout: React.FC<LayoutProps> = ({
         {notifOpen && (
           <div
             onClick={(e) => e.stopPropagation()}
-            className="absolute top-2 right-3 z-50 w-96 max-w-[94vw] bg-white/95 dark:bg-[#0C0C0C]/98 backdrop-blur-2xl border border-slate-200 dark:border-white/[0.14] rounded-xl shadow-2xl overflow-hidden"
+            className={`absolute top-2 right-3 z-50 w-96 max-w-[94vw] border rounded-2xl overflow-hidden ${uiGlass.popover}`}
           >
             <div className="px-4 py-3 border-b border-slate-100 dark:border-white/[0.08] flex items-center justify-between gap-2">
               <div>
@@ -4002,6 +4495,26 @@ export const Layout: React.FC<LayoutProps> = ({
             else if (tool === 'local-search') setLocalSearchModalOpen(true);
             else if (tool === 'family-quotas') setFamilyQuotasModalOpen(true);
             else if (tool === 'activity-timeline') setActivityTimelineModalOpen(true);
+            else if (tool === 'capacity-raid-planner') setCapacityRaidModalOpen(true);
+            else if (tool === 'gpu-passthrough') setGpuPassthroughModalOpen(true);
+            else if (tool === 'compose-proxy-tls') setComposeProxyModalOpen(true);
+            else if (tool === 'dual-nas-failover') setDualNasFailoverModalOpen(true);
+            else if (tool === 'webhook-router') setWebhookRouterModalOpen(true);
+            else if (tool === 'security-hardening') setSecurityHardeningModalOpen(true);
+            else if (tool === 'airgap-vault') setAirGapVaultModalOpen(true);
+            else if (tool === 'disk-migration') setDiskMigrationModalOpen(true);
+            else if (tool === 'live-perf') setLivePerfModalOpen(true);
+            else if (tool === 'local-media-ocr') setLocalMediaOcrModalOpen(true);
+            else if (tool === 'zfs-tpm-keyescrow') setZfsTpmKeyEscrowModalOpen(true);
+            else if (tool === 'client-backup-hub') setClientBackupHubModalOpen(true);
+            else if (tool === 'lan-dns-adblock') setLanDnsAdblockModalOpen(true);
+            else if (tool === 'local-registry-mirror') setLocalRegistryMirrorModalOpen(true);
+            else if (tool === 'kvm-cloudinit-sandbox') setKvmCloudInitSandboxModalOpen(true);
+            else if (tool === 'pxe-baremetal') setPxeBaremetalModalOpen(true);
+            else if (tool === 'nvr-frigate') setNvrFrigateModalOpen(true);
+            else if (tool === 'smarthome-gateway') setSmarthomeGatewayModalOpen(true);
+            else if (tool === 'edge-ai-console') setEdgeAiConsoleModalOpen(true);
+            else if (tool === 'shortcut-hud') setShortcutHudOpen(true);
           }}
           onNotify={onNotify}
         />
@@ -4323,7 +4836,225 @@ export const Layout: React.FC<LayoutProps> = ({
               onNotify={onNotify}
             />
           )}
+
+          {capacityRaidModalOpen && (
+            <CapacityRaidPlannerModal
+              open={capacityRaidModalOpen}
+              onClose={() => setCapacityRaidModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {gpuPassthroughModalOpen && (
+            <GpuPassthroughStudioModal
+              open={gpuPassthroughModalOpen}
+              onClose={() => setGpuPassthroughModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {composeProxyModalOpen && (
+            <ComposeProxyTlsModal
+              open={composeProxyModalOpen}
+              onClose={() => setComposeProxyModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {dualNasFailoverModalOpen && (
+            <DualNasFailoverModal
+              open={dualNasFailoverModalOpen}
+              onClose={() => setDualNasFailoverModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {webhookRouterModalOpen && (
+            <WebhookNotifyRouterModal
+              open={webhookRouterModalOpen}
+              onClose={() => setWebhookRouterModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {securityHardeningModalOpen && (
+            <SecurityHardeningGuardModal
+              open={securityHardeningModalOpen}
+              onClose={() => setSecurityHardeningModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {airGapVaultModalOpen && (
+            <AirGapBackupVaultModal
+              open={airGapVaultModalOpen}
+              onClose={() => setAirGapVaultModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {diskMigrationModalOpen && (
+            <DiskMigrationWizardModal
+              open={diskMigrationModalOpen}
+              onClose={() => setDiskMigrationModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {livePerfModalOpen && (
+            <LivePerfBottleneckModal
+              open={livePerfModalOpen}
+              onClose={() => setLivePerfModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {localMediaOcrModalOpen && (
+            <LocalMediaOcrPipelineModal
+              open={localMediaOcrModalOpen}
+              onClose={() => setLocalMediaOcrModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode === 'live-host' ? 'live-host' : 'demo'}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {zfsTpmKeyEscrowModalOpen && (
+            <ZfsTpmKeyEscrowModal
+              open={zfsTpmKeyEscrowModalOpen}
+              onClose={() => setZfsTpmKeyEscrowModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {clientBackupHubModalOpen && (
+            <ClientBackupHubModal
+              open={clientBackupHubModalOpen}
+              onClose={() => setClientBackupHubModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {lanDnsAdblockModalOpen && (
+            <LanDnsAdblockModal
+              open={lanDnsAdblockModalOpen}
+              onClose={() => setLanDnsAdblockModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {localRegistryMirrorModalOpen && (
+            <LocalRegistryMirrorModal
+              open={localRegistryMirrorModalOpen}
+              onClose={() => setLocalRegistryMirrorModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {kvmCloudInitSandboxModalOpen && (
+            <KvmCloudInitSandboxModal
+              open={kvmCloudInitSandboxModalOpen}
+              onClose={() => setKvmCloudInitSandboxModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {pxeBaremetalModalOpen && (
+            <PxeBaremetalBurninModal
+              open={pxeBaremetalModalOpen}
+              onClose={() => setPxeBaremetalModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {nvrFrigateModalOpen && (
+            <NvrFrigateStudioModal
+              open={nvrFrigateModalOpen}
+              onClose={() => setNvrFrigateModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {smarthomeGatewayModalOpen && (
+            <SmarthomeGatewayModal
+              open={smarthomeGatewayModalOpen}
+              onClose={() => setSmarthomeGatewayModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
+
+          {edgeAiConsoleModalOpen && (
+            <EdgeAiConsoleModal
+              open={edgeAiConsoleModalOpen}
+              onClose={() => setEdgeAiConsoleModalOpen(false)}
+              nasState={state}
+              connectionMode={connectionMode}
+              adminToken={adminToken}
+              onNotify={onNotify}
+            />
+          )}
         </Suspense>
+
+        <DesktopShortcutHudModal
+          open={shortcutHudOpen}
+          onClose={() => setShortcutHudOpen(false)}
+          workspaceState={workspaceTilingState}
+          onSelectWorkspace={handleSelectVirtualWorkspace}
+          onSelectTilingPreset={handleApplyWindowTilingPreset}
+          onRunShortcut={handleRunDesktopShortcut}
+        />
 
         {/* =============================================================== */}
         {/* DSM USER / OPTIONS MENU POPOVER                                 */}
@@ -4331,7 +5062,7 @@ export const Layout: React.FC<LayoutProps> = ({
         {userMenuOpen && (
           <div
             onClick={(e) => e.stopPropagation()}
-            className="absolute top-2 right-3 z-50 w-64 bg-white/95 dark:bg-[#0C0C0C]/98 backdrop-blur-2xl border border-slate-200 dark:border-white/[0.14] rounded-xl shadow-2xl p-2 text-xs"
+            className={`absolute top-2 right-3 z-50 w-64 border rounded-2xl p-2 text-xs ${uiGlass.popover}`}
           >
             <div className="px-3 py-2.5 border-b border-slate-100 dark:border-white/[0.08]">
               <div className="font-semibold text-slate-900 dark:text-white">Administrator</div>
@@ -4660,7 +5391,7 @@ export const Layout: React.FC<LayoutProps> = ({
       {/* Mobile & Tablet Portrait Primary Bottom Tab Bar (< 768px, <= 15% total sticky height, >= 44px touch targets) */}
       <nav
         aria-label="Mobile Hauptnavigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 h-14 bg-white/95 dark:bg-[#0A0A0A]/95 backdrop-blur-md border-t border-slate-200 dark:border-white/[0.1] grid grid-cols-5 items-stretch px-1 select-none"
+        className={`md:hidden fixed bottom-0 inset-x-0 z-40 h-14 border-t grid grid-cols-5 items-stretch px-1 select-none ${uiGlass.bar}`}
       >
         {(
           [
@@ -4737,7 +5468,7 @@ export const Layout: React.FC<LayoutProps> = ({
             className="absolute inset-0 bg-black/60 backdrop-blur-xs"
             onClick={() => setMobileSheetOpen(false)}
           />
-          <div className="relative z-10 max-h-[84vh] bg-white dark:bg-[#0A0A0A] border-t border-slate-200 dark:border-white/[0.12] rounded-t-3xl flex flex-col overflow-hidden">
+          <div className={`relative z-10 max-h-[84vh] border-t rounded-t-3xl flex flex-col overflow-hidden ${uiGlass.popover}`}>
             <div className="pt-2.5 pb-3 px-4 border-b border-slate-100 dark:border-white/[0.08] space-y-3 shrink-0">
               <div className="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-white/[0.2] mx-auto" />
               <div className="flex items-center justify-between gap-2">
@@ -4892,9 +5623,11 @@ export const Layout: React.FC<LayoutProps> = ({
                             }`}
                           >
                             <span
-                              className={`w-7 h-7 rounded-lg ${item.iconBg} text-white inline-flex items-center justify-center shrink-0`}
+                              className={`w-7 h-7 rounded-full inline-flex items-center justify-center shrink-0 ${
+                                active ? chromeIconBadgeActive : chromeIconBadge
+                              }`}
                             >
-                              <Icon className="w-4 h-4" />
+                              <Icon className="w-3.5 h-3.5" />
                             </span>
                             <span className="text-xs truncate">{item.shortLabel}</span>
                           </button>

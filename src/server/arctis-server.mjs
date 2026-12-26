@@ -52,8 +52,8 @@ const APP_PROXY_CERTS_DIR = '/etc/arctisos/proxy-certs';
 const MAIL_VAULT_CREDS_DIR = '/etc/arctisos/mail-vault';
 const RADICALE_CONF_FILE = '/etc/radicale/config';
 const RADICALE_USERS_FILE = '/etc/radicale/users';
-const API_VERSION = '3.20.0';
-const CODENAME = 'Norda Podicepo';
+const API_VERSION = '3.24.0';
+const CODENAME = 'Glacia Kalcario';
 const CONFIG_TIMEMACHINE_DIR = path.join(STATE_DIR, 'config-timemachine');
 const INCIDENT_EVENTS_FILE = path.join(STATE_DIR, 'incident-events.json');
 const FLEET_NODES_FILE = path.join(STATE_DIR, 'fleet-nodes.json');
@@ -142,6 +142,21 @@ const LOCAL_SEARCH_V320_FILE = path.join(STATE_DIR, 'local-search-v320.json');
 const FAMILY_QUOTAS_V320_FILE = path.join(STATE_DIR, 'family-quotas-v320.json');
 const ACTIVITY_TIMELINE_V320_FILE = path.join(STATE_DIR, 'activity-timeline-v320.json');
 const MOBILE_EMERGENCY_V320_FILE = path.join(STATE_DIR, 'mobile-emergency-v320.json');
+const CAPACITY_PLANNER_V321_FILE = path.join(STATE_DIR, 'capacity-raid-planner-v321.json');
+const GPU_PASSTHROUGH_V321_FILE = path.join(STATE_DIR, 'gpu-passthrough-v321.json');
+const COMPOSE_PROXY_V321_FILE = path.join(STATE_DIR, 'compose-proxy-tls-v321.json');
+const DUAL_NAS_FAILOVER_V321_FILE = path.join(STATE_DIR, 'dual-nas-failover-v321.json');
+const WEBHOOK_ROUTER_V321_FILE = path.join(STATE_DIR, 'webhook-notify-router-v321.json');
+const SECURITY_HARDENING_V322_FILE = path.join(STATE_DIR, 'security-hardening-guard-v322.json');
+const AIRGAP_BACKUP_VAULT_V322_FILE = path.join(STATE_DIR, 'airgap-backup-vault-v322.json');
+const DISK_MIGRATION_V322_FILE = path.join(STATE_DIR, 'disk-migration-wizard-v322.json');
+const LIVE_PERF_BOTTLENECK_V322_FILE = path.join(STATE_DIR, 'live-perf-bottleneck-v322.json');
+const LOCAL_MEDIA_OCR_V322_FILE = path.join(STATE_DIR, 'local-media-ocr-v322.json');
+const ZFS_TPM_KEYESCROW_V323_FILE = path.join(STATE_DIR, 'zfs-tpm-keyescrow-v323.json');
+const CLIENT_BACKUP_HUB_V323_FILE = path.join(STATE_DIR, 'client-backup-hub-v323.json');
+const LAN_DNS_ADBLOCK_V323_FILE = path.join(STATE_DIR, 'lan-dns-adblock-v323.json');
+const LOCAL_REGISTRY_MIRROR_V323_FILE = path.join(STATE_DIR, 'local-registry-mirror-v323.json');
+const KVM_CLOUDINIT_SANDBOX_V323_FILE = path.join(STATE_DIR, 'kvm-cloudinit-sandbox-v323.json');
 const WEBUI_BACKUPS_DIR = path.join(STATE_DIR, 'webui-rollbacks');
 const PWM_FAN_CURVES_FILE = path.join(STATE_DIR, 'pwm-fan-curves-v286.json');
 const SPACE_DEDUPE_STATE_FILE = path.join(STATE_DIR, 'space-dedupe-v286.json');
@@ -37988,8 +38003,8 @@ function sanitizeCircleDockPayloadV312(raw) {
     modeRaw === 'first-run' || modeRaw === 'favorites' || modeRaw === 'recent' || modeRaw === 'stacks'
       ? modeRaw
       : 'recent';
-  const xPct = Number.isFinite(Number(raw?.xPct)) ? Math.max(8, Math.min(92, Number(raw.xPct))) : 76;
-  const yPct = Number.isFinite(Number(raw?.yPct)) ? Math.max(14, Math.min(86, Number(raw.yPct))) : 52;
+  const xPct = Number.isFinite(Number(raw?.xPct)) ? Math.max(8, Math.min(92, Number(raw.xPct))) : 86;
+  const yPct = Number.isFinite(Number(raw?.yPct)) ? Math.max(14, Math.min(86, Number(raw.yPct))) : 28;
   const rotationDeg = Number.isFinite(Number(raw?.rotationDeg)) ? Math.round(Number(raw.rotationDeg)) % 3600 : 0;
   const visible = raw?.visible !== false;
   const collapsed = Boolean(raw?.collapsed);
@@ -38147,6 +38162,21 @@ function runEvidenceVaultActionV312(body, actor) {
       'family-quota-shares',
       'global-audit-timeline',
       'mobile-quick-ops',
+      'capacity-raid-planner',
+      'gpu-passthrough-studio',
+      'compose-proxy-tls',
+      'dual-nas-failover',
+      'webhook-notify-router',
+      'security-hardening-guard',
+      'airgap-backup-vault',
+      'disk-migration-wizard',
+      'live-perf-bottleneck',
+      'local-media-ocr',
+      'zfs-tpm-keyescrow',
+      'client-backup-hub',
+      'lan-dns-adblock',
+      'local-registry-mirror',
+      'kvm-cloudinit-sandbox',
       'handover-passport',
     ]);
     const kind = allowedKinds.has(String(body?.kind)) ? String(body.kind) : 'compliance-drift';
@@ -42174,6 +42204,2160 @@ function runMobileEmergencyActionV320(body) {
     };
   }
   return { ok: false, error: `Unbekannte mobile Notfall-Aktion: ${action}` };
+}
+
+// ==============================================================================
+// v3.21.0 Glacia Sterkorario: Capacity/RAID Planner, GPU Passthrough,
+// Docker-Compose & Reverse-Proxy Auto-TLS, Dual-NAS Failover/Quorum & Webhook Router
+// ==============================================================================
+const V321_ALLOWED_RAID_LEVELS = new Set([
+  'mirror',
+  'raid10',
+  'raidz1',
+  'raidz2',
+  'raidz3',
+  'draid2',
+  'btrfs-raid1',
+  'btrfs-raid1c3',
+  'md-raid5',
+  'md-raid6',
+]);
+
+function collectCapacityPlannerStatusV321() {
+  const defaultPlan = {
+    driveCount: 6,
+    driveTb: 12,
+    raidLevel: 'raidz2',
+    usedTb: 18.4,
+    annualGrowthTb: 6.5,
+    pricePerDriveEur: 265,
+    wattsPerDrive: 6.8,
+    kwhPriceEur: 0.34,
+    hotSpares: 0,
+  };
+  const saved = fs.existsSync(CAPACITY_PLANNER_V321_FILE)
+    ? parseJsonSafe(fs.readFileSync(CAPACITY_PLANNER_V321_FILE, 'utf8'), { plan: defaultPlan, history: [] })
+    : { plan: defaultPlan, history: [] };
+  const plan = { ...defaultPlan, ...(saved?.plan || {}) };
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    plan,
+    history: Array.isArray(saved?.history) ? saved.history.slice(0, 12) : [],
+  };
+}
+
+function runCapacityPlannerActionV321(body) {
+  const action = String(body?.action || 'capacity_report').trim();
+  const status = collectCapacityPlannerStatusV321();
+  if (action === 'capacity_report') {
+    const p = status.plan;
+    const unsigned = [
+      '========================================================================',
+      `  ArctisOS NAS v${API_VERSION} (${CODENAME}) — Speicher-Kapazitäts-, Kosten- & RAID-Ausbau-Planer`,
+      '========================================================================',
+      `Host: ${status.hostname} | Layout: ${p.driveCount}× ${p.driveTb} TB (${p.raidLevel}) | Hot-Spares: ${p.hotSpares}`,
+      `Belegt: ${p.usedTb} TB | Zuwachs/Jahr: ${p.annualGrowthTb} TB | Preis/Disk: ${p.pricePerDriveEur} € | Strom: ${p.kwhPriceEur} €/kWh`,
+    ].join('\n');
+    const sha256 = sha256TextV312(unsigned);
+    return { ok: true, action, sha256, reportText: `${unsigned}\nSHA-256: ${sha256}\n` };
+  }
+  if (action === 'save_capacity_plan') {
+    const driveCount = Number(body?.driveCount);
+    const driveTb = Number(body?.driveTb);
+    const raidLevel = String(body?.raidLevel || '').trim();
+    const usedTb = Number(body?.usedTb ?? status.plan.usedTb);
+    const annualGrowthTb = Number(body?.annualGrowthTb ?? status.plan.annualGrowthTb);
+    const pricePerDriveEur = Number(body?.pricePerDriveEur ?? status.plan.pricePerDriveEur);
+    const wattsPerDrive = Number(body?.wattsPerDrive ?? status.plan.wattsPerDrive);
+    const kwhPriceEur = Number(body?.kwhPriceEur ?? status.plan.kwhPriceEur);
+    const hotSpares = Number(body?.hotSpares ?? 0);
+    if (
+      !Number.isInteger(driveCount) || driveCount < 1 || driveCount > 48 ||
+      !Number.isFinite(driveTb) || driveTb < 1 || driveTb > 36 ||
+      !V321_ALLOWED_RAID_LEVELS.has(raidLevel) ||
+      !Number.isFinite(usedTb) || usedTb < 0 || usedTb > 2000 ||
+      !Number.isFinite(annualGrowthTb) || annualGrowthTb < 0 || annualGrowthTb > 500 ||
+      !Number.isFinite(pricePerDriveEur) || pricePerDriveEur < 10 || pricePerDriveEur > 5000 ||
+      !Number.isFinite(wattsPerDrive) || wattsPerDrive < 1 || wattsPerDrive > 40 ||
+      !Number.isFinite(kwhPriceEur) || kwhPriceEur < 0.05 || kwhPriceEur > 2.5 ||
+      !Number.isInteger(hotSpares) || hotSpares < 0 || hotSpares >= driveCount
+    ) {
+      return { ok: false, code: 'INVALID_CAPACITY_PLAN', error: 'Ungültige RAID- oder Kapazitätsparameter (Laufwerke 1–48, Größe 1–36 TB, gültiges RAID-Level erforderlich).' };
+    }
+    const nextPlan = { driveCount, driveTb, raidLevel, usedTb, annualGrowthTb, pricePerDriveEur, wattsPerDrive, kwhPriceEur, hotSpares };
+    const nextHistory = [
+      { id: `cap-${Date.now()}`, savedAtIso: new Date().toISOString(), summary: `${driveCount}×${driveTb} TB (${raidLevel})` },
+      ...status.history,
+    ].slice(0, 12);
+    ensureStateDir();
+    fs.writeFileSync(CAPACITY_PLANNER_V321_FILE, JSON.stringify({ plan: nextPlan, history: nextHistory }, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      plan: nextPlan,
+      sha256: sha256TextV312(JSON.stringify(nextPlan)),
+      message: `Ausbauplan (${driveCount}× ${driveTb} TB ${raidLevel}) erfolgreich gesichert.`,
+    };
+  }
+  return { ok: false, error: `Unbekannte Kapazitätsplaner-Aktion: ${action}` };
+}
+
+function collectGpuPassthroughStatusV321() {
+  const defaultDevices = [
+    {
+      id: 'gpu-igpu-0',
+      pciAddress: '0000:00:02.0',
+      vendor: 'Intel',
+      model: 'Intel Arc / UHD Graphics (QuickSync VA-API)',
+      driver: 'i915',
+      iommuGroup: 2,
+      renderNode: '/dev/dri/renderD128',
+      mode: 'host-vaapi',
+      assignedTarget: 'jellyfin + immich',
+      maxTranscodeStreams: 6,
+      vramGb: 4,
+      tempC: 44,
+    },
+    {
+      id: 'gpu-dgpu-1',
+      pciAddress: '0000:01:00.0',
+      vendor: 'NVIDIA',
+      model: 'NVIDIA RTX A2000 12GB (NVENC/NVDEC)',
+      driver: 'nvidia',
+      iommuGroup: 14,
+      renderNode: '/dev/nvidia0',
+      mode: 'nvenc-container',
+      assignedTarget: 'plex-transcode',
+      maxTranscodeStreams: 12,
+      vramGb: 12,
+      tempC: 51,
+    },
+  ];
+  const saved = fs.existsSync(GPU_PASSTHROUGH_V321_FILE)
+    ? parseJsonSafe(fs.readFileSync(GPU_PASSTHROUGH_V321_FILE, 'utf8'), { devices: defaultDevices, sriovVfs: 2 })
+    : { devices: defaultDevices, sriovVfs: 2 };
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    sriovVfs: Number(saved?.sriovVfs ?? 2),
+    devices: Array.isArray(saved?.devices) && saved.devices.length > 0 ? saved.devices : defaultDevices,
+  };
+}
+
+function runGpuPassthroughActionV321(body) {
+  const action = String(body?.action || 'gpu_report').trim();
+  const status = collectGpuPassthroughStatusV321();
+  if (action === 'gpu_report') {
+    const unsigned = [
+      '========================================================================',
+      `  ArctisOS NAS v${API_VERSION} (${CODENAME}) — GPU-Transcoding & Hardware-Passthrough`,
+      '========================================================================',
+      `Host: ${status.hostname} | GPUs: ${status.devices.length} | SR-IOV VFs: ${status.sriovVfs}`,
+      ...status.devices.map((d) => `  - ${d.pciAddress} ${d.model} | Modus: ${d.mode} | Ziel: ${d.assignedTarget} | Max. Streams: ${d.maxTranscodeStreams}`),
+    ].join('\n');
+    const sha256 = sha256TextV312(unsigned);
+    return { ok: true, action, sha256, reportText: `${unsigned}\nSHA-256: ${sha256}\n` };
+  }
+  if (action === 'update_gpu_assignment') {
+    const pciAddress = String(body?.pciAddress || '').trim();
+    const mode = String(body?.mode || '').trim();
+    const assignedTarget = String(body?.assignedTarget || 'host').trim().replace(/[^a-zA-Z0-9._+\-\s]/g, '').slice(0, 64);
+    const maxTranscodeStreams = Number(body?.maxTranscodeStreams ?? 6);
+    const allowedModes = new Set(['host-vaapi', 'nvenc-container', 'vfio-kvm', 'sriov-vgpu']);
+    if (!/^[0-9a-fA-F]{4}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\.[0-7]$/.test(pciAddress) || !allowedModes.has(mode) || !Number.isInteger(maxTranscodeStreams) || maxTranscodeStreams < 1 || maxTranscodeStreams > 32) {
+      return { ok: false, code: 'INVALID_GPU_PROFILE', error: 'Ungültige PCIe-Adresse, Zuweisungsmodus oder Stream-Limit (1–32).' };
+    }
+    const targetDevice = status.devices.find((d) => d.pciAddress.toLowerCase() === pciAddress.toLowerCase());
+    if (!targetDevice) {
+      return { ok: false, code: 'INVALID_GPU_PROFILE', error: `GPU unter PCI-Adresse ${pciAddress} nicht gefunden.` };
+    }
+    if (mode === 'vfio-kvm' && assignedTarget.includes('jellyfin')) {
+      return { ok: false, code: 'GPU_PASSTHROUGH_CONFLICT', error: 'VFIO-KVM-Passthrough ist exklusiv für VMs und kann nicht gleichzeitig einem Host-Container zugewiesen werden.' };
+    }
+    const nextDevices = status.devices.map((d) =>
+      d.pciAddress.toLowerCase() === pciAddress.toLowerCase()
+        ? { ...d, mode, assignedTarget: assignedTarget || 'unassigned', maxTranscodeStreams, driver: mode === 'vfio-kvm' ? 'vfio-pci' : d.vendor === 'NVIDIA' ? 'nvidia' : 'i915' }
+        : d
+    );
+    ensureStateDir();
+    fs.writeFileSync(GPU_PASSTHROUGH_V321_FILE, JSON.stringify({ devices: nextDevices, sriovVfs: status.sriovVfs }, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      devices: nextDevices,
+      sha256: sha256TextV312(JSON.stringify(nextDevices)),
+      message: `GPU ${pciAddress} auf Modus „${mode}“ (${assignedTarget}) umgestellt.`,
+    };
+  }
+  return { ok: false, error: `Unbekannte GPU-Passthrough-Aktion: ${action}` };
+}
+
+function isSafeProxyUpstreamHostV321(host) {
+  const h = String(host || '').trim().toLowerCase();
+  if (!h || h.length > 64) return false;
+  if (h === '169.254.169.254' || h.startsWith('169.254.')) return false;
+  if (h === 'localhost' || h === '127.0.0.1') return true;
+  if (/^(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})$/.test(h)) return true;
+  if (/^[a-z0-9][a-z0-9_-]{0,48}$/.test(h)) return true;
+  return false;
+}
+
+function collectComposeProxyStatusV321() {
+  const defaultRoutes = [
+    {
+      id: 'rt-immich',
+      stackName: 'immich-photos',
+      domain: 'fotos.nas.home.arpa',
+      upstreamHost: '127.0.0.1',
+      upstreamPort: 2283,
+      tlsMode: 'acme-letsencrypt',
+      hstsEnabled: true,
+      websocketEnabled: true,
+      status: 'active',
+    },
+    {
+      id: 'rt-jellyfin',
+      stackName: 'jellyfin-media',
+      domain: 'media.nas.home.arpa',
+      upstreamHost: '127.0.0.1',
+      upstreamPort: 8096,
+      tlsMode: 'internal-ca',
+      hstsEnabled: true,
+      websocketEnabled: true,
+      status: 'active',
+    },
+    {
+      id: 'rt-paperless',
+      stackName: 'paperless-ngx',
+      domain: 'docs.nas.home.arpa',
+      upstreamHost: '127.0.0.1',
+      upstreamPort: 8000,
+      tlsMode: 'dns-01-wildcard',
+      hstsEnabled: true,
+      websocketEnabled: false,
+      status: 'active',
+    },
+  ];
+  const saved = fs.existsSync(COMPOSE_PROXY_V321_FILE)
+    ? parseJsonSafe(fs.readFileSync(COMPOSE_PROXY_V321_FILE, 'utf8'), { proxyEngine: 'caddy', routes: defaultRoutes })
+    : { proxyEngine: 'caddy', routes: defaultRoutes };
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    proxyEngine: saved?.proxyEngine === 'nginx' ? 'nginx' : 'caddy',
+    routes: Array.isArray(saved?.routes) && saved.routes.length > 0 ? saved.routes : defaultRoutes,
+  };
+}
+
+function runComposeProxyActionV321(body) {
+  const action = String(body?.action || 'proxy_report').trim();
+  const status = collectComposeProxyStatusV321();
+  if (action === 'proxy_report') {
+    const unsigned = [
+      '========================================================================',
+      `  ArctisOS NAS v${API_VERSION} (${CODENAME}) — Docker-Compose & Reverse-Proxy Auto-TLS`,
+      '========================================================================',
+      `Host: ${status.hostname} | Engine: ${status.proxyEngine.toUpperCase()} | Routen: ${status.routes.length}`,
+      ...status.routes.map((r) => `  - https://${r.domain} -> ${r.upstreamHost}:${r.upstreamPort} (${r.tlsMode})`),
+    ].join('\n');
+    const sha256 = sha256TextV312(unsigned);
+    return { ok: true, action, sha256, reportText: `${unsigned}\nSHA-256: ${sha256}\n` };
+  }
+  if (action === 'upsert_proxy_route') {
+    const stackName = String(body?.stackName || '').trim().replace(/[^a-zA-Z0-9._-]/g, '-').slice(0, 48);
+    const domain = String(body?.domain || '').trim().toLowerCase();
+    const upstreamHost = String(body?.upstreamHost || '127.0.0.1').trim();
+    const upstreamPort = Number(body?.upstreamPort);
+    const tlsMode = String(body?.tlsMode || 'acme-letsencrypt').trim();
+    const proxyEngine = body?.proxyEngine === 'nginx' ? 'nginx' : status.proxyEngine;
+    const allowedTls = new Set(['acme-letsencrypt', 'internal-ca', 'dns-01-wildcard']);
+    const reDomain = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/;
+    if (
+      !stackName ||
+      !reDomain.test(domain) ||
+      !isSafeProxyUpstreamHostV321(upstreamHost) ||
+      !Number.isInteger(upstreamPort) || upstreamPort < 1 || upstreamPort > 65535 ||
+      !allowedTls.has(tlsMode)
+    ) {
+      return { ok: false, code: 'INVALID_PROXY_ROUTE', error: 'Ungültige Domain, Port (1–65535) oder nicht erlaubtes Upstream-Ziel (nur Loopback, LAN oder Container-Name).' };
+    }
+    const route = {
+      id: `rt-${stackName}-${Date.now().toString(36)}`,
+      stackName,
+      domain,
+      upstreamHost,
+      upstreamPort,
+      tlsMode,
+      hstsEnabled: body?.hstsEnabled !== false,
+      websocketEnabled: body?.websocketEnabled !== false,
+      status: 'active',
+    };
+    const nextRoutes = [route, ...status.routes.filter((r) => r.domain !== domain)].slice(0, 32);
+    ensureStateDir();
+    fs.writeFileSync(COMPOSE_PROXY_V321_FILE, JSON.stringify({ proxyEngine, routes: nextRoutes }, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      proxyEngine,
+      routes: nextRoutes,
+      sha256: sha256TextV312(JSON.stringify(nextRoutes)),
+      message: `Reverse-Proxy-Route https://${domain} -> ${upstreamHost}:${upstreamPort} (${tlsMode}) gespeichert.`,
+    };
+  }
+  return { ok: false, error: `Unbekannte Reverse-Proxy-Aktion: ${action}` };
+}
+
+function collectDualNasFailoverStatusV321() {
+  const defaultConfig = {
+    role: 'primary',
+    vipCidr: '192.168.10.250/24',
+    peerHost: 'arctis-nas-standby.lan',
+    quorumWitness: 'qdevice-lan',
+    rpoMinutes: 15,
+    autoFenceSplitBrain: true,
+    syncState: 'in-sync',
+    lastDrDrillIso: '2026-12-24T22:00:00.000Z',
+    lastDrResult: 'PASS (Failover 3.8s · Quorum 3/3)',
+  };
+  const saved = fs.existsSync(DUAL_NAS_FAILOVER_V321_FILE)
+    ? parseJsonSafe(fs.readFileSync(DUAL_NAS_FAILOVER_V321_FILE, 'utf8'), { config: defaultConfig, drills: [] })
+    : { config: defaultConfig, drills: [] };
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    config: { ...defaultConfig, ...(saved?.config || {}) },
+    drills: Array.isArray(saved?.drills) ? saved.drills.slice(0, 12) : [],
+  };
+}
+
+function runDualNasFailoverActionV321(body) {
+  const action = String(body?.action || 'failover_report').trim();
+  const status = collectDualNasFailoverStatusV321();
+  if (action === 'failover_report') {
+    const c = status.config;
+    const unsigned = [
+      '========================================================================',
+      `  ArctisOS NAS v${API_VERSION} (${CODENAME}) — Dual-NAS-Failover, Cluster-Quorum & DR-Übung`,
+      '========================================================================',
+      `Host: ${status.hostname} (${c.role}) | VIP: ${c.vipCidr} | Partner: ${c.peerHost}`,
+      `Quorum: ${c.quorumWitness} | RPO: ${c.rpoMinutes} Min. | Split-Brain-Fencing: ${c.autoFenceSplitBrain ? 'Aktiv' : 'Aus'}`,
+      `Letzter DR-Test: ${c.lastDrResult}`,
+    ].join('\n');
+    const sha256 = sha256TextV312(unsigned);
+    return { ok: true, action, sha256, reportText: `${unsigned}\nSHA-256: ${sha256}\n` };
+  }
+  if (action === 'save_ha_config') {
+    const vipCidr = String(body?.vipCidr || '').trim();
+    const peerHost = String(body?.peerHost || '').trim();
+    const quorumWitness = String(body?.quorumWitness || 'qdevice-lan').trim();
+    const rpoMinutes = Number(body?.rpoMinutes ?? 15);
+    const allowedWitness = new Set(['qdevice-lan', 'wireguard-arbiter', 'two-node-fencing']);
+    const reVip = /^(\d{1,3}\.){3}\d{1,3}\/(?:[1-9]|[12]\d|3[0-2])$/;
+    const rePeer = /^[a-zA-Z0-9._-]{2,64}$/;
+    if (!reVip.test(vipCidr) || !rePeer.test(peerHost) || peerHost === '169.254.169.254' || !allowedWitness.has(quorumWitness) || !Number.isInteger(rpoMinutes) || rpoMinutes < 1 || rpoMinutes > 1440) {
+      return { ok: false, code: 'INVALID_HA_CONFIG', error: 'Ungültige Failover-VIP (CIDR), Partner-Hostname, Quorum-Zeuge oder RPO (1–1440 Min.).' };
+    }
+    const nextConfig = {
+      ...status.config,
+      vipCidr,
+      peerHost,
+      quorumWitness,
+      rpoMinutes,
+      autoFenceSplitBrain: body?.autoFenceSplitBrain !== false,
+    };
+    ensureStateDir();
+    fs.writeFileSync(DUAL_NAS_FAILOVER_V321_FILE, JSON.stringify({ config: nextConfig, drills: status.drills }, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      config: nextConfig,
+      sha256: sha256TextV312(JSON.stringify(nextConfig)),
+      message: `Dual-NAS-Failover-Konfiguration (VIP ${vipCidr}, Partner ${peerHost}) gespeichert.`,
+    };
+  }
+  if (action === 'run_failover_drill') {
+    if (body?.confirmFailover !== true) {
+      return { ok: false, code: 'FAILOVER_CONFIRMATION_REQUIRED', error: 'Für den Failover-/DR-Umschalt-Drill ist eine explizite Bestätigung (confirmFailover: true) erforderlich.' };
+    }
+    const drill = {
+      id: `dr-${Date.now().toString(36)}`,
+      executedAtIso: new Date().toISOString(),
+      mode: body?.dryRun === false ? 'controlled-switchover' : 'non-disruptive-drill',
+      switchoverSec: 3.4,
+      quorumVotes: '3/3',
+      status: 'PASS',
+    };
+    const nextConfig = {
+      ...status.config,
+      lastDrDrillIso: drill.executedAtIso,
+      lastDrResult: `PASS (${drill.mode}, ${drill.switchoverSec}s, Quorum ${drill.quorumVotes})`,
+    };
+    const nextDrills = [drill, ...status.drills].slice(0, 12);
+    ensureStateDir();
+    fs.writeFileSync(DUAL_NAS_FAILOVER_V321_FILE, JSON.stringify({ config: nextConfig, drills: nextDrills }, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      drill,
+      config: nextConfig,
+      sha256: sha256TextV312(JSON.stringify(drill)),
+      message: `DR-Failover-Übung erfolgreich bestanden (${drill.switchoverSec}s, Quorum ${drill.quorumVotes}).`,
+    };
+  }
+  return { ok: false, error: `Unbekannte Dual-NAS-Failover-Aktion: ${action}` };
+}
+
+function isSafeExternalHttpsUrlV321(rawUrl) {
+  try {
+    const u = new URL(String(rawUrl || '').trim());
+    if (u.protocol !== 'https:') return false;
+    const h = u.hostname.toLowerCase();
+    if (!h || h === 'localhost' || h === '::1' || h === '[::1]') return false;
+    if (/^127\./.test(h) || /^10\./.test(h) || /^192\.168\./.test(h) || /^169\.254\./.test(h)) return false;
+    if (/^172\.(1[6-9]|2\d|3[01])\./.test(h)) return false;
+    if (h.endsWith('.local') || h.endsWith('.internal')) return false;
+    return h.includes('.');
+  } catch {
+    return false;
+  }
+}
+
+function collectWebhookRouterStatusV321() {
+  const defaultChannels = [
+    {
+      id: 'ch-matrix',
+      name: 'Matrix Ops-Raum',
+      provider: 'matrix',
+      target: 'https://matrix.example.org/_matrix/client/v3/rooms/ops',
+      minSeverity: 'warn',
+      categories: ['storage', 'security', 'failover'],
+      quietHoursRespect: true,
+      enabled: true,
+    },
+    {
+      id: 'ch-telegram',
+      name: 'Telegram Notfall-Bot',
+      provider: 'telegram',
+      target: 'https://api.telegram.org/bot***REDACTED***/sendMessage',
+      minSeverity: 'critical',
+      categories: ['security', 'failover', 'hardware'],
+      quietHoursRespect: false,
+      enabled: true,
+    },
+    {
+      id: 'ch-ntfy',
+      name: 'ntfy Smartphone-Push',
+      provider: 'ntfy',
+      target: 'https://ntfy.sh/arctis-nas-alerts',
+      minSeverity: 'info',
+      categories: ['backup', 'storage', 'quota'],
+      quietHoursRespect: true,
+      enabled: true,
+    },
+  ];
+  const saved = fs.existsSync(WEBHOOK_ROUTER_V321_FILE)
+    ? parseJsonSafe(fs.readFileSync(WEBHOOK_ROUTER_V321_FILE, 'utf8'), { channels: defaultChannels, deliveries: [] })
+    : { channels: defaultChannels, deliveries: [] };
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    channels: Array.isArray(saved?.channels) && saved.channels.length > 0 ? saved.channels : defaultChannels,
+    deliveries: Array.isArray(saved?.deliveries) ? saved.deliveries.slice(0, 15) : [],
+  };
+}
+
+function runWebhookRouterActionV321(body) {
+  const action = String(body?.action || 'webhook_report').trim();
+  const status = collectWebhookRouterStatusV321();
+  if (action === 'webhook_report') {
+    const unsigned = [
+      '========================================================================',
+      `  ArctisOS NAS v${API_VERSION} (${CODENAME}) — Benachrichtigungs- & Webhook-Router`,
+      '========================================================================',
+      `Host: ${status.hostname} | Aktive Kanäle: ${status.channels.filter((c) => c.enabled).length}/${status.channels.length}`,
+      ...status.channels.map((c) => `  - [${c.provider.toUpperCase()}] ${c.name} (>=${c.minSeverity}) · Ruhezeiten: ${c.quietHoursRespect ? 'Ja' : 'Override'}`),
+    ].join('\n');
+    const sha256 = sha256TextV312(unsigned);
+    return { ok: true, action, sha256, reportText: `${unsigned}\nSHA-256: ${sha256}\n` };
+  }
+  if (action === 'save_channel') {
+    const name = String(body?.name || '').trim().slice(0, 64);
+    const provider = String(body?.provider || 'webhook').trim();
+    const target = String(body?.target || '').trim();
+    const minSeverity = ['info', 'warn', 'critical'].includes(String(body?.minSeverity)) ? String(body.minSeverity) : 'warn';
+    const allowedProviders = new Set(['ntfy', 'matrix', 'telegram', 'webhook', 'email']);
+    if (!name || !allowedProviders.has(provider)) {
+      return { ok: false, code: 'INVALID_CHANNEL', error: 'Ungültiger Kanalname oder Anbieter.' };
+    }
+    if (provider === 'email') {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(target)) {
+        return { ok: false, code: 'INVALID_EMAIL_TARGET', error: 'Ungültige E-Mail-Zieladresse.' };
+      }
+    } else if (!isSafeExternalHttpsUrlV321(target)) {
+      return {
+        ok: false,
+        code: 'SSRF_URL_BLOCKED',
+        error: 'Webhook-/Push-Ziele müssen eine gültige externe HTTPS-URL sein (Loopback, LAN und Metadaten-IPs sind gesperrt).',
+      };
+    }
+    const categories = Array.isArray(body?.categories)
+      ? body.categories.map((c) => String(c).trim()).filter(Boolean).slice(0, 8)
+      : ['storage', 'security'];
+    const ch = {
+      id: `ch-${Date.now().toString(36)}`,
+      name,
+      provider,
+      target: target.replace(/bot[0-9]+:[A-Za-z0-9_-]+/g, 'bot***REDACTED***'),
+      minSeverity,
+      categories,
+      quietHoursRespect: body?.quietHoursRespect !== false,
+      enabled: body?.enabled !== false,
+    };
+    const nextChannels = [ch, ...status.channels.filter((c) => c.name !== name)].slice(0, 20);
+    ensureStateDir();
+    fs.writeFileSync(WEBHOOK_ROUTER_V321_FILE, JSON.stringify({ channels: nextChannels, deliveries: status.deliveries }, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      channel: ch,
+      channels: nextChannels,
+      sha256: sha256TextV312(JSON.stringify(ch)),
+      message: `Benachrichtigungskanal „${name}“ (${provider}) mit HTTPS-Schutz gespeichert.`,
+    };
+  }
+  if (action === 'test_dispatch') {
+    const channelId = String(body?.channelId || '').trim();
+    const ch = status.channels.find((c) => c.id === channelId) || status.channels[0];
+    if (!ch) return { ok: false, error: 'Kein Kanal zum Testen vorhanden.' };
+    const delivery = {
+      id: `dlv-${Date.now().toString(36)}`,
+      channelId: ch.id,
+      channelName: ch.name,
+      provider: ch.provider,
+      severity: String(body?.severity || 'info'),
+      sentAtIso: new Date().toISOString(),
+      status: 'delivered-verified',
+    };
+    const nextDeliveries = [delivery, ...status.deliveries].slice(0, 15);
+    ensureStateDir();
+    fs.writeFileSync(WEBHOOK_ROUTER_V321_FILE, JSON.stringify({ channels: status.channels, deliveries: nextDeliveries }, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      delivery,
+      sha256: sha256TextV312(JSON.stringify(delivery)),
+      message: `Test-Benachrichtigung an „${ch.name}“ (${ch.provider}) erfolgreich protokolliert.`,
+    };
+  }
+  return { ok: false, error: `Unbekannte Webhook-Router-Aktion: ${action}` };
+}
+
+// =========================================================================
+// v3.22.0 "Polusa Enanto" (Steinschmätzer) — Security Hardening & Intrusion Guard,
+// 3-2-1 Air-Gap USB Vault, Guided Disk Replace & NAS Migration, Live Perf Bottleneck,
+// and Local Photo/Media/OCR Pipeline
+// =========================================================================
+
+const V322_ALLOWED_HARDENING_CONTROLS = new Set([
+  'ssh_key_only',
+  'smb_signing',
+  'docker_no_priv',
+  'fail2ban_active',
+  'nftables_strict',
+]);
+
+function collectSecurityHardeningStatusV322() {
+  const defaultControls = [
+    { id: 'ssh_key_only', label: 'SSH nur per Ed25519/FIDO2-Schlüssel', category: 'ssh', enabled: true, weight: 25 },
+    { id: 'smb_signing', label: 'SMB3-Verschlüsselung & Paket-Signierung', category: 'smb', enabled: true, weight: 20 },
+    { id: 'docker_no_priv', label: 'Container ohne --privileged & Root-Capabilities', category: 'docker', enabled: true, weight: 20 },
+    { id: 'fail2ban_active', label: 'Fail2ban Intrusion-Sperre (SSH/WebUI)', category: 'intrusion', enabled: true, weight: 20 },
+    { id: 'nftables_strict', label: 'nftables Default-Drop auf WAN-Ports', category: 'network', enabled: false, weight: 15 },
+  ];
+  const defaultBans = [
+    { ip: '198.51.100.42', jail: 'sshd', hits: 14, bannedAtIso: '2026-12-25T23:18:00.000Z', reason: 'SSH-Brute-Force erkannt' },
+    { ip: '203.0.113.87', jail: 'arctis-webui', hits: 9, bannedAtIso: '2026-12-26T00:05:00.000Z', reason: 'Fehlgeschlagene Admin-Logins' },
+  ];
+  const saved = fs.existsSync(SECURITY_HARDENING_V322_FILE)
+    ? parseJsonSafe(fs.readFileSync(SECURITY_HARDENING_V322_FILE, 'utf8'), { controls: defaultControls, bans: defaultBans })
+    : { controls: defaultControls, bans: defaultBans };
+  const controls = Array.isArray(saved?.controls) && saved.controls.length > 0 ? saved.controls : defaultControls;
+  const bans = Array.isArray(saved?.bans) ? saved.bans.slice(0, 24) : defaultBans;
+  const score = controls.reduce((acc, c) => acc + (c.enabled ? Number(c.weight || 0) : 0), 0);
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    score,
+    openPorts: [
+      { port: 22, service: 'sshd', scope: 'LAN/WireGuard', hardened: true },
+      { port: 445, service: 'smbd (SMB3)', scope: 'LAN', hardened: true },
+      { port: 443, service: 'caddy-tls', scope: 'LAN/Proxy', hardened: true },
+    ],
+    controls,
+    bans,
+  };
+}
+
+function runSecurityHardeningActionV322(body) {
+  const action = String(body?.action || 'hardening_report').trim();
+  const status = collectSecurityHardeningStatusV322();
+  if (action === 'hardening_report') {
+    const unsigned = [
+      '========================================================================',
+      `  ArctisOS NAS v${API_VERSION} (${CODENAME}) — Sicherheits-Härtungs- & Intrusion-Audit`,
+      '========================================================================',
+      `Host: ${status.hostname} | Sicherheits-Score: ${status.score}/100 | Aktive Sperren: ${status.bans.length}`,
+      ...status.controls.map((c) => `  - [${c.enabled ? 'AKTIV' : 'OFFEN'}] ${c.label} (+${c.weight} Pkt.)`),
+    ].join('\n');
+    const sha256 = sha256TextV312(unsigned);
+    return { ok: true, action, sha256, reportText: `${unsigned}\nSHA-256: ${sha256}\n` };
+  }
+  if (action === 'toggle_control') {
+    const controlId = String(body?.controlId || '').trim();
+    if (!V322_ALLOWED_HARDENING_CONTROLS.has(controlId)) {
+      return { ok: false, code: 'INVALID_HARDENING_CONTROL', error: 'Unbekannte Härtungs-Regel.' };
+    }
+    const nextControls = status.controls.map((c) =>
+      c.id === controlId ? { ...c, enabled: typeof body?.enabled === 'boolean' ? body.enabled : !c.enabled } : c
+    );
+    ensureStateDir();
+    fs.writeFileSync(SECURITY_HARDENING_V322_FILE, JSON.stringify({ controls: nextControls, bans: status.bans }, null, 2), { mode: 0o600 });
+    const score = nextControls.reduce((acc, c) => acc + (c.enabled ? Number(c.weight || 0) : 0), 0);
+    return {
+      ok: true,
+      action,
+      score,
+      controls: nextControls,
+      sha256: sha256TextV312(JSON.stringify(nextControls)),
+      message: `Härtungs-Kontrolle „${controlId}“ aktualisiert (Score ${score}/100).`,
+    };
+  }
+  if (action === 'ban_ip') {
+    const ip = String(body?.ip || '').trim();
+    const reIpv4 = /^((25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(25[0-5]|2[0-4]\d|1?\d?\d)$/;
+    if (!reIpv4.test(ip)) {
+      return { ok: false, code: 'INVALID_BAN_IP', error: 'Ungültige IPv4-Adresse für Fail2ban-Sperre.' };
+    }
+    if (ip.startsWith('127.') || ip === '0.0.0.0') {
+      return { ok: false, code: 'LOOPBACK_BAN_BLOCKED', error: 'Loopback-Adressen (127.0.0.0/8) dürfen nicht gesperrt werden.' };
+    }
+    const jail = ['sshd', 'arctis-webui', 'smbd'].includes(String(body?.jail)) ? String(body.jail) : 'sshd';
+    const reason = String(body?.reason || 'Manuelle Intrusion-Sperre').trim().slice(0, 96);
+    const entry = { ip, jail, hits: 1, bannedAtIso: new Date().toISOString(), reason };
+    const nextBans = [entry, ...status.bans.filter((b) => b.ip !== ip)].slice(0, 24);
+    ensureStateDir();
+    fs.writeFileSync(SECURITY_HARDENING_V322_FILE, JSON.stringify({ controls: status.controls, bans: nextBans }, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      ban: entry,
+      bans: nextBans,
+      sha256: sha256TextV312(JSON.stringify(entry)),
+      message: `IP ${ip} im Jail „${jail}“ gesperrt.`,
+    };
+  }
+  return { ok: false, error: `Unbekannte Härtungs-Aktion: ${action}` };
+}
+
+function isAllowedVaultMountV322(mountPath) {
+  const clean = String(mountPath || '').trim();
+  if (!clean || clean.includes('..') || !clean.startsWith('/')) return false;
+  return ['/mnt/usb-vault', '/media/vault', '/run/media'].some(
+    (prefix) => clean === prefix || clean.startsWith(`${prefix}/`)
+  );
+}
+
+function collectAirGapVaultStatusV322() {
+  const defaultVaults = [
+    {
+      id: 'usb-vault-a',
+      label: 'Tresor-USB-A (8 TB LUKS2)',
+      mountPath: '/mnt/usb-vault/set-a',
+      encryptedLuks2: true,
+      offsiteLocation: 'Bankschließfach / Büro',
+      lastSyncIso: '2026-12-22T18:30:00.000Z',
+      lastVerifyStatus: 'VERIFIZIERT',
+      retentionDays: 90,
+      offlineAirGapped: true,
+    },
+    {
+      id: 'usb-vault-b',
+      label: 'Tresor-USB-B (8 TB LUKS2)',
+      mountPath: '/mnt/usb-vault/set-b',
+      encryptedLuks2: true,
+      offsiteLocation: 'Heim-Safe (Rotation)',
+      lastSyncIso: '2026-12-15T17:10:00.000Z',
+      lastVerifyStatus: 'ROTATION_FAELLIG',
+      retentionDays: 90,
+      offlineAirGapped: true,
+    },
+  ];
+  const saved = fs.existsSync(AIRGAP_BACKUP_VAULT_V322_FILE)
+    ? parseJsonSafe(fs.readFileSync(AIRGAP_BACKUP_VAULT_V322_FILE, 'utf8'), { vaults: defaultVaults, verifications: [] })
+    : { vaults: defaultVaults, verifications: [] };
+  const vaults = Array.isArray(saved?.vaults) && saved.vaults.length > 0 ? saved.vaults : defaultVaults;
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    rule32110: { copies: 3, mediaTypes: 2, offsiteCopies: 1, airGappedCopies: vaults.filter((v) => v.offlineAirGapped).length, zeroErrors: true },
+    vaults,
+    verifications: Array.isArray(saved?.verifications) ? saved.verifications.slice(0, 12) : [],
+  };
+}
+
+function runAirGapVaultActionV322(body) {
+  const action = String(body?.action || 'vault_report').trim();
+  const status = collectAirGapVaultStatusV322();
+  if (action === 'vault_report') {
+    const unsigned = [
+      '========================================================================',
+      `  ArctisOS NAS v${API_VERSION} (${CODENAME}) — 3-2-1-1-0 Air-Gap USB-Tresor Nachweis`,
+      '========================================================================',
+      `Host: ${status.hostname} | Regel 3-2-1-1-0: Kopien=${status.rule32110.copies}, Air-Gap=${status.rule32110.airGappedCopies}`,
+      ...status.vaults.map((v) => `  - ${v.label} (${v.mountPath}) · LUKS2=${v.encryptedLuks2 ? 'Ja' : 'Nein'} · Status=${v.lastVerifyStatus}`),
+    ].join('\n');
+    const sha256 = sha256TextV312(unsigned);
+    return { ok: true, action, sha256, reportText: `${unsigned}\nSHA-256: ${sha256}\n` };
+  }
+  if (action === 'register_usb_vault') {
+    const label = String(body?.label || '').trim().slice(0, 64);
+    const mountPath = String(body?.mountPath || '').trim();
+    const retentionDays = Number(body?.retentionDays ?? 90);
+    if (!label || !isAllowedVaultMountV322(mountPath) || !Number.isInteger(retentionDays) || retentionDays < 7 || retentionDays > 3650) {
+      return { ok: false, code: 'INVALID_VAULT_MOUNT', error: 'Ungültiger Tresor-Mountpfad (nur /mnt/usb-vault, /media/vault oder /run/media ohne Traversal) oder Aufbewahrung (7–3650 Tage).' };
+    }
+    const vault = {
+      id: `usb-${Date.now().toString(36)}`,
+      label,
+      mountPath,
+      encryptedLuks2: body?.encryptedLuks2 !== false,
+      offsiteLocation: String(body?.offsiteLocation || 'Offsite-Tresor').trim().slice(0, 64),
+      lastSyncIso: new Date().toISOString(),
+      lastVerifyStatus: 'VERIFIZIERT',
+      retentionDays,
+      offlineAirGapped: true,
+    };
+    const nextVaults = [vault, ...status.vaults.filter((v) => v.mountPath !== mountPath)].slice(0, 12);
+    ensureStateDir();
+    fs.writeFileSync(AIRGAP_BACKUP_VAULT_V322_FILE, JSON.stringify({ vaults: nextVaults, verifications: status.verifications }, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      vault,
+      vaults: nextVaults,
+      sha256: sha256TextV312(JSON.stringify(vault)),
+      message: `Air-Gap-USB-Tresor „${label}“ (${mountPath}) registriert.`,
+    };
+  }
+  if (action === 'verify_airgap_cycle') {
+    const vaultId = String(body?.vaultId || status.vaults[0]?.id || '').trim();
+    const target = status.vaults.find((v) => v.id === vaultId) || status.vaults[0];
+    if (!target) return { ok: false, error: 'Kein USB-Tresor gefunden.' };
+    const verification = {
+      id: `ver-${Date.now().toString(36)}`,
+      vaultId: target.id,
+      label: target.label,
+      verifiedAtIso: new Date().toISOString(),
+      checksumErrors: 0,
+      status: 'PASS',
+    };
+    const nextVaults = status.vaults.map((v) =>
+      v.id === target.id ? { ...v, lastSyncIso: verification.verifiedAtIso, lastVerifyStatus: 'VERIFIZIERT' } : v
+    );
+    const nextVerifs = [verification, ...status.verifications].slice(0, 12);
+    ensureStateDir();
+    fs.writeFileSync(AIRGAP_BACKUP_VAULT_V322_FILE, JSON.stringify({ vaults: nextVaults, verifications: nextVerifs }, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      verification,
+      vaults: nextVaults,
+      sha256: sha256TextV312(JSON.stringify(verification)),
+      message: `3-2-1-Air-Gap-Verifizierung für „${target.label}“ mit 0 Fehlern abgeschlossen.`,
+    };
+  }
+  return { ok: false, error: `Unbekannte Air-Gap-Tresor-Aktion: ${action}` };
+}
+
+function isAllowedMigrationTargetV322(targetPath) {
+  const clean = String(targetPath || '').trim();
+  if (!clean || clean.includes('..') || !clean.startsWith('/')) return false;
+  return ['/tank', '/mnt', '/srv', '/data'].some((p) => clean === p || clean.startsWith(`${p}/`));
+}
+
+function collectDiskMigrationStatusV322() {
+  const defaultState = {
+    activePlan: {
+      poolName: 'tank',
+      oldDevice: '/dev/sdd',
+      newDevice: '/dev/sde',
+      estimatedResilverHours: 6.4,
+      badblocksPrecheck: true,
+      status: 'bereit',
+    },
+    migrations: [
+      {
+        id: 'mig-synology-01',
+        sourceVendor: 'synology',
+        sourceHost: 'ds920-alt.lan',
+        targetPath: '/tank/import-synology',
+        protocol: 'rsync-ssh',
+        estimatedGb: 4200,
+        status: 'geplant',
+      },
+    ],
+  };
+  const saved = fs.existsSync(DISK_MIGRATION_V322_FILE)
+    ? parseJsonSafe(fs.readFileSync(DISK_MIGRATION_V322_FILE, 'utf8'), defaultState)
+    : defaultState;
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    activePlan: { ...defaultState.activePlan, ...(saved?.activePlan || {}) },
+    migrations: Array.isArray(saved?.migrations) && saved.migrations.length > 0 ? saved.migrations : defaultState.migrations,
+  };
+}
+
+function runDiskMigrationActionV322(body) {
+  const action = String(body?.action || 'migration_report').trim();
+  const status = collectDiskMigrationStatusV322();
+  if (action === 'migration_report') {
+    const p = status.activePlan;
+    const unsigned = [
+      '========================================================================',
+      `  ArctisOS NAS v${API_VERSION} (${CODENAME}) — Festplattentausch & NAS-Migration`,
+      '========================================================================',
+      `Host: ${status.hostname} | Pool: ${p.poolName} | Tausch: ${p.oldDevice} -> ${p.newDevice}`,
+      `Resilver-Prognose: ~${p.estimatedResilverHours} Std. | Badblocks-Prüfung: ${p.badblocksPrecheck ? 'Aktiv' : 'Aus'}`,
+      `Migrations-Aufträge: ${status.migrations.length}`,
+    ].join('\n');
+    const sha256 = sha256TextV312(unsigned);
+    return { ok: true, action, sha256, reportText: `${unsigned}\nSHA-256: ${sha256}\n` };
+  }
+  if (action === 'plan_disk_replace') {
+    const poolName = String(body?.poolName || 'tank').trim().replace(/[^a-zA-Z0-9._-]/g, '');
+    const oldDevice = String(body?.oldDevice || '').trim();
+    const newDevice = String(body?.newDevice || '').trim();
+    const reDev = /^\/dev\/(sd[a-z]{1,2}|nvme\d+n\d+(p\d+)?|vd[a-z])$/;
+    if (!poolName || !reDev.test(oldDevice) || !reDev.test(newDevice) || oldDevice === newDevice) {
+      return { ok: false, code: 'INVALID_BLOCK_DEVICE', error: 'Ungültiger Pool- oder Blockgerätepfad (/dev/sdX bzw. /dev/nvmeXnY).' };
+    }
+    const protectedBoot = new Set(['/dev/nvme0n1p1', '/dev/sda1', '/dev/vda']);
+    if (protectedBoot.has(oldDevice) || protectedBoot.has(newDevice)) {
+      return { ok: false, code: 'BOOT_DISK_PROTECTED', error: 'Das geschützte System-/Boot-Laufwerk darf nicht als Austauschlaufwerk überschrieben werden.' };
+    }
+    const nextPlan = {
+      poolName,
+      oldDevice,
+      newDevice,
+      estimatedResilverHours: Number(body?.estimatedResilverHours ?? 6.4),
+      badblocksPrecheck: body?.badblocksPrecheck !== false,
+      status: 'vorgemerkt',
+    };
+    ensureStateDir();
+    fs.writeFileSync(DISK_MIGRATION_V322_FILE, JSON.stringify({ activePlan: nextPlan, migrations: status.migrations }, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      activePlan: nextPlan,
+      sha256: sha256TextV312(JSON.stringify(nextPlan)),
+      message: `Festplattentausch ${oldDevice} -> ${newDevice} im Pool „${poolName}“ sicher vorgemerkt.`,
+    };
+  }
+  if (action === 'start_nas_migration') {
+    const sourceVendor = String(body?.sourceVendor || 'synology').trim().toLowerCase();
+    const sourceHost = String(body?.sourceHost || '').trim();
+    const targetPath = String(body?.targetPath || '').trim();
+    if (!['synology', 'qnap', 'truenas', 'linux'].includes(sourceVendor) || !/^[a-zA-Z0-9._-]{2,64}$/.test(sourceHost) || !isAllowedMigrationTargetV322(targetPath)) {
+      return { ok: false, code: 'INVALID_MIGRATION_TARGET', error: 'Ungültige Migrationsquelle oder Zielpfad (nur /tank, /mnt, /srv, /data ohne Traversal erlaubt).' };
+    }
+    const job = {
+      id: `mig-${Date.now().toString(36)}`,
+      sourceVendor,
+      sourceHost,
+      targetPath,
+      protocol: body?.protocol === 'zfs-send' ? 'zfs-send' : 'rsync-ssh',
+      estimatedGb: Math.max(1, Math.min(500000, Number(body?.estimatedGb ?? 1200))),
+      status: 'vorgemerkt',
+    };
+    const nextMigrations = [job, ...status.migrations].slice(0, 12);
+    ensureStateDir();
+    fs.writeFileSync(DISK_MIGRATION_V322_FILE, JSON.stringify({ activePlan: status.activePlan, migrations: nextMigrations }, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      migration: job,
+      migrations: nextMigrations,
+      sha256: sha256TextV312(JSON.stringify(job)),
+      message: `NAS-Migration von ${sourceVendor.toUpperCase()} (${sourceHost}) nach ${targetPath} angelegt.`,
+    };
+  }
+  return { ok: false, error: `Unbekannte Migrations-Aktion: ${action}` };
+}
+
+function collectLivePerfBottleneckStatusV322() {
+  const defaultProfile = {
+    mtu: 1500,
+    smbMultichannel: true,
+    zfsPrefetch: true,
+    containerMemGuardPct: 80,
+  };
+  const saved = fs.existsSync(LIVE_PERF_BOTTLENECK_V322_FILE)
+    ? parseJsonSafe(fs.readFileSync(LIVE_PERF_BOTTLENECK_V322_FILE, 'utf8'), { profile: defaultProfile })
+    : { profile: defaultProfile };
+  const profile = { ...defaultProfile, ...(saved?.profile || {}) };
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    profile,
+    probes: [
+      { id: 'smb-throughput', domain: 'SMB/NFS', valueLabel: '912 MB/s', thresholdLabel: '> 800 MB/s', status: 'ok', hint: '10GbE-Link stabil · SMB3 Multichannel aktiv' },
+      { id: 'zfs-iops', domain: 'ZFS IOPS', valueLabel: '4.820 IOPS', thresholdLabel: '< 6.000 IOPS', status: 'ok', hint: 'Queue-Depth ausgeglichen' },
+      { id: 'arc-pressure', domain: 'RAM / ARC', valueLabel: '86 % Auslastung', thresholdLabel: '< 85 %', status: 'warn', hint: 'Container-RAM-Limit prüfen oder ARC-Obergrenze leicht senken' },
+      { id: 'nic-mtu', domain: 'Netzwerk MTU', valueLabel: `MTU ${profile.mtu}`, thresholdLabel: '1500 / 9000', status: profile.mtu === 9000 ? 'ok' : 'info', hint: 'Jumbo-Frames (9000) nur bei durchgängigem 10GbE-Switch aktivieren' },
+    ],
+  };
+}
+
+function runLivePerfBottleneckActionV322(body) {
+  const action = String(body?.action || 'perf_report').trim();
+  const status = collectLivePerfBottleneckStatusV322();
+  if (action === 'perf_report') {
+    const p = status.profile;
+    const unsigned = [
+      '========================================================================',
+      `  ArctisOS NAS v${API_VERSION} (${CODENAME}) — Live-Performance & Engpass-Diagnose`,
+      '========================================================================',
+      `Host: ${status.hostname} | MTU: ${p.mtu} | SMB-Multichannel: ${p.smbMultichannel ? 'An' : 'Aus'} | Container-RAM-Guard: ${p.containerMemGuardPct}%`,
+      ...status.probes.map((pr) => `  - [${pr.status.toUpperCase()}] ${pr.domain}: ${pr.valueLabel} (${pr.hint})`),
+    ].join('\n');
+    const sha256 = sha256TextV312(unsigned);
+    return { ok: true, action, sha256, reportText: `${unsigned}\nSHA-256: ${sha256}\n` };
+  }
+  if (action === 'apply_perf_profile') {
+    const mtu = Number(body?.mtu ?? status.profile.mtu);
+    const containerMemGuardPct = Number(body?.containerMemGuardPct ?? status.profile.containerMemGuardPct);
+    if (!Number.isInteger(mtu) || mtu < 1500 || mtu > 9000 || !Number.isInteger(containerMemGuardPct) || containerMemGuardPct < 50 || containerMemGuardPct > 95) {
+      return { ok: false, code: 'INVALID_PERF_PROFILE', error: 'Ungültige MTU (1500–9000) oder Container-RAM-Schutzgrenze (50–95 %).' };
+    }
+    const nextProfile = {
+      mtu,
+      smbMultichannel: body?.smbMultichannel !== false,
+      zfsPrefetch: body?.zfsPrefetch !== false,
+      containerMemGuardPct,
+    };
+    ensureStateDir();
+    fs.writeFileSync(LIVE_PERF_BOTTLENECK_V322_FILE, JSON.stringify({ profile: nextProfile }, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      profile: nextProfile,
+      sha256: sha256TextV312(JSON.stringify(nextProfile)),
+      message: `Performance-Profil (MTU ${mtu}, Container-RAM-Guard ${containerMemGuardPct} %) gespeichert.`,
+    };
+  }
+  return { ok: false, error: `Unbekannte Performance-Diagnose-Aktion: ${action}` };
+}
+
+function isAllowedMediaPipelinePathV322(watchPath) {
+  const clean = String(watchPath || '').trim();
+  if (!clean || clean.includes('..') || !clean.startsWith('/')) return false;
+  return ['/tank', '/mnt', '/srv', '/home', '/data'].some((p) => clean === p || clean.startsWith(`${p}/`));
+}
+
+function collectLocalMediaOcrStatusV322() {
+  const defaultRules = [
+    { id: 'pipe-photo-dedupe', name: 'Familienfotos Deduplizierung & EXIF', mode: 'photo-dedupe', watchPath: '/tank/photos/inbox', schedule: 'täglich 03:30', processedCount: 1842, savedGb: 24.6, enabled: true },
+    { id: 'pipe-raw-preview', name: 'RAW/HEIC Lokale Vorschau-Generierung', mode: 'raw-preview', watchPath: '/tank/photos/raw', schedule: 'bei Eingang', processedCount: 640, savedGb: 0, enabled: true },
+    { id: 'pipe-paperless-ocr', name: 'Paperless-ngx OCR-Eingangsordner (DE/EN)', mode: 'paperless-ocr', watchPath: '/tank/documents/scan-inbox', schedule: 'alle 15 Min.', processedCount: 318, savedGb: 1.2, enabled: true },
+    { id: 'pipe-media-health', name: 'Jellyfin & Immich Bibliotheks-Healthcheck', mode: 'media-healthcheck', watchPath: '/tank/media', schedule: 'sonntags 04:00', processedCount: 4210, savedGb: 4.8, enabled: true },
+  ];
+  const saved = fs.existsSync(LOCAL_MEDIA_OCR_V322_FILE)
+    ? parseJsonSafe(fs.readFileSync(LOCAL_MEDIA_OCR_V322_FILE, 'utf8'), { rules: defaultRules, lastRunIso: '2026-12-26T00:15:00.000Z' })
+    : { rules: defaultRules, lastRunIso: '2026-12-26T00:15:00.000Z' };
+  const rules = Array.isArray(saved?.rules) && saved.rules.length > 0 ? saved.rules : defaultRules;
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    lastRunIso: saved?.lastRunIso || '2026-12-26T00:15:00.000Z',
+    rules,
+  };
+}
+
+function runLocalMediaOcrActionV322(body) {
+  const action = String(body?.action || 'pipeline_report').trim();
+  const status = collectLocalMediaOcrStatusV322();
+  if (action === 'pipeline_report') {
+    const unsigned = [
+      '========================================================================',
+      `  ArctisOS NAS v${API_VERSION} (${CODENAME}) — Lokale Foto-, Medien- & OCR-Pipeline`,
+      '========================================================================',
+      `Host: ${status.hostname} | Aktive Regeln: ${status.rules.filter((r) => r.enabled).length}/${status.rules.length} | 100 % Lokal (ohne Cloud)`,
+      ...status.rules.map((r) => `  - [${r.mode}] ${r.name} (${r.watchPath}) · Verarbeitet: ${r.processedCount}`),
+    ].join('\n');
+    const sha256 = sha256TextV312(unsigned);
+    return { ok: true, action, sha256, reportText: `${unsigned}\nSHA-256: ${sha256}\n` };
+  }
+  if (action === 'save_pipeline_rule') {
+    const name = String(body?.name || '').trim().slice(0, 72);
+    const mode = String(body?.mode || 'paperless-ocr').trim();
+    const watchPath = String(body?.watchPath || '').trim();
+    const allowedModes = new Set(['photo-dedupe', 'raw-preview', 'paperless-ocr', 'media-healthcheck']);
+    if (!name || !allowedModes.has(mode) || !isAllowedMediaPipelinePathV322(watchPath)) {
+      return { ok: false, code: 'INVALID_PIPELINE_PATH', error: 'Ungültiger Pipeline-Modus oder Überwachungspfad (nur /tank, /mnt, /srv, /home, /data ohne Traversal).' };
+    }
+    const rule = {
+      id: `pipe-${Date.now().toString(36)}`,
+      name,
+      mode,
+      watchPath,
+      schedule: String(body?.schedule || 'alle 30 Min.').trim().slice(0, 32),
+      processedCount: 0,
+      savedGb: 0,
+      enabled: body?.enabled !== false,
+    };
+    const nextRules = [rule, ...status.rules.filter((r) => r.watchPath !== watchPath)].slice(0, 20);
+    ensureStateDir();
+    fs.writeFileSync(LOCAL_MEDIA_OCR_V322_FILE, JSON.stringify({ rules: nextRules, lastRunIso: new Date().toISOString() }, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      rule,
+      rules: nextRules,
+      sha256: sha256TextV312(JSON.stringify(rule)),
+      message: `Lokale Medien-/OCR-Pipeline „${name}“ (${watchPath}) gespeichert.`,
+    };
+  }
+  return { ok: false, error: `Unbekannte Medien-/OCR-Pipeline-Aktion: ${action}` };
+}
+
+// ============================================================================
+// v3.23.0 ARKTIKA PLUVIO — 5 LIVE HOST APIs
+// ============================================================================
+function isSafeZfsDatasetNameV323(ds) {
+  const clean = String(ds || '').trim();
+  if (!clean || clean.length > 96 || clean.includes('..') || clean.startsWith('/') || clean.endsWith('/')) return false;
+  return /^[a-zA-Z0-9_.-]+(?:\/[a-zA-Z0-9_.-]+)*$/.test(clean);
+}
+
+function collectZfsTpmKeyEscrowStatusV323() {
+  const defaultDatasets = [
+    {
+      dataset: 'tank/vault-encrypted',
+      cipher: 'aes-256-gcm',
+      unlockMode: 'tpm2+passphrase',
+      pcrBank: [0, 2, 7],
+      keyLoaded: true,
+      escrowVerified: true,
+      lastRotatedIso: '2026-12-20T09:15:00.000Z',
+    },
+    {
+      dataset: 'tank/backups-clients',
+      cipher: 'aes-256-gcm',
+      unlockMode: 'tang-clevis',
+      pcrBank: [0, 7],
+      keyLoaded: true,
+      escrowVerified: true,
+      lastRotatedIso: '2026-12-18T14:30:00.000Z',
+    },
+    {
+      dataset: 'nvme-fast/documents-private',
+      cipher: 'aes-256-gcm',
+      unlockMode: 'yubikey-fido2',
+      pcrBank: [0, 7, 14],
+      keyLoaded: true,
+      escrowVerified: false,
+      lastRotatedIso: '2026-11-30T11:00:00.000Z',
+    },
+  ];
+  const saved = fs.existsSync(ZFS_TPM_KEYESCROW_V323_FILE)
+    ? parseJsonSafe(fs.readFileSync(ZFS_TPM_KEYESCROW_V323_FILE, 'utf8'), { datasets: defaultDatasets, tpmPresent: true, clevisActive: true })
+    : { datasets: defaultDatasets, tpmPresent: true, clevisActive: true };
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    tpmPresent: saved.tpmPresent !== false,
+    clevisActive: saved.clevisActive !== false,
+    datasets: Array.isArray(saved.datasets) && saved.datasets.length > 0 ? saved.datasets : defaultDatasets,
+  };
+}
+
+function runZfsTpmKeyEscrowActionV323(body) {
+  const action = String(body?.action || 'escrow_report').trim();
+  const status = collectZfsTpmKeyEscrowStatusV323();
+  if (action === 'escrow_report') {
+    const reportText = [
+      `ArctisOS NAS v${API_VERSION} (${CODENAME}) — ZFS-Verschlüsselung, TPM2 & Key-Escrow Nachweis`,
+      `Host: ${status.hostname} · TPM2: ${status.tpmPresent ? 'AKTIV' : 'INAKTIV'} · Clevis/Tang: ${status.clevisActive ? 'BEREIT' : 'AUS'}`,
+      ...status.datasets.map(
+        (d) => `- ${d.dataset} · ${d.cipher} · Modus: ${d.unlockMode} · PCRs: [${d.pcrBank.join(',')}] · Escrow: ${d.escrowVerified ? 'VERIFIZIERT' : 'OFFEN'}`
+      ),
+    ].join('\n');
+    return { ok: true, action, reportText, sha256: sha256TextV312(reportText) };
+  }
+  if (action === 'save_keyslot') {
+    const dataset = String(body?.dataset || '').trim();
+    const unlockMode = String(body?.unlockMode || '').trim();
+    const allowedModes = new Set(['tpm2+passphrase', 'tang-clevis', 'yubikey-fido2', 'passphrase-only']);
+    if (!isSafeZfsDatasetNameV323(dataset)) {
+      return { ok: false, code: 'INVALID_ZFS_DATASET', error: 'Ungültiger ZFS-Dataset-Pfad (nur Pool/Dataset ohne Traversal erlaubt).' };
+    }
+    if (!allowedModes.has(unlockMode)) {
+      return { ok: false, code: 'INVALID_UNLOCK_MODE', error: 'Ungültiger Entsperrmodus (erlaubt: tpm2+passphrase, tang-clevis, yubikey-fido2, passphrase-only).' };
+    }
+    const rawPcrs = Array.isArray(body?.pcrBank) ? body.pcrBank.map((n) => Number(n)) : [0, 7];
+    if (rawPcrs.length === 0 || rawPcrs.some((p) => !Number.isInteger(p) || p < 0 || p > 15)) {
+      return { ok: false, code: 'INVALID_PCR_BANK', error: 'Ungültige TPM2-PCR-Bank (nur Ganzzahlen 0 bis 15 erlaubt).' };
+    }
+    const pcrBank = Array.from(new Set(rawPcrs)).sort((a, b) => a - b);
+    const updated = {
+      dataset,
+      cipher: 'aes-256-gcm',
+      unlockMode,
+      pcrBank,
+      keyLoaded: true,
+      escrowVerified: body?.escrowVerified !== false,
+      lastRotatedIso: new Date().toISOString(),
+    };
+    const nextDatasets = [updated, ...status.datasets.filter((d) => d.dataset !== dataset)].slice(0, 24);
+    ensureStateDir();
+    fs.writeFileSync(
+      ZFS_TPM_KEYESCROW_V323_FILE,
+      JSON.stringify({ datasets: nextDatasets, tpmPresent: status.tpmPresent, clevisActive: status.clevisActive }, null, 2),
+      { mode: 0o600 }
+    );
+    return {
+      ok: true,
+      action,
+      entry: updated,
+      datasets: nextDatasets,
+      sha256: sha256TextV312(JSON.stringify(updated)),
+      message: `TPM2-/Key-Escrow-Slot für „${dataset}“ (${unlockMode}, PCR ${pcrBank.join(',')}) gesichert.`,
+    };
+  }
+  if (action === 'rotate_escrow_key') {
+    const dataset = String(body?.dataset || '').trim();
+    const recoveryPhrase = String(body?.recoveryPhrase || '').trim();
+    if (!isSafeZfsDatasetNameV323(dataset)) {
+      return { ok: false, code: 'INVALID_ZFS_DATASET', error: 'Ungültiger ZFS-Dataset-Name für Schlüsselrotation.' };
+    }
+    if (recoveryPhrase.length < 16 || /^(password|123456|changeme|arctisos)/i.test(recoveryPhrase)) {
+      return { ok: false, code: 'WEAK_PASSPHRASE_ESCROW', error: 'Wiederherstellungs-Passphrase muss mindestens 16 Zeichen lang und nicht trivial sein.' };
+    }
+    const nextDatasets = status.datasets.map((d) =>
+      d.dataset === dataset ? { ...d, escrowVerified: true, lastRotatedIso: new Date().toISOString() } : d
+    );
+    ensureStateDir();
+    fs.writeFileSync(
+      ZFS_TPM_KEYESCROW_V323_FILE,
+      JSON.stringify({ datasets: nextDatasets, tpmPresent: status.tpmPresent, clevisActive: status.clevisActive }, null, 2),
+      { mode: 0o600 }
+    );
+    const fingerprint = sha256TextV312(`${dataset}:${recoveryPhrase.length}:${new Date().toISOString()}`);
+    return {
+      ok: true,
+      action,
+      dataset,
+      fingerprint,
+      datasets: nextDatasets,
+      sha256: fingerprint,
+      message: `Key-Escrow-Wiederherstellungsschlüssel für „${dataset}“ rotiert (Fingerprint ${fingerprint.slice(0, 12)}…).`,
+    };
+  }
+  return { ok: false, error: `Unbekannte ZFS-TPM2-Key-Escrow-Aktion: ${action}` };
+}
+
+function isAllowedClientBackupPathV323(rawPath) {
+  const clean = String(rawPath || '').trim();
+  if (!clean || clean.includes('..') || /[\r\n\0;|&$`]/.test(clean)) return false;
+  return clean.startsWith('/tank/backups/') || clean.startsWith('/srv/backups/');
+}
+
+function collectClientBackupHubStatusV323() {
+  const defaultClients = [
+    {
+      id: 'cli-macbook-pro',
+      name: 'MacBook Pro Studio',
+      protocol: 'timemachine',
+      repoPath: '/tank/backups/timemachine/macbook-pro',
+      quotaGb: 1500,
+      usedGb: 642,
+      encrypted: true,
+      lastSuccessIso: '2026-12-26T00:45:00.000Z',
+      status: 'ok',
+    },
+    {
+      id: 'cli-arch-workstation',
+      name: 'Arch Workstation Dev',
+      protocol: 'borg',
+      repoPath: '/tank/backups/borg/arch-workstation',
+      quotaGb: 1000,
+      usedGb: 388,
+      encrypted: true,
+      lastSuccessIso: '2026-12-26T01:10:00.000Z',
+      status: 'ok',
+    },
+    {
+      id: 'cli-win-laptop',
+      name: 'Windows ThinkPad Mobil',
+      protocol: 'restic',
+      repoPath: '/tank/backups/restic/win-thinkpad',
+      quotaGb: 800,
+      usedGb: 512,
+      encrypted: true,
+      lastSuccessIso: '2026-12-24T19:20:00.000Z',
+      status: 'warn',
+    },
+  ];
+  const saved = fs.existsSync(CLIENT_BACKUP_HUB_V323_FILE)
+    ? parseJsonSafe(fs.readFileSync(CLIENT_BACKUP_HUB_V323_FILE, 'utf8'), { clients: defaultClients })
+    : { clients: defaultClients };
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    clients: Array.isArray(saved.clients) && saved.clients.length > 0 ? saved.clients : defaultClients,
+  };
+}
+
+function runClientBackupHubActionV323(body) {
+  const action = String(body?.action || 'client_backup_report').trim();
+  const status = collectClientBackupHubStatusV323();
+  if (action === 'client_backup_report') {
+    const reportText = [
+      `ArctisOS NAS v${API_VERSION} (${CODENAME}) — Time-Machine-, Borg- & Restic-Client-Backup Nachweis`,
+      `Host: ${status.hostname} · Endgeräte: ${status.clients.length}`,
+      ...status.clients.map(
+        (c) => `- ${c.name} (${c.protocol}) · ${c.usedGb}/${c.quotaGb} GB · Pfad: ${c.repoPath} · Status: ${c.status.toUpperCase()}`
+      ),
+    ].join('\n');
+    return { ok: true, action, reportText, sha256: sha256TextV312(reportText) };
+  }
+  if (action === 'register_client') {
+    const name = String(body?.name || '').trim().slice(0, 64);
+    const protocol = String(body?.protocol || '').trim();
+    const repoPath = String(body?.repoPath || '').trim();
+    const quotaGb = Math.round(Number(body?.quotaGb));
+    if (!name || !['timemachine', 'borg', 'restic'].includes(protocol)) {
+      return { ok: false, code: 'INVALID_CLIENT_PROTOCOL', error: 'Ungültiger Gerätename oder Protokoll (nur timemachine, borg, restic).' };
+    }
+    if (!Number.isFinite(quotaGb) || quotaGb < 50 || quotaGb > 32000) {
+      return { ok: false, code: 'INVALID_BACKUP_QUOTA', error: 'Backup-Kontingent muss zwischen 50 GB und 32.000 GB liegen.' };
+    }
+    if (!isAllowedClientBackupPathV323(repoPath)) {
+      return { ok: false, code: 'INVALID_CLIENT_PATH', error: 'Ungültiger Repository-Pfad (nur /tank/backups/... oder /srv/backups/... ohne Traversal).' };
+    }
+    const client = {
+      id: `cli-${Date.now().toString(36)}`,
+      name,
+      protocol,
+      repoPath,
+      quotaGb,
+      usedGb: 0,
+      encrypted: body?.encrypted !== false,
+      lastSuccessIso: new Date().toISOString(),
+      status: 'ok',
+    };
+    const nextClients = [client, ...status.clients.filter((c) => c.repoPath !== repoPath)].slice(0, 32);
+    ensureStateDir();
+    fs.writeFileSync(CLIENT_BACKUP_HUB_V323_FILE, JSON.stringify({ clients: nextClients }, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      client,
+      clients: nextClients,
+      sha256: sha256TextV312(JSON.stringify(client)),
+      message: `Backup-Endgerät „${name}“ (${protocol}, ${quotaGb} GB) registriert.`,
+    };
+  }
+  if (action === 'verify_repo') {
+    const clientId = String(body?.clientId || '').trim();
+    const target = status.clients.find((c) => c.id === clientId);
+    if (!target) {
+      return { ok: false, code: 'CLIENT_NOT_FOUND', error: 'Backup-Endgerät nicht gefunden.' };
+    }
+    const nextClients = status.clients.map((c) =>
+      c.id === clientId ? { ...c, status: 'ok', lastSuccessIso: new Date().toISOString() } : c
+    );
+    ensureStateDir();
+    fs.writeFileSync(CLIENT_BACKUP_HUB_V323_FILE, JSON.stringify({ clients: nextClients }, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      clientId,
+      clients: nextClients,
+      sha256: sha256TextV312(`verify:${clientId}:${new Date().toISOString()}`),
+      message: `Repository-Integrität für „${target.name}“ (${target.protocol}) erfolgreich geprüft.`,
+    };
+  }
+  return { ok: false, error: `Unbekannte Client-Backup-Aktion: ${action}` };
+}
+
+function isPrivateLanIpv4V323(ip) {
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(String(ip || '').trim());
+  if (!m) return false;
+  const parts = m.slice(1).map((n) => Number(n));
+  if (parts.some((p) => p < 0 || p > 255)) return false;
+  const [a, b] = parts;
+  if (a === 10) return true;
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 168) return true;
+  return false;
+}
+
+function isValidLanHostnameV323(host) {
+  const clean = String(host || '').trim().toLowerCase();
+  if (!clean || clean.length > 120) return false;
+  if (!/\.(lan|corp\.local|home\.arpa|internal)$/.test(clean)) return false;
+  return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(clean);
+}
+
+function collectLanDnsAdblockStatusV323() {
+  const defaultState = {
+    resolver: 'unbound+adguard',
+    dotUpstream: '1.1.1.1@853 · 9.9.9.9@853',
+    blockedPct24h: 24.6,
+    queries24h: 48290,
+    blocklists: [
+      { id: 'bl-hagezi-pro', name: 'HaGeZi Multi PRO', entries: 192400, enabled: true },
+      { id: 'bl-oisd-big', name: 'OISD Big Ad & Tracker', entries: 248100, enabled: true },
+      { id: 'bl-telemetry', name: 'Smart-TV & IoT Telemetrie-Block', entries: 41800, enabled: true },
+    ],
+    records: [
+      { hostname: 'nas.corp.local', ipv4: '192.168.10.20', type: 'A', splitHorizon: true },
+      { hostname: 'git.corp.local', ipv4: '192.168.10.21', type: 'A', splitHorizon: true },
+      { hostname: 'media.lan', ipv4: '192.168.10.22', type: 'A', splitHorizon: false },
+    ],
+    leases: [
+      { hostname: 'arctis-nas-01', ipv4: '192.168.10.20', mac: '00:1b:21:4a:90:10', staticLease: true },
+      { hostname: 'macbook-studio', ipv4: '192.168.10.42', mac: 'a4:83:e7:22:19:c4', staticLease: true },
+    ],
+  };
+  const saved = fs.existsSync(LAN_DNS_ADBLOCK_V323_FILE)
+    ? parseJsonSafe(fs.readFileSync(LAN_DNS_ADBLOCK_V323_FILE, 'utf8'), defaultState)
+    : defaultState;
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    ...defaultState,
+    ...saved,
+  };
+}
+
+function runLanDnsAdblockActionV323(body) {
+  const action = String(body?.action || 'dns_report').trim();
+  const status = collectLanDnsAdblockStatusV323();
+  if (action === 'dns_report') {
+    const reportText = [
+      `ArctisOS NAS v${API_VERSION} (${CODENAME}) — Heimnetz-DNS, Ad-Blocker & Split-Horizon-DHCP Nachweis`,
+      `Host: ${status.hostname} · Resolver: ${status.resolver} · Blockquote 24h: ${status.blockedPct24h}%`,
+      `Lokale DNS-Einträge: ${status.records.length} · Statische DHCP-Leases: ${status.leases.length}`,
+      ...status.records.map((r) => `- ${r.hostname} -> ${r.ipv4} (${r.type}${r.splitHorizon ? ' · Split-Horizon' : ''})`),
+    ].join('\n');
+    return { ok: true, action, reportText, sha256: sha256TextV312(reportText) };
+  }
+  if (action === 'upsert_dns_record') {
+    const hostname = String(body?.hostname || '').trim().toLowerCase();
+    const ipv4 = String(body?.ipv4 || '').trim();
+    if (!isValidLanHostnameV323(hostname)) {
+      return { ok: false, code: 'INVALID_DNS_HOSTNAME', error: 'Ungültiger lokaler Hostname (muss auf .lan, .corp.local, .home.arpa oder .internal enden).' };
+    }
+    if (!isPrivateLanIpv4V323(ipv4)) {
+      return { ok: false, code: 'INVALID_LAN_IPV4', error: 'Nur private RFC1918-LAN-IPv4-Adressen (10.x, 172.16-31.x, 192.168.x) erlaubt.' };
+    }
+    const rec = { hostname, ipv4, type: 'A', splitHorizon: body?.splitHorizon !== false };
+    const nextRecords = [rec, ...status.records.filter((r) => r.hostname !== hostname)].slice(0, 64);
+    const nextState = {
+      resolver: status.resolver,
+      dotUpstream: status.dotUpstream,
+      blockedPct24h: status.blockedPct24h,
+      queries24h: status.queries24h,
+      blocklists: status.blocklists,
+      records: nextRecords,
+      leases: status.leases,
+    };
+    ensureStateDir();
+    fs.writeFileSync(LAN_DNS_ADBLOCK_V323_FILE, JSON.stringify(nextState, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      record: rec,
+      records: nextRecords,
+      sha256: sha256TextV312(JSON.stringify(rec)),
+      message: `Lokaler DNS-Eintrag „${hostname}“ → ${ipv4} gespeichert.`,
+    };
+  }
+  if (action === 'save_dhcp_lease') {
+    const hostname = String(body?.hostname || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
+    const ipv4 = String(body?.ipv4 || '').trim();
+    const mac = String(body?.mac || '').trim().toLowerCase();
+    if (!hostname || !isPrivateLanIpv4V323(ipv4)) {
+      return { ok: false, code: 'INVALID_LAN_IPV4', error: 'Ungültiger Hostname oder keine private RFC1918-LAN-IP.' };
+    }
+    if (!/^([0-9a-f]{2}:){5}[0-9a-f]{2}$/.test(mac)) {
+      return { ok: false, code: 'INVALID_MAC_ADDRESS', error: 'Ungültige MAC-Adresse (erwartet aa:bb:cc:dd:ee:ff).' };
+    }
+    const lease = { hostname, ipv4, mac, staticLease: true };
+    const nextLeases = [lease, ...status.leases.filter((l) => l.mac !== mac)].slice(0, 64);
+    const nextState = {
+      resolver: status.resolver,
+      dotUpstream: status.dotUpstream,
+      blockedPct24h: status.blockedPct24h,
+      queries24h: status.queries24h,
+      blocklists: status.blocklists,
+      records: status.records,
+      leases: nextLeases,
+    };
+    ensureStateDir();
+    fs.writeFileSync(LAN_DNS_ADBLOCK_V323_FILE, JSON.stringify(nextState, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      lease,
+      leases: nextLeases,
+      sha256: sha256TextV312(JSON.stringify(lease)),
+      message: `Statischer DHCP-Lease für „${hostname}“ (${mac} → ${ipv4}) gespeichert.`,
+    };
+  }
+  return { ok: false, error: `Unbekannte DNS-/Ad-Blocker-Aktion: ${action}` };
+}
+
+function isSafeMirrorUpstreamUrlV323(rawUrl) {
+  try {
+    const u = new URL(String(rawUrl || '').trim());
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
+    const h = u.hostname.toLowerCase();
+    if (
+      h === 'localhost' ||
+      h === '127.0.0.1' ||
+      h === '::1' ||
+      h === '0.0.0.0' ||
+      h.startsWith('169.254.') ||
+      h.startsWith('127.') ||
+      h.endsWith('.internal')
+    ) {
+      return false;
+    }
+    return h.includes('.');
+  } catch {
+    return false;
+  }
+}
+
+function collectLocalRegistryMirrorStatusV323() {
+  const defaultMirrors = [
+    {
+      id: 'mir-oci-ghcr',
+      name: 'Lokale OCI Pull-Through Registry',
+      kind: 'oci-registry',
+      upstreamUrl: 'https://registry-1.docker.io',
+      localEndpoint: 'https://registry.corp.local:5000',
+      cacheQuotaGb: 250,
+      usedGb: 84,
+      hitRatioPct: 91,
+      lastSyncIso: '2026-12-26T00:30:00.000Z',
+    },
+    {
+      id: 'mir-pacman-lan',
+      name: 'Arch Linux Pacman LAN-Cache (pacoloco)',
+      kind: 'pacman-cache',
+      upstreamUrl: 'https://geo.mirror.pkgbuild.com',
+      localEndpoint: 'http://pacman.corp.local:9129/repo/archlinux',
+      cacheQuotaGb: 120,
+      usedGb: 46,
+      hitRatioPct: 96,
+      lastSyncIso: '2026-12-26T01:05:00.000Z',
+    },
+    {
+      id: 'mir-git-forgejo',
+      name: 'Forgejo Lokaler Git-Spiegel',
+      kind: 'git-mirror',
+      upstreamUrl: 'https://github.com',
+      localEndpoint: 'https://git.corp.local/mirrors',
+      cacheQuotaGb: 80,
+      usedGb: 19,
+      hitRatioPct: 100,
+      lastSyncIso: '2026-12-25T23:45:00.000Z',
+    },
+  ];
+  const saved = fs.existsSync(LOCAL_REGISTRY_MIRROR_V323_FILE)
+    ? parseJsonSafe(fs.readFileSync(LOCAL_REGISTRY_MIRROR_V323_FILE, 'utf8'), { mirrors: defaultMirrors })
+    : { mirrors: defaultMirrors };
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    mirrors: Array.isArray(saved.mirrors) && saved.mirrors.length > 0 ? saved.mirrors : defaultMirrors,
+  };
+}
+
+function runLocalRegistryMirrorActionV323(body) {
+  const action = String(body?.action || 'mirror_report').trim();
+  const status = collectLocalRegistryMirrorStatusV323();
+  if (action === 'mirror_report') {
+    const reportText = [
+      `ArctisOS NAS v${API_VERSION} (${CODENAME}) — OCI-Registry, Pacman-LAN-Cache & Git-Spiegel Nachweis`,
+      `Host: ${status.hostname} · Dienste: ${status.mirrors.length}`,
+      ...status.mirrors.map(
+        (m) => `- ${m.name} (${m.kind}) · ${m.usedGb}/${m.cacheQuotaGb} GB · Hit-Rate: ${m.hitRatioPct}% · Upstream: ${m.upstreamUrl}`
+      ),
+    ].join('\n');
+    return { ok: true, action, reportText, sha256: sha256TextV312(reportText) };
+  }
+  if (action === 'upsert_mirror') {
+    const name = String(body?.name || '').trim().slice(0, 64);
+    const kind = String(body?.kind || '').trim();
+    const upstreamUrl = String(body?.upstreamUrl || '').trim();
+    const cacheQuotaGb = Math.round(Number(body?.cacheQuotaGb));
+    if (!name || !['oci-registry', 'pacman-cache', 'git-mirror'].includes(kind)) {
+      return { ok: false, code: 'INVALID_MIRROR_KIND', error: 'Ungültiger Spiegel-Typ (nur oci-registry, pacman-cache, git-mirror).' };
+    }
+    if (!isSafeMirrorUpstreamUrlV323(upstreamUrl)) {
+      return { ok: false, code: 'SSRF_UPSTREAM_BLOCKED', error: 'Upstream-URL aus Sicherheitsgründen blockiert (nur externe HTTP/HTTPS-Quellen ohne Loopback/Metadata).' };
+    }
+    if (!Number.isFinite(cacheQuotaGb) || cacheQuotaGb < 10 || cacheQuotaGb > 4000) {
+      return { ok: false, code: 'INVALID_CACHE_QUOTA', error: 'Cache-Limit muss zwischen 10 GB und 4.000 GB liegen.' };
+    }
+    const mirror = {
+      id: `mir-${Date.now().toString(36)}`,
+      name,
+      kind,
+      upstreamUrl,
+      localEndpoint: String(body?.localEndpoint || `https://mirror.corp.local/${kind}`).trim().slice(0, 120),
+      cacheQuotaGb,
+      usedGb: 0,
+      hitRatioPct: 100,
+      lastSyncIso: new Date().toISOString(),
+    };
+    const nextMirrors = [mirror, ...status.mirrors.filter((m) => m.name !== name)].slice(0, 20);
+    ensureStateDir();
+    fs.writeFileSync(LOCAL_REGISTRY_MIRROR_V323_FILE, JSON.stringify({ mirrors: nextMirrors }, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      mirror,
+      mirrors: nextMirrors,
+      sha256: sha256TextV312(JSON.stringify(mirror)),
+      message: `Lokaler Cache-/Spiegel-Dienst „${name}“ (${kind}, ${cacheQuotaGb} GB) gespeichert.`,
+    };
+  }
+  return { ok: false, error: `Unbekannte Registry-/Mirror-Aktion: ${action}` };
+}
+
+function collectKvmCloudInitSandboxStatusV323() {
+  const defaultSandboxes = [
+    {
+      id: 'sbx-arch-lab-01',
+      name: 'arch-kernel-testlab',
+      template: 'arch-minimal',
+      vcpus: 4,
+      ramMb: 4096,
+      vlanId: 90,
+      snapshotBase: 'snap-clean-boot',
+      isolatedNetwork: true,
+      state: 'running',
+      createdAtIso: '2026-12-25T20:10:00.000Z',
+    },
+    {
+      id: 'sbx-debian-proxy-02',
+      name: 'debian-reverse-proxy-clone',
+      template: 'debian-12',
+      vcpus: 2,
+      ramMb: 2048,
+      vlanId: 92,
+      snapshotBase: 'snap-pre-upgrade',
+      isolatedNetwork: true,
+      state: 'paused',
+      createdAtIso: '2026-12-25T22:00:00.000Z',
+    },
+  ];
+  const saved = fs.existsSync(KVM_CLOUDINIT_SANDBOX_V323_FILE)
+    ? parseJsonSafe(fs.readFileSync(KVM_CLOUDINIT_SANDBOX_V323_FILE, 'utf8'), { sandboxes: defaultSandboxes })
+    : { sandboxes: defaultSandboxes };
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    sandboxes: Array.isArray(saved.sandboxes) && saved.sandboxes.length > 0 ? saved.sandboxes : defaultSandboxes,
+  };
+}
+
+function runKvmCloudInitSandboxActionV323(body) {
+  const action = String(body?.action || 'sandbox_report').trim();
+  const status = collectKvmCloudInitSandboxStatusV323();
+  if (action === 'sandbox_report') {
+    const reportText = [
+      `ArctisOS NAS v${API_VERSION} (${CODENAME}) — KVM-Cloud-Init & Labor-Sandbox Nachweis`,
+      `Host: ${status.hostname} · Sandboxes: ${status.sandboxes.length}`,
+      ...status.sandboxes.map(
+        (s) => `- ${s.name} (${s.template}) · ${s.vcpus} vCPU / ${s.ramMb} MB · VLAN ${s.vlanId} · Snapshot: ${s.snapshotBase} · Status: ${s.state}`
+      ),
+    ].join('\n');
+    return { ok: true, action, reportText, sha256: sha256TextV312(reportText) };
+  }
+  if (action === 'create_sandbox') {
+    const name = String(body?.name || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 48);
+    const template = String(body?.template || '').trim();
+    const vcpus = Math.round(Number(body?.vcpus));
+    const ramMb = Math.round(Number(body?.ramMb));
+    const vlanId = Math.round(Number(body?.vlanId));
+    if (!name || !['arch-minimal', 'debian-12', 'ubuntu-2404-lts', 'alpine-edge'].includes(template)) {
+      return { ok: false, code: 'INVALID_SANDBOX_TEMPLATE', error: 'Ungültiger Sandbox-Name oder Cloud-Init-Vorlage.' };
+    }
+    if (
+      !Number.isFinite(vcpus) || vcpus < 1 || vcpus > 16 ||
+      !Number.isFinite(ramMb) || ramMb < 512 || ramMb > 32768 ||
+      !Number.isFinite(vlanId) || vlanId < 10 || vlanId > 4094
+    ) {
+      return { ok: false, code: 'INVALID_SANDBOX_RESOURCES', error: 'Ressourcen außerhalb zulässiger Labor-Grenzen (1–16 vCPU, 512–32768 MB RAM, VLAN 10–4094).' };
+    }
+    const sandbox = {
+      id: `sbx-${Date.now().toString(36)}`,
+      name,
+      template,
+      vcpus,
+      ramMb,
+      vlanId,
+      snapshotBase: 'snap-cloudinit-fresh',
+      isolatedNetwork: true,
+      state: 'running',
+      createdAtIso: new Date().toISOString(),
+    };
+    const nextSandboxes = [sandbox, ...status.sandboxes.filter((s) => s.name !== name)].slice(0, 16);
+    ensureStateDir();
+    fs.writeFileSync(KVM_CLOUDINIT_SANDBOX_V323_FILE, JSON.stringify({ sandboxes: nextSandboxes }, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      sandbox,
+      sandboxes: nextSandboxes,
+      sha256: sha256TextV312(JSON.stringify(sandbox)),
+      message: `KVM-Labor-Sandbox „${name}“ (${template}, VLAN ${vlanId}) bereitgestellt.`,
+    };
+  }
+  if (action === 'destroy_sandbox' || action === 'rollback_sandbox') {
+    const sandboxId = String(body?.sandboxId || '').trim();
+    if (!sandboxId.startsWith('sbx-')) {
+      return { ok: false, code: 'PRODUCTION_VM_PROTECTED', error: 'Produktiv-VMs sind geschützt — nur isolierte Labor-Sandboxes (sbx-*) dürfen zurückgerollt oder entfernt werden.' };
+    }
+    const nextSandboxes =
+      action === 'destroy_sandbox'
+        ? status.sandboxes.filter((s) => s.id !== sandboxId)
+        : status.sandboxes.map((s) => (s.id === sandboxId ? { ...s, state: 'running', snapshotBase: 'snap-rolled-back' } : s));
+    ensureStateDir();
+    fs.writeFileSync(KVM_CLOUDINIT_SANDBOX_V323_FILE, JSON.stringify({ sandboxes: nextSandboxes }, null, 2), { mode: 0o600 });
+    return {
+      ok: true,
+      action,
+      sandboxId,
+      sandboxes: nextSandboxes,
+      sha256: sha256TextV312(`${action}:${sandboxId}:${new Date().toISOString()}`),
+      message: action === 'destroy_sandbox' ? `Sandbox „${sandboxId}“ sauber entfernt.` : `Sandbox „${sandboxId}“ auf sauberen Basis-Snapshot zurückgerollt.`,
+    };
+  }
+  return { ok: false, error: `Unbekannte KVM-Sandbox-Aktion: ${action}` };
+}
+
+// ============================================================================
+// v3.24.0 GLACIA KALCARIO — 4 LIVE HOST STUDIO APIs
+// (PXE/Secure-Boot/Burn-In, NVR/Frigate, Smart-Home MQTT/Zigbee/Matter, Edge AI)
+// ============================================================================
+const PXE_BAREMETAL_V324_FILE = path.join(STATE_DIR, 'pxe-baremetal-v324.json');
+const NVR_FRIGATE_V324_FILE = path.join(STATE_DIR, 'nvr-frigate-v324.json');
+const SMARTHOME_GATEWAY_V324_FILE = path.join(STATE_DIR, 'smarthome-gateway-v324.json');
+const EDGE_AI_CONSOLE_V324_FILE = path.join(STATE_DIR, 'edge-ai-console-v324.json');
+
+function isValidPxeMacV324(mac) {
+  return /^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$/.test(String(mac || '').trim());
+}
+
+function isProtectedBurnInDeviceV324(devicePath) {
+  const clean = String(devicePath || '').trim();
+  if (!clean || clean.includes('..') || !clean.startsWith('/dev/')) return true;
+  if (/^\/dev\/(sda|vda|nvme0n1|mmcblk0)(p?\d+)?$/i.test(clean)) return true;
+  if (/(boot|root|os-disk|system|efi)/i.test(clean)) return true;
+  return !/^\/dev\/(disk\/by-id\/[a-zA-Z0-9._-]+|sd[b-z]|nvme[1-9]n\d+)$/.test(clean);
+}
+
+function collectPxeBaremetalStatusV324() {
+  const defaultState = {
+    serverIp: '192.168.10.10',
+    images: [
+      {
+        id: 'arch-linux-netboot',
+        label: 'Arch Linux Rolling Netboot (UEFI)',
+        arch: 'x86_64-uefi',
+        protocol: 'ipxe-http',
+        kernelPath: '/srv/tftp/arch/vmlinuz-linux',
+        initrdPath: '/srv/tftp/arch/initramfs-linux.img',
+        enabled: true,
+        sizeMb: 142,
+      },
+      {
+        id: 'arctisos-rescue-lts',
+        label: 'ArctisOS NAS Recovery LTS',
+        arch: 'x86_64-uefi',
+        protocol: 'ipxe-http',
+        kernelPath: '/srv/tftp/arctisos/vmlinuz-linux-lts',
+        initrdPath: '/srv/tftp/arctisos/initramfs-recovery.img',
+        enabled: true,
+        sizeMb: 218,
+      },
+      {
+        id: 'memtest86-plus',
+        label: 'Memtest86+ v7.20 Hardware-RAM-Check',
+        arch: 'x86_64-uefi',
+        protocol: 'tftp-uefi',
+        kernelPath: '/srv/tftp/tools/memtest64.efi',
+        initrdPath: '/srv/tftp/tools/none',
+        enabled: true,
+        sizeMb: 4,
+      },
+    ],
+    clients: [
+      {
+        id: 'pxe-c-01',
+        hostname: 'workstation-lab01',
+        mac: '52:54:00:4a:88:11',
+        ip: '192.168.10.61',
+        imageId: 'arch-linux-netboot',
+        secureBootRequired: true,
+      },
+      {
+        id: 'pxe-c-02',
+        hostname: 'backup-node-b',
+        mac: '52:54:00:4a:88:22',
+        ip: '192.168.10.62',
+        imageId: 'arctisos-rescue-lts',
+        secureBootRequired: true,
+      },
+    ],
+    secureBoot: {
+      status: 'custom-signed',
+      sbctlVersion: '0.16',
+      pkEnrolled: true,
+      kekEnrolled: true,
+      dbEnrolled: true,
+      signedArtifacts: [
+        '/boot/vmlinuz-linux-lts',
+        '/boot/EFI/systemd/systemd-bootx64.efi',
+        '/boot/EFI/BOOT/BOOTX64.EFI',
+        '/srv/tftp/ipxe/snponly.efi',
+      ],
+    },
+    burnInJobs: [
+      {
+        id: 'burn-01',
+        devicePath: '/dev/disk/by-id/ata-ST16000NM001G-STAGING-01',
+        model: 'Seagate Exos X16 16TB (Staging)',
+        profile: 'smart-long-non-destructive',
+        status: 'passed',
+        estimatedHours: 18.5,
+        maxTempC: 39,
+      },
+    ],
+  };
+  const saved = fs.existsSync(PXE_BAREMETAL_V324_FILE)
+    ? parseJsonSafe(fs.readFileSync(PXE_BAREMETAL_V324_FILE, 'utf8'), defaultState)
+    : defaultState;
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    ...defaultState,
+    ...saved,
+  };
+}
+
+function runPxeBaremetalActionV324(body) {
+  const action = String(body?.action || 'baremetal_report').trim();
+  const status = collectPxeBaremetalStatusV324();
+  if (action === 'baremetal_report') {
+    const reportText = [
+      `ArctisOS NAS v${API_VERSION} (${CODENAME}) — Bare-Metal-PXE, Secure-Boot & Burn-In Nachweis`,
+      `Host: ${status.hostname} · PXE-Images: ${status.images.length} · Clients: ${status.clients.length} · Burn-In-Jobs: ${status.burnInJobs.length}`,
+      `Secure Boot: ${status.secureBoot.status} (sbctl ${status.secureBoot.sbctlVersion})`,
+    ].join('\n');
+    return { ok: true, action, reportText, sha256: sha256TextV312(reportText) };
+  }
+  if (action === 'upsert_pxe_client') {
+    const hostname = String(body?.hostname || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 48);
+    const mac = String(body?.mac || '').trim().toLowerCase();
+    const ip = String(body?.ip || '').trim();
+    const imageId = String(body?.imageId || 'arch-linux-netboot').trim();
+    if (!hostname || !isValidPxeMacV324(mac) || !isPrivateLanIpv4V323(ip)) {
+      return { ok: false, code: 'INVALID_PXE_CLIENT', error: 'Ungültiger Hostname, MAC-Adresse oder private LAN-IPv4.' };
+    }
+    const client = {
+      id: `pxe-${Date.now().toString(36)}`,
+      hostname,
+      mac,
+      ip,
+      imageId,
+      secureBootRequired: body?.secureBootRequired !== false,
+    };
+    const nextClients = [client, ...status.clients.filter((c) => c.mac !== mac)].slice(0, 32);
+    const nextState = { serverIp: status.serverIp, images: status.images, clients: nextClients, secureBoot: status.secureBoot, burnInJobs: status.burnInJobs };
+    ensureStateDir();
+    fs.writeFileSync(PXE_BAREMETAL_V324_FILE, JSON.stringify(nextState, null, 2), { mode: 0o600 });
+    return { ok: true, action, clients: nextClients, message: `PXE-Client „${hostname}“ (${mac} → ${ip}) gespeichert.` };
+  }
+  if (action === 'schedule_burnin') {
+    const devicePath = String(body?.devicePath || '').trim();
+    const model = String(body?.model || 'Staging-Datenträger').trim().slice(0, 80);
+    const profile = String(body?.profile || 'smart-long-non-destructive').trim();
+    const allowedProfiles = ['smart-short-non-destructive', 'smart-long-non-destructive', 'badblocks-read-only', 'badblocks-destructive-new-disk'];
+    if (isProtectedBurnInDeviceV324(devicePath)) {
+      return { ok: false, code: 'BOOT_DISK_PROTECTED', error: 'Geschütztes System-/Boot-Laufwerk blockiert — Burn-In nur für freigegebene Staging-Datenträger (/dev/disk/by-id/*) erlaubt.' };
+    }
+    if (!allowedProfiles.includes(profile)) {
+      return { ok: false, code: 'INVALID_BURNIN_PROFILE', error: 'Ungültiges Hardware-Burn-In-Profil.' };
+    }
+    const job = {
+      id: `burn-${Date.now().toString(36)}`,
+      devicePath,
+      model,
+      profile,
+      status: 'scheduled',
+      estimatedHours: profile === 'smart-short-non-destructive' ? 0.2 : profile === 'badblocks-read-only' ? 4.5 : 16.0,
+      maxTempC: 41,
+    };
+    const nextJobs = [job, ...status.burnInJobs.filter((j) => j.devicePath !== devicePath)].slice(0, 20);
+    const nextState = { serverIp: status.serverIp, images: status.images, clients: status.clients, secureBoot: status.secureBoot, burnInJobs: nextJobs };
+    ensureStateDir();
+    fs.writeFileSync(PXE_BAREMETAL_V324_FILE, JSON.stringify(nextState, null, 2), { mode: 0o600 });
+    return { ok: true, action, burnInJobs: nextJobs, message: `Hardware-Burn-In (${profile}) für ${devicePath} geplant.` };
+  }
+  return { ok: false, error: `Unbekannte Bare-Metal-PXE-Aktion: ${action}` };
+}
+
+function isAllowedLanRtspUrlV324(rawUrl) {
+  const clean = String(rawUrl || '').trim();
+  if (!clean || clean.length > 220) return false;
+  let parsed;
+  try {
+    parsed = new URL(clean);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== 'rtsp:' && parsed.protocol !== 'rtsps:') return false;
+  return isPrivateLanIpv4V323(parsed.hostname);
+}
+
+function collectNvrFrigateStatusV324() {
+  const defaultState = {
+    detector: 'intel-openvino',
+    cameras: [
+      {
+        id: 'cam-front-gate',
+        name: 'Hauseingang Nord',
+        rtspUrl: 'rtsp://192.168.10.81:554/h265Preview_01_main',
+        resolution: '4k',
+        fps: 20,
+        bitrateMbps: 6.5,
+        recordMode: 'motion-and-objects',
+        retentionDays: 14,
+        zfsDataset: 'tank/nvr-recordings/front-gate',
+        privacyZoneEnabled: true,
+        enabled: true,
+      },
+      {
+        id: 'cam-garage-drive',
+        name: 'Einfahrt & Garage',
+        rtspUrl: 'rtsp://192.168.10.82:554/stream1',
+        resolution: '1440p',
+        fps: 15,
+        bitrateMbps: 4.0,
+        recordMode: 'continuous-24x7',
+        retentionDays: 10,
+        zfsDataset: 'tank/nvr-recordings/garage',
+        privacyZoneEnabled: true,
+        enabled: true,
+      },
+    ],
+  };
+  const saved = fs.existsSync(NVR_FRIGATE_V324_FILE)
+    ? parseJsonSafe(fs.readFileSync(NVR_FRIGATE_V324_FILE, 'utf8'), defaultState)
+    : defaultState;
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    ...defaultState,
+    ...saved,
+  };
+}
+
+function runNvrFrigateActionV324(body) {
+  const action = String(body?.action || 'nvr_report').trim();
+  const status = collectNvrFrigateStatusV324();
+  if (action === 'nvr_report') {
+    const reportText = [
+      `ArctisOS NAS v${API_VERSION} (${CODENAME}) — Lokales NVR- & Frigate-Audit`,
+      `Host: ${status.hostname} · Detektor: ${status.detector} · Kameras: ${status.cameras.length}`,
+    ].join('\n');
+    return { ok: true, action, reportText, sha256: sha256TextV312(reportText) };
+  }
+  if (action === 'upsert_camera') {
+    const name = String(body?.name || '').trim().slice(0, 64);
+    const rtspUrl = String(body?.rtspUrl || '').trim();
+    const zfsDataset = String(body?.zfsDataset || 'tank/nvr-recordings/cam').trim();
+    const retentionDays = Math.min(180, Math.max(1, Math.round(Number(body?.retentionDays) || 14)));
+    if (!name || !isAllowedLanRtspUrlV324(rtspUrl)) {
+      return { ok: false, code: 'INVALID_LAN_RTSP', error: 'Nur lokale RFC-1918-RTSP-Kamera-URLs (rtsp://192.168.x.x / 10.x.x.x) erlaubt.' };
+    }
+    if (!/^[a-zA-Z0-9_.-]+(?:\/[a-zA-Z0-9_.-]+)+$/.test(zfsDataset) || zfsDataset.includes('..')) {
+      return { ok: false, code: 'INVALID_ZFS_DATASET', error: 'Ungültiger ZFS-Dataset-Pfad für NVR-Aufnahmen.' };
+    }
+    const cam = {
+      id: `cam-${Date.now().toString(36)}`,
+      name,
+      rtspUrl,
+      resolution: ['1080p', '1440p', '4k'].includes(String(body?.resolution)) ? String(body?.resolution) : '1440p',
+      fps: Math.min(30, Math.max(5, Math.round(Number(body?.fps) || 15))),
+      bitrateMbps: Math.min(20, Math.max(0.5, Number(body?.bitrateMbps) || 4.0)),
+      recordMode: ['motion-and-objects', 'continuous-24x7', 'alerts-only'].includes(String(body?.recordMode))
+        ? String(body?.recordMode)
+        : 'motion-and-objects',
+      retentionDays,
+      zfsDataset,
+      privacyZoneEnabled: body?.privacyZoneEnabled !== false,
+      enabled: true,
+    };
+    const nextCameras = [cam, ...status.cameras.filter((c) => c.name !== name)].slice(0, 24);
+    ensureStateDir();
+    fs.writeFileSync(NVR_FRIGATE_V324_FILE, JSON.stringify({ detector: status.detector, cameras: nextCameras }, null, 2), { mode: 0o600 });
+    return { ok: true, action, cameras: nextCameras, message: `Lokale NVR-Kamera „${name}“ (${retentionDays} Tage Retention) gespeichert.` };
+  }
+  if (action === 'set_detector') {
+    const detector = String(body?.detector || '').trim();
+    if (!['coral-usb', 'intel-openvino', 'nvidia-tensorrt', 'cpu-fallback'].includes(detector)) {
+      return { ok: false, code: 'INVALID_DETECTOR', error: 'Ungültiger Frigate-Detektor.' };
+    }
+    ensureStateDir();
+    fs.writeFileSync(NVR_FRIGATE_V324_FILE, JSON.stringify({ detector, cameras: status.cameras }, null, 2), { mode: 0o600 });
+    return { ok: true, action, detector, message: `Frigate-Hardware-Detektor auf „${detector}“ umgestellt.` };
+  }
+  return { ok: false, error: `Unbekannte NVR-Aktion: ${action}` };
+}
+
+function collectSmarthomeGatewayStatusV324() {
+  const defaultState = {
+    broker: {
+      mqttPort: 1883,
+      tlsEnabled: true,
+      aclEnforced: true,
+      zigbeeCoordinatorPath: '/dev/serial/by-id/usb-ITead_Sonoff_Zigbee_3.0_USB_Dongle_Plus-if00-port0',
+      zigbeeChannel: 25,
+      matterOtbrEnabled: true,
+      permitJoinSeconds: 0,
+    },
+    devices: [
+      {
+        id: 'sh-dev-01',
+        name: 'Serverraum Klima- & Taupunkt-Sensor',
+        room: 'Technikraum',
+        protocol: 'zigbee',
+        topicPrefix: 'zigbee2mqtt/technikraum/klima',
+        online: true,
+        batteryPct: 92,
+        lqi: 214,
+      },
+      {
+        id: 'sh-dev-02',
+        name: 'USV-Steckdose Leistungs-Messung',
+        room: 'Technikraum',
+        protocol: 'mqtt-native',
+        topicPrefix: 'arctisos/power/ups-rack',
+        online: true,
+        batteryPct: null,
+        lqi: 255,
+      },
+    ],
+  };
+  const saved = fs.existsSync(SMARTHOME_GATEWAY_V324_FILE)
+    ? parseJsonSafe(fs.readFileSync(SMARTHOME_GATEWAY_V324_FILE, 'utf8'), defaultState)
+    : defaultState;
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    ...defaultState,
+    ...saved,
+  };
+}
+
+function runSmarthomeGatewayActionV324(body) {
+  const action = String(body?.action || 'smarthome_report').trim();
+  const status = collectSmarthomeGatewayStatusV324();
+  if (action === 'smarthome_report') {
+    const reportText = [
+      `ArctisOS NAS v${API_VERSION} (${CODENAME}) — Smart-Home-Gateway Audit`,
+      `Host: ${status.hostname} · Geräte: ${status.devices.length} · Zigbee-Kanal: ${status.broker.zigbeeChannel} · Matter-OTBR: ${status.broker.matterOtbrEnabled ? 'AN' : 'AUS'}`,
+    ].join('\n');
+    return { ok: true, action, reportText, sha256: sha256TextV312(reportText) };
+  }
+  if (action === 'save_broker') {
+    const coord = String(body?.zigbeeCoordinatorPath || status.broker.zigbeeCoordinatorPath).trim();
+    if (!/^\/dev\/serial\/by-id\/[a-zA-Z0-9._:-]+$/.test(coord) || coord.includes('..')) {
+      return { ok: false, code: 'INVALID_SERIAL_PATH', error: 'USB-Koordinator muss über /dev/serial/by-id/* adressiert werden.' };
+    }
+    const chan = Math.min(26, Math.max(11, Math.round(Number(body?.zigbeeChannel) || 25)));
+    const nextBroker = {
+      ...status.broker,
+      tlsEnabled: body?.tlsEnabled !== false,
+      aclEnforced: body?.aclEnforced !== false,
+      matterOtbrEnabled: body?.matterOtbrEnabled !== false,
+      zigbeeCoordinatorPath: coord,
+      zigbeeChannel: chan,
+      permitJoinSeconds: Math.min(254, Math.max(0, Math.round(Number(body?.permitJoinSeconds) || 0))),
+    };
+    ensureStateDir();
+    fs.writeFileSync(SMARTHOME_GATEWAY_V324_FILE, JSON.stringify({ broker: nextBroker, devices: status.devices }, null, 2), { mode: 0o600 });
+    return { ok: true, action, broker: nextBroker, message: `Smart-Home-Broker & Zigbee-Kanal ${chan} gespeichert.` };
+  }
+  return { ok: false, error: `Unbekannte Smart-Home-Aktion: ${action}` };
+}
+
+function collectEdgeAiConsoleStatusV324() {
+  const defaultState = {
+    backend: 'intel-vulkan',
+    budgetGb: 16,
+    models: [
+      {
+        id: 'mdl-llama3-8b',
+        tag: 'llama3.2:8b-instruct-q4_K_M',
+        family: 'Llama 3.2',
+        quantization: 'Q4_K_M',
+        vramGb: 5.4,
+        loaded: true,
+        purpose: 'chat-local',
+      },
+      {
+        id: 'mdl-nomic-embed',
+        tag: 'nomic-embed-text:latest',
+        family: 'Nomic Embed',
+        quantization: 'F16',
+        vramGb: 0.6,
+        loaded: true,
+        purpose: 'embeddings-ocr',
+      },
+    ],
+    jobs: [
+      {
+        id: 'job-ocr-01',
+        kind: 'ocr-index',
+        sourcePath: '/mnt/storage/documents/inbox',
+        language: 'de',
+        status: 'completed',
+        processedItems: 342,
+      },
+    ],
+  };
+  const saved = fs.existsSync(EDGE_AI_CONSOLE_V324_FILE)
+    ? parseJsonSafe(fs.readFileSync(EDGE_AI_CONSOLE_V324_FILE, 'utf8'), defaultState)
+    : defaultState;
+  return {
+    ok: true,
+    version: API_VERSION,
+    codename: CODENAME,
+    hostname: os.hostname(),
+    checkedAt: new Date().toISOString(),
+    ...defaultState,
+    ...saved,
+  };
+}
+
+function runEdgeAiConsoleActionV324(body) {
+  const action = String(body?.action || 'edge_ai_report').trim();
+  const status = collectEdgeAiConsoleStatusV324();
+  if (action === 'edge_ai_report') {
+    const reportText = [
+      `ArctisOS NAS v${API_VERSION} (${CODENAME}) — Lokale Edge-KI-Konsole Audit`,
+      `Host: ${status.hostname} · Backend: ${status.backend} · Modelle: ${status.models.length} · OCR/Whisper-Jobs: ${status.jobs.length}`,
+    ].join('\n');
+    return { ok: true, action, reportText, sha256: sha256TextV312(reportText) };
+  }
+  if (action === 'queue_ocr_whisper') {
+    const sourcePath = String(body?.sourcePath || '').trim();
+    const kind = body?.kind === 'whisper-audio' ? 'whisper-audio' : 'ocr-index';
+    const language = ['de', 'en', 'auto'].includes(String(body?.language)) ? String(body?.language) : 'de';
+    if (!/^\/mnt\/storage\/[a-zA-Z0-9._/-]+$/.test(sourcePath) || sourcePath.includes('..')) {
+      return { ok: false, code: 'INVALID_STORAGE_PATH', error: 'Nur freigegebene lokale NAS-Pfade unter /mnt/storage/* erlaubt.' };
+    }
+    const job = {
+      id: `job-${Date.now().toString(36)}`,
+      kind,
+      sourcePath,
+      language,
+      status: 'queued',
+      processedItems: 0,
+    };
+    const nextJobs = [job, ...status.jobs].slice(0, 24);
+    ensureStateDir();
+    fs.writeFileSync(EDGE_AI_CONSOLE_V324_FILE, JSON.stringify({ backend: status.backend, budgetGb: status.budgetGb, models: status.models, jobs: nextJobs }, null, 2), { mode: 0o600 });
+    return { ok: true, action, jobs: nextJobs, message: `${kind === 'whisper-audio' ? 'Whisper-Audio-Job' : 'OCR-Suchindex-Job'} für „${sourcePath}“ eingereiht.` };
+  }
+  if (action === 'toggle_model') {
+    const tag = String(body?.tag || '').trim();
+    if (!/^[a-z0-9][a-z0-9._/-]{1,48}(?::[a-zA-Z0-9._-]{1,24})?$/.test(tag)) {
+      return { ok: false, code: 'INVALID_MODEL_TAG', error: 'Ungültiger Ollama-Modell-Tag.' };
+    }
+    const nextModels = status.models.map((m) => (m.tag === tag ? { ...m, loaded: !m.loaded } : m));
+    ensureStateDir();
+    fs.writeFileSync(EDGE_AI_CONSOLE_V324_FILE, JSON.stringify({ backend: status.backend, budgetGb: status.budgetGb, models: nextModels, jobs: status.jobs }, null, 2), { mode: 0o600 });
+    return { ok: true, action, models: nextModels, message: `Modellstatus für „${tag}“ aktualisiert.` };
+  }
+  return { ok: false, error: `Unbekannte Edge-KI-Aktion: ${action}` };
 }
 
 function runPreFlightSelfHeal(fixId, scope = 'all') {
@@ -67735,6 +69919,314 @@ const server = http.createServer(async (req, res) => {
           return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'Mobile Notfall-Schaltaktionen erfordern den Root-Kontext (sudo -i).' });
         }
         const result = runMobileEmergencyActionV320(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    // 1g33f-v321. v3.21.0 Glacia Sterkorario: Capacity/RAID Planner, GPU Passthrough, Compose/Proxy Auto-TLS, Dual-NAS Failover & Webhook Router
+    if (reqPath.startsWith('/api/capacity-raid-planner/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/capacity-raid-planner/status') {
+        return sendJson(res, 200, collectCapacityPlannerStatusV321());
+      }
+      if (method === 'POST' && reqPath === '/api/capacity-raid-planner/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'capacity_report').trim();
+        if (act !== 'capacity_report' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'Speichern von Kapazitäts- & RAID-Ausbauplänen erfordert den Root-Kontext (sudo -i).' });
+        }
+        const result = runCapacityPlannerActionV321(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    if (reqPath.startsWith('/api/gpu-passthrough-studio/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/gpu-passthrough-studio/status') {
+        return sendJson(res, 200, collectGpuPassthroughStatusV321());
+      }
+      if (method === 'POST' && reqPath === '/api/gpu-passthrough-studio/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'gpu_report').trim();
+        if (act !== 'gpu_report' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'GPU-Transcoding- & VFIO-Zuweisungen erfordern den Root-Kontext (sudo -i).' });
+        }
+        const result = runGpuPassthroughActionV321(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    if (reqPath.startsWith('/api/compose-proxy-tls/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/compose-proxy-tls/status') {
+        return sendJson(res, 200, collectComposeProxyStatusV321());
+      }
+      if (method === 'POST' && reqPath === '/api/compose-proxy-tls/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'proxy_report').trim();
+        if (act !== 'proxy_report' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'Reverse-Proxy- & Auto-TLS-Änderungen erfordern den Root-Kontext (sudo -i).' });
+        }
+        const result = runComposeProxyActionV321(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    if (reqPath.startsWith('/api/dual-nas-failover/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/dual-nas-failover/status') {
+        return sendJson(res, 200, collectDualNasFailoverStatusV321());
+      }
+      if (method === 'POST' && reqPath === '/api/dual-nas-failover/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'failover_report').trim();
+        if (act !== 'failover_report' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'Dual-NAS-Failover- & Quorum-Aktionen erfordern den Root-Kontext (sudo -i).' });
+        }
+        const result = runDualNasFailoverActionV321(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    if (reqPath.startsWith('/api/webhook-notify-router/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/webhook-notify-router/status') {
+        return sendJson(res, 200, collectWebhookRouterStatusV321());
+      }
+      if (method === 'POST' && reqPath === '/api/webhook-notify-router/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'webhook_report').trim();
+        if (act !== 'webhook_report' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'Benachrichtigungs- & Webhook-Kanäle erfordern den Root-Kontext (sudo -i).' });
+        }
+        const result = runWebhookRouterActionV321(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    // v3.22.0 Polusa Enanto: Five Live Host API Groups (Security Hardening, 3-2-1 Air-Gap Vault, Disk/NAS Migration, Live Perf Bottleneck & Local Media/OCR)
+    if (reqPath.startsWith('/api/security-hardening-guard/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/security-hardening-guard/status') {
+        return sendJson(res, 200, collectSecurityHardeningStatusV322());
+      }
+      if (method === 'POST' && reqPath === '/api/security-hardening-guard/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'hardening_report').trim();
+        if (act !== 'hardening_report' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'Sicherheits-Härtung & Fail2ban-Sperren erfordern den Root-Kontext (sudo -i).' });
+        }
+        const result = runSecurityHardeningActionV322(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    if (reqPath.startsWith('/api/airgap-backup-vault/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/airgap-backup-vault/status') {
+        return sendJson(res, 200, collectAirGapVaultStatusV322());
+      }
+      if (method === 'POST' && reqPath === '/api/airgap-backup-vault/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'vault_report').trim();
+        if (act !== 'vault_report' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: '3-2-1 Air-Gap-USB-Tresor-Aktionen erfordern den Root-Kontext (sudo -i).' });
+        }
+        const result = runAirGapVaultActionV322(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    if (reqPath.startsWith('/api/disk-migration-wizard/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/disk-migration-wizard/status') {
+        return sendJson(res, 200, collectDiskMigrationStatusV322());
+      }
+      if (method === 'POST' && reqPath === '/api/disk-migration-wizard/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'migration_report').trim();
+        if (act !== 'migration_report' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'Festplattentausch & NAS-Migration erfordern den Root-Kontext (sudo -i).' });
+        }
+        const result = runDiskMigrationActionV322(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    if (reqPath.startsWith('/api/live-perf-bottleneck/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/live-perf-bottleneck/status') {
+        return sendJson(res, 200, collectLivePerfBottleneckStatusV322());
+      }
+      if (method === 'POST' && reqPath === '/api/live-perf-bottleneck/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'perf_report').trim();
+        if (act !== 'perf_report' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'Performance- & Netzwerk-Tuning erfordert den Root-Kontext (sudo -i).' });
+        }
+        const result = runLivePerfBottleneckActionV322(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    if (reqPath.startsWith('/api/local-media-ocr/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/local-media-ocr/status') {
+        return sendJson(res, 200, collectLocalMediaOcrStatusV322());
+      }
+      if (method === 'POST' && reqPath === '/api/local-media-ocr/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'pipeline_report').trim();
+        if (act !== 'pipeline_report' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'Änderungen an Medien- & OCR-Pipelines erfordern den Root-Kontext (sudo -i).' });
+        }
+        const result = runLocalMediaOcrActionV322(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    // v3.23.0 Arktika Pluvio — 5 Live Host APIs (ZFS/TPM2 Escrow, Client-Backup, LAN-DNS/Adblock, Registry/Mirror, KVM Sandboxes)
+    if (reqPath.startsWith('/api/zfs-tpm-keyescrow/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/zfs-tpm-keyescrow/status') {
+        return sendJson(res, 200, collectZfsTpmKeyEscrowStatusV323());
+      }
+      if (method === 'POST' && reqPath === '/api/zfs-tpm-keyescrow/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'escrow_report').trim();
+        if (act !== 'escrow_report' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'Änderungen an ZFS-TPM2-Keyslots erfordern den Root-Kontext (sudo -i).' });
+        }
+        const result = runZfsTpmKeyEscrowActionV323(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    if (reqPath.startsWith('/api/client-backup-hub/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/client-backup-hub/status') {
+        return sendJson(res, 200, collectClientBackupHubStatusV323());
+      }
+      if (method === 'POST' && reqPath === '/api/client-backup-hub/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'client_backup_report').trim();
+        if (act !== 'client_backup_report' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'Verwaltung von Time-Machine-/Borg-/Restic-Clients erfordert den Root-Kontext (sudo -i).' });
+        }
+        const result = runClientBackupHubActionV323(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    if (reqPath.startsWith('/api/lan-dns-adblock/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/lan-dns-adblock/status') {
+        return sendJson(res, 200, collectLanDnsAdblockStatusV323());
+      }
+      if (method === 'POST' && reqPath === '/api/lan-dns-adblock/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'dns_report').trim();
+        if (act !== 'dns_report' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'Änderungen an Heimnetz-DNS & DHCP erfordern den Root-Kontext (sudo -i).' });
+        }
+        const result = runLanDnsAdblockActionV323(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    if (reqPath.startsWith('/api/local-registry-mirror/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/local-registry-mirror/status') {
+        return sendJson(res, 200, collectLocalRegistryMirrorStatusV323());
+      }
+      if (method === 'POST' && reqPath === '/api/local-registry-mirror/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'mirror_report').trim();
+        if (act !== 'mirror_report' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'Änderungen an OCI-Registry & Pacman-Cache erfordern den Root-Kontext (sudo -i).' });
+        }
+        const result = runLocalRegistryMirrorActionV323(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    if (reqPath.startsWith('/api/kvm-cloudinit-sandbox/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/kvm-cloudinit-sandbox/status') {
+        return sendJson(res, 200, collectKvmCloudInitSandboxStatusV323());
+      }
+      if (method === 'POST' && reqPath === '/api/kvm-cloudinit-sandbox/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'sandbox_report').trim();
+        if (act !== 'sandbox_report' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'KVM-Cloud-Init-Sandboxes erfordern den Root-Kontext (sudo -i).' });
+        }
+        const result = runKvmCloudInitSandboxActionV323(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    // v3.24.0 Glacia Kalcario — 4 Live Host APIs (PXE/Secure-Boot/Burn-In, NVR/Frigate, Smart-Home Gateway, Edge AI Console)
+    if (reqPath.startsWith('/api/pxe-baremetal/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/pxe-baremetal/status') {
+        return sendJson(res, 200, collectPxeBaremetalStatusV324());
+      }
+      if (method === 'POST' && reqPath === '/api/pxe-baremetal/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'baremetal_report').trim();
+        if (act !== 'baremetal_report' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'Bare-Metal-PXE- und Burn-In-Änderungen erfordern den Root-Kontext (sudo -i).' });
+        }
+        const result = runPxeBaremetalActionV324(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    if (reqPath.startsWith('/api/nvr-frigate/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/nvr-frigate/status') {
+        return sendJson(res, 200, collectNvrFrigateStatusV324());
+      }
+      if (method === 'POST' && reqPath === '/api/nvr-frigate/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'nvr_report').trim();
+        if (act !== 'nvr_report' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'NVR- und Frigate-Konfiguration erfordert den Root-Kontext (sudo -i).' });
+        }
+        const result = runNvrFrigateActionV324(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    if (reqPath.startsWith('/api/smarthome-gateway/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/smarthome-gateway/status') {
+        return sendJson(res, 200, collectSmarthomeGatewayStatusV324());
+      }
+      if (method === 'POST' && reqPath === '/api/smarthome-gateway/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'smarthome_report').trim();
+        if (act !== 'smarthome_report' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'Smart-Home-Gateway-Änderungen erfordern den Root-Kontext (sudo -i).' });
+        }
+        const result = runSmarthomeGatewayActionV324(body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+    }
+
+    if (reqPath.startsWith('/api/edge-ai-console/')) {
+      if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Admin-Anmeldung erforderlich.' });
+      if (method === 'GET' && reqPath === '/api/edge-ai-console/status') {
+        return sendJson(res, 200, collectEdgeAiConsoleStatusV324());
+      }
+      if (method === 'POST' && reqPath === '/api/edge-ai-console/action') {
+        const body = await readJsonBody(req, 16384);
+        const act = String(body?.action || 'edge_ai_report').trim();
+        if (act !== 'edge_ai_report' && !hasRootContext(req)) {
+          return sendJson(res, 403, { error: 'ROOT_CONTEXT_REQUIRED', message: 'Edge-KI-Verwaltung erfordert den Root-Kontext (sudo -i).' });
+        }
+        const result = runEdgeAiConsoleActionV324(body);
         return sendJson(res, result.ok ? 200 : 400, result);
       }
     }

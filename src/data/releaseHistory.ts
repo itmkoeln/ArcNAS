@@ -69,6 +69,10 @@ import releasePolusaRisoImg from '../assets/images/release_polusa_riso_179819478
 import releaseNordaNumenioImg from '../assets/images/release_norda_numenio_1798200373973.jpg';
 import releaseArktikaLimozoImg from '../assets/images/release_arktika_limozo_1798205033206.jpg';
 import releaseNordaPodicepoImg from '../assets/images/release_norda_podicepo_1798207943950.jpg';
+import releaseGlaciaSterkorarioImg from '../assets/images/release_glacia_sterkorario_portrait_1798274250385.jpg';
+import releasePolusaEnantoImg from '../assets/images/release_polusa_enanto_portrait_1798276699913.jpg';
+import releaseArktikaPluvioImg from '../assets/images/release_arktika_pluvio_portrait_1798279310302.jpg';
+import releaseGlaciaKalcarioImg from '../assets/images/release_glacia_kalcario_portrait_1798282545700.jpg';
 
 const HISTORICAL_RELEASE_THUMBS = import.meta.glob<string>(
   '../assets/images/releases/*.jpg',
@@ -3768,6 +3772,158 @@ const RAW_RELEASES_ASC: ReleaseIterationRaw[] = [
       },
     ],
   },
+  {
+    version: '3.21.0',
+    codename: 'Glacia Sterkorario',
+    animalNameDe: 'Falkenraubmöwe',
+    mascotImage: releaseGlaciaSterkorarioImg,
+    isWidescreenHero: true,
+    date: '26.12.2026',
+    channel: 'Stable',
+    summary:
+      'Feature-Release v3.21.0 „Glacia Sterkorario“ (Falkenraubmöwe): Speicher-Kapazitäts-, Kosten- & RAID-Ausbau-Planer (ZFS/Btrfs/mdadm mit 5-Jahres-TCO & Runway-Prognose), GPU-Transcoding- & Hardware-Passthrough-Studio (VA-API, NVENC, VFIO-KVM, SR-IOV), Docker-Compose- & Reverse-Proxy-Studio mit Auto-TLS, Dual-NAS-Failover, Cluster-Quorum & DR-Übungs-Studio, Benachrichtigungs- & Webhook-Router (Push/ntfy, Matrix, Telegram, Webhook, E-Mail) sowie direkte Einbettung in Fokus-Deck, Live-Topologie & Circle Dock.',
+    features: [
+      {
+        title:
+          'Speicher-Kapazitäts-, Kosten- & RAID-Ausbau-Planer (CapacityRaidPlannerModal): Netto-/Brutto-Rechner für RAIDZ1/2/3, Mirror, dRAID, Btrfs & mdadm, 5-Jahres-TCO (Anschaffung + Stromkosten), Laufzeit-Prognose (Runway), OpenZFS-Ausbau-Skriptgenerator sowie Live-Host-API (/api/capacity-raid-planner/*)',
+        category: 'Speicher & ZFS',
+      },
+      {
+        title:
+          'GPU-Transcoding- & Hardware-Passthrough-Studio (GpuPassthroughStudioModal): Einheitliche Zuordnung für Intel QuickSync/VA-API, NVIDIA NVENC, exklusives VFIO-KVM-Passthrough & SR-IOV vGPU mit Konfliktschutz gegen gleichzeitige Container-/VM-Belegung, Docker-/VFIO-Snippet-Generator sowie Live-Host-API (/api/gpu-passthrough-studio/*)',
+        category: 'Virtualisierung',
+      },
+      {
+        title:
+          'Docker-Compose- & Reverse-Proxy-Studio mit Auto-TLS (ComposeProxyTlsModal): Stack-zu-Domain-Routing für Caddy & Nginx mit Let’s-Encrypt ACME, DNS-01-Wildcard & interner CA, HSTS/WebSocket-Schaltern, LAN-/Container-Upstream-Schutz sowie Live-Host-API (/api/compose-proxy-tls/*)',
+        category: 'Netzwerk & VPN',
+      },
+      {
+        title:
+          'Dual-NAS-Failover, Cluster-Quorum & DR-Übungs-Studio (DualNasFailoverModal): Primary/Standby-VIP-Steuerung, QDevice-/WireGuard-Arbiter-Quorum, automatisches Split-Brain-Fencing, Keepalived-Konfigurationsgenerator, bestätigungspflichtige DR-Umschalt-Drills sowie Live-Host-API (/api/dual-nas-failover/*)',
+        category: 'System & Sicherheit',
+      },
+      {
+        title:
+          'Benachrichtigungs- & Webhook-Router, Fokus-/Topologie-/Dock-Integration & v3.21.0 Artwork: Mehrkanal-Routing für ntfy/Push, Matrix, Telegram (mit Token-Maskierung), Webhook & E-Mail, externe HTTPS-Zielprüfung, direkte Einbettung in Alltags-Fokus-Deck, Live-Topologie & Circle Dock sowie neues 16:9-OLED-Hero-Artwork & 38×15 7-Bit-ASCII-TTY-Grafik für „Glacia Sterkorario“ (Falkenraubmöwe)',
+        category: 'Diagnose & UI',
+      },
+    ],
+  },
+  {
+    version: '3.22.0',
+    codename: 'Polusa Enanto',
+    animalNameDe: 'Steinschmätzer',
+    mascotImage: releasePolusaEnantoImg,
+    isWidescreenHero: true,
+    date: '26.12.2026',
+    channel: 'Stable',
+    summary:
+      'Feature-Release v3.22.0 „Polusa Enanto“ (Steinschmätzer): Proaktiver Sicherheits-Härtungs- & Intrusion-Wächter, Offsite 3-2-1-Backup- & Air-Gap-USB-Tresor-Planer, Geführter Festplattentausch- & NAS-Migrations-Assistent, Live-Performance- & Netzwerk-Engpass-Detektor, Lokale Foto-, Medien- & OCR-Eingangs-Pipeline sowie direkte Einbettung in Fokus-Deck, Live-Topologie & Circle Dock.',
+    features: [
+      {
+        title:
+          'Proaktiver Sicherheits-Härtungs- & Intrusion-Wächter (SecurityHardeningGuardModal): SSH-/SMB3-/nftables-/Kernel-Härtungs-Checkliste mit Score (0–100), Port-Audit, Fail2ban-Sofort-Sperrliste inkl. Loopback-Aussperrschutz, Skript-Export, SHA-256 Nachweis sowie Live-Host-API (/api/security-hardening-guard/*)',
+        category: 'System & Sicherheit',
+      },
+      {
+        title:
+          'Offsite 3-2-1-Backup- & Air-Gap-USB-Tresor-Planer (AirGapBackupVaultModal): 3-2-1-1-0 Backup-Matrix, Registrierung & Prüfsummen-Verifikation verschlüsselter LUKS2-USB-Wechselplatten mit Mount-Pfad-Schutz, Offsite-Rotationsskript sowie Live-Host-API (/api/airgap-backup-vault/*)',
+        category: 'Speicher & ZFS',
+      },
+      {
+        title:
+          'Geführter Festplattentausch- & NAS-Migrations-Assistent (DiskMigrationWizardModal): Sicherer ZFS-Replace-Assistent mit Boot-Disk-Schutz, Resilver-Prognose & SMART-Vorprüfung sowie Fremd-NAS-Import für Synology, QNAP, TrueNAS & Linux (/api/disk-migration-wizard/*)',
+        category: 'Speicher & ZFS',
+      },
+      {
+        title:
+          'Live-Performance- & Netzwerk-Engpass-Detektor (LivePerfBottleneckModal): Echtzeit-Sonden für 2.5/10GbE-MTU, SMB3-Multichannel, ZFS-I/O-Wait & Container-RAM-Guard, Performance-Score, Tuning-Skript sowie Live-Host-API (/api/live-perf-bottleneck/*)',
+        category: 'Netzwerk & VPN',
+      },
+      {
+        title:
+          'Lokale Foto-, Medien- & OCR-Eingangs-Pipeline, Fokus-/Topologie-/Dock-Integration & v3.22.0 Artwork: 100 % lokale Foto-Deduplizierung, RAW-Vorschaubilder, PDF-OCR (Tesseract) & FFmpeg-Integritätsprüfung (/api/local-media-ocr/*), direkte Einbettung in Alltags-Fokus-Deck, Live-Topologie & Circle Dock mit React.lazy Code-Splitting sowie neues 16:9-OLED-Hero-Artwork & 38×15 7-Bit-ASCII-TTY-Grafik für „Polusa Enanto“ (Steinschmätzer)',
+        category: 'Diagnose & UI',
+      },
+    ],
+  },
+  {
+    version: '3.23.0',
+    codename: 'Arktika Pluvio',
+    animalNameDe: 'Goldregenpfeifer',
+    mascotImage: releaseArktikaPluvioImg,
+    isWidescreenHero: true,
+    date: '26.12.2026',
+    channel: 'Stable',
+    summary:
+      'Feature-Release v3.23.0 „Arktika Pluvio“ (Goldregenpfeifer): ZFS-Verschlüsselung, TPM2-Autounlock & Key-Escrow-Studio, Time-Machine-, Borg- & Restic-Client-Backup-Zentrale, Heimnetz-DNS, Ad-Blocker & Split-Horizon-DHCP-Studio, Lokale Container-Registry, Pacman-LAN-Cache & Git-Spiegel sowie KVM-Cloud-Init-Vorlagen, Test-Klone & Labor-Sandboxes — direkt eingebettet in Fokus-Deck, Live-Topologie & Circle Dock.',
+    features: [
+      {
+        title:
+          'ZFS-Verschlüsselung, TPM2-Autounlock & Key-Escrow-Studio (ZfsTpmKeyEscrowModal): Native ZFS AES-256-GCM Datasets, TPM2-PCR-Bindung (PCR 0+2+7), Sperr-/Entsperr-Steuerung, Offline-Notfall-Escrow-Export, systemd-cryptenroll Skriptgenerator, SHA-256 Nachweis sowie Live-Host-API (/api/zfs-tpm-keyescrow/*)',
+        category: 'System & Sicherheit',
+      },
+      {
+        title:
+          'Time-Machine-, Borg- & Restic-Client-Backup-Zentrale (ClientBackupHubModal): Einheitliche Client-Backups für macOS Time Machine (SMB), BorgBackup & Restic mit ZFS-Quotas, Pfad-Schutz, Client-Setup-Befehlen, Prüfsummen-Verify sowie Live-Host-API (/api/client-backup-hub/*)',
+        category: 'Speicher & ZFS',
+      },
+      {
+        title:
+          'Heimnetz-DNS, Ad-Blocker & Split-Horizon-DHCP-Studio (LanDnsAdblockModal): Lokale .lan-Split-Horizon-Records, DNS-Blocklisten mit Blockrate-Telemetrie, DoT/DoH-Upstream, statische DHCP-Leases mit RFC1918-/MAC-Validierung, Unbound-/dnsmasq-Export sowie Live-Host-API (/api/lan-dns-adblock/*)',
+        category: 'Netzwerk & VPN',
+      },
+      {
+        title:
+          'Lokale Container-Registry, Pacman-LAN-Cache & Git-Spiegel (LocalRegistryMirrorModal): Lokale OCI-Container-Registry, Arch Pacman-LAN-Cache & Offline-Git-Spiegel mit Cache-Quotas, strikter SSRF-Upstream-Sperre, Sync-/GC-Steuerung sowie Live-Host-API (/api/local-registry-mirror/*)',
+        category: 'Virtualisierung',
+      },
+      {
+        title:
+          'KVM-Cloud-Init-Vorlagen, Test-Klone & Labor-Sandboxes, Fokus-/Topologie-/Dock-Integration & v3.23.0 Artwork: ZFS-Copy-on-Write Test-Klone mit gehärtetem Cloud-Init-YAML, Snapshot-Rollback & Produktiv-VM-Schutz (/api/kvm-cloudinit-sandbox/*), direkte Einbettung aller fünf Studios in Alltags-Fokus-Deck, Live-Topologie & Circle Dock mit React.lazy Code-Splitting sowie neues 16:9-OLED-Hero-Artwork & 38×15 7-Bit-ASCII-TTY-Grafik für „Arktika Pluvio“ (Goldregenpfeifer)',
+        category: 'Diagnose & UI',
+      },
+    ],
+  },
+  {
+    version: '3.24.0',
+    codename: 'Glacia Kalcario',
+    animalNameDe: 'Spornammer',
+    mascotImage: releaseGlaciaKalcarioImg,
+    isWidescreenHero: true,
+    date: '2026-12-26',
+    channel: 'Stable',
+    summary:
+      'Feature-Release v3.24.0 „Glacia Kalcario“ (Spornammer): Schwerpunkt Bare-Metal-PXE-Netboot, UEFI-Secure-Boot & Hardware-Burn-In sowie Lokales NVR-Kamera- & Frigate-Aufnahme-Studio, Smart-Home-, MQTT-, Zigbee- & Matter-Gateway-Zentrale, Lokale Edge-KI-Konsole für Ollama, Whisper & OCR-Suche sowie Desktop-Fenster-Tiling, 4 Virtuelle Arbeitsbereiche & Shortcut-HUD im einheitlichen Frost-/Kristall-/Obsidian-Glas-Stil.',
+    features: [
+      {
+        title:
+          'Bare-Metal-PXE-Netboot, UEFI-Secure-Boot & Hardware-Burn-In (PxeBaremetalBurninModal): LAN iPXE/TFTP-Boot-Server für Arch Linux, Recovery & Memtest86+, MAC-Client-Profile, sbctl UEFI-Signierplan, geschützter SMART-/badblocks-Prüfstand mit Boot-Datenträger-Sperre, boot.ipxe/dnsmasq-Export, SHA-256 Nachweis sowie Live-Host-API (/api/pxe-baremetal/*)',
+        category: 'ISO & Boot',
+      },
+      {
+        title:
+          'Lokales NVR-Kamera- & Frigate-Aufnahme-Studio (NvrFrigateStudioModal): Lokale RTSP/ONVIF-Kameras mit strikter RFC-1918-Heimnetz-Validierung, Hardware-Detektoren (OpenVINO, Coral TPU, TensorRT, CPU), ZFS-Retention-Speicherrechner, Privatsphären-Zonen, frigate.yml-Generator sowie Live-Host-API (/api/nvr-frigate/*)',
+        category: 'Speicher & ZFS',
+      },
+      {
+        title:
+          'Smart-Home-, MQTT-, Zigbee- & Matter-Gateway-Zentrale (SmarthomeGatewayModal): Lokaler Mosquitto-Broker mit TLS/ACL-Zwang, Zigbee2MQTT über stabile /dev/serial/by-id/*-Pfade, Matter/Thread-OTBR-Bridge, zeitlich begrenztes Geräte-Pairing, Konfigurations-Export sowie Live-Host-API (/api/smarthome-gateway/*)',
+        category: 'Netzwerk & VPN',
+      },
+      {
+        title:
+          'Lokale Edge-KI-Konsole für Ollama, Whisper & OCR-Suche (EdgeAiConsoleModal): Lokale Ollama-Modellverwaltung mit VRAM/RAM-Budget-Rechner (Vulkan, CUDA, ROCm, CPU), Whisper-Audio-Transkription & lokale OCR-Suchindizes auf freigegebenen /mnt/storage/*-Pfaden sowie Live-Host-API (/api/edge-ai-console/*)',
+        category: 'Virtualisierung',
+      },
+      {
+        title:
+          'Desktop-Fenster-Tiling, 4 Virtuelle Arbeitsbereiche, Shortcut-HUD & v3.24.0 Artwork: Persistente Arbeitsbereiche (Alt+1..4), Fenster-Tiling-Layouts (Vollbild, 50/50, 65/35, 2×2), globales Tastenkürzel-HUD (? / Alt+K), direkte Einbettung in Fokus-Deck, Live-Topologie & Circle Dock (unverändertes Circle-Dock-Design) sowie neues 16:9-OLED-Hero-Artwork & 38×15 7-Bit-ASCII-TTY-Grafik für „Glacia Kalcario“ (Spornammer)',
+        category: 'Diagnose & UI',
+      },
+    ],
+  },
 ];
 
 // Build strictly increasing global feature numbers (#01 .. #N) and cumulative totals
@@ -3806,7 +3962,7 @@ export const ARCTIS_CURRENT_ANIMAL_DE = ARCTIS_LATEST_RELEASE.animalNameDe || ''
 export const ARCTIS_CURRENT_MASCOT_IMAGE = ARCTIS_LATEST_RELEASE.mascotImage || '';
 export const ARCTIS_TOTAL_FEATURES = ARCTIS_LATEST_RELEASE.cumulativeFeatureCount;
 export const ARCTIS_TOTAL_ITERATIONS = ARCTIS_RELEASE_HISTORY_ASC.length;
-export const ARCTIS_BUILD_CODE = `2026.12.25-r${ARCTIS_TOTAL_FEATURES}`;
+export const ARCTIS_BUILD_CODE = `2026.12.26-r${ARCTIS_TOTAL_FEATURES}`;
 
 export function generateChangelogMarkdown(): string {
   const lines: string[] = [

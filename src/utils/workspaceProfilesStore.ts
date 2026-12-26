@@ -1,7 +1,7 @@
 import type { NavSectionId } from '../types/nas';
 import type { CircleDockGlassPreset, CircleDockMode } from './circleDockStore';
 
-export type SplitRatioPreset = '50-50' | '60-40' | '40-60';
+export type SplitRatioPreset = '50-50' | '60-40' | '40-60' | '65-35' | 'quad';
 
 export interface DesktopWorkspaceProfile {
   id: string;

@@ -5,6 +5,39 @@ Das Projekt nutzt semantische Versionierung (`MAJOR.MINOR.PATCH`) mit arktischen
 
 ---
 
+## [3.23.0] — „Arktika Pluvio“ (Goldregenpfeifer) — 2026-12-26
+### Neu
+- **ZFS-Verschlüsselung, TPM2-Autounlock & Key-Escrow-Studio (`ZfsTpmKeyEscrowModal`)**: Native ZFS AES-256-GCM Datasets, TPM2-PCR-Bindung (`0+2+7`), Sperr-/Entsperr-Steuerung, Offline-Notfall-Escrow mit Passphrase-Stärkeprüfung (`WEAK_PASSPHRASE_ESCROW`, `INVALID_PCR_BANK`), `systemd-cryptenroll`-Generator und `/api/zfs-tpm-keyescrow/*`.
+- **Time-Machine-, Borg- & Restic-Client-Backup-Zentrale (`ClientBackupHubModal`)**: Einheitliche Sicherung für macOS Time Machine (SMB), BorgBackup & Restic mit ZFS-Quotas (`INVALID_BACKUP_QUOTA`), Pfad-Schutz (`INVALID_CLIENT_PATH`), Client-Setup-Befehlen, Verify-Prüflauf und `/api/client-backup-hub/*`.
+- **Heimnetz-DNS, Ad-Blocker & Split-Horizon-DHCP-Studio (`LanDnsAdblockModal`)**: Lokale `.lan`-Split-Horizon-Records, DNS-Blocklisten mit Blockrate-Telemetrie, DoT/DoH-Upstream, statische DHCP-Leases mit RFC1918-/MAC-Validierung (`INVALID_LAN_IPV4`, `INVALID_MAC_ADDRESS`), Unbound-/dnsmasq-Export und `/api/lan-dns-adblock/*`.
+- **Lokale Container-Registry, Pacman-LAN-Cache & Git-Spiegel (`LocalRegistryMirrorModal`)**: Lokale OCI-Registry, Arch Pacman-LAN-Cache & Offline-Git-Spiegel mit Cache-Quotas (`INVALID_CACHE_QUOTA`), strikter SSRF-Upstream-Sperre (`SSRF_UPSTREAM_BLOCKED`), Sync-/GC-Steuerung und `/api/local-registry-mirror/*`.
+- **KVM-Cloud-Init-Vorlagen, Test-Klone & Labor-Sandboxes (`KvmCloudInitSandboxModal`)**: ZFS-Copy-on-Write Test-Klone mit gehärtetem Cloud-Init-YAML, Snapshot-Rollback, Produktiv-VM-Schutz (`PRODUCTION_VM_PROTECTED`) und `/api/kvm-cloudinit-sandbox/*`.
+- **Integration, Evidence Vault & Artwork**: Direkte Einbettung aller fünf neuen Studios in **Alltags-Fokus-Deck**, **Interaktive Live-Topologie** & **Circle Dock** mit `React.lazy` Code-Splitting (`arctis-studios-lazy`), fünf neue Nachweis-Kategorien (`zfs-tpm-keyescrow`, `client-backup-hub`, `lan-dns-adblock`, `local-registry-mirror`, `kvm-cloudinit-sandbox`) sowie neues monochromes 16:9-OLED-Hero-Artwork und 38×15 7-Bit-ASCII-TTY-Grafik für **Arktika Pluvio** (Goldregenpfeifer).
+
+---
+
+## [3.22.0] — „Polusa Enanto“ (Steinschmätzer) — 2026-12-26
+### Neu
+- **Proaktiver Sicherheits-Härtungs- & Intrusion-Wächter (`SecurityHardeningGuardModal`)**: SSH-/SMB3-/nftables-/Kernel-Härtungs-Checkliste mit Sicherheits-Score, Port-Audit, Fail2ban-Sperrliste mit Loopback-Schutz (`LOOPBACK_BAN_BLOCKED`) und `/api/security-hardening-guard/*`.
+- **Offsite 3-2-1-Backup- & Air-Gap-USB-Tresor-Planer (`AirGapBackupVaultModal`)**: 3-2-1-1-0 Backup-Matrix, Registrierung & Prüfsummen-Verifikation verschlüsselter LUKS2-USB-Wechselplatten mit Mount-Pfad-Schutz (`INVALID_VAULT_MOUNT`), Offsite-Rotationsskript und `/api/airgap-backup-vault/*`.
+- **Geführter Festplattentausch- & NAS-Migrations-Assistent (`DiskMigrationWizardModal`)**: ZFS-Replace-Assistent mit Boot-Disk-Schutz (`BOOT_DISK_PROTECTED`), Resilver-Prognose & SMART-Vorprüfung sowie Fremd-NAS-Import für Synology, QNAP, TrueNAS & Linux und `/api/disk-migration-wizard/*`.
+- **Live-Performance- & Netzwerk-Engpass-Detektor (`LivePerfBottleneckModal`)**: Live-Sonden für 2.5/10GbE-MTU, SMB3-Multichannel, ZFS-I/O-Wait & Container-RAM-Guard, Performance-Score, Tuning-Skript und `/api/live-perf-bottleneck/*`.
+- **Lokale Foto-, Medien- & OCR-Eingangs-Pipeline (`LocalMediaOcrPipelineModal`)**: 100 % lokale Foto-Deduplizierung, RAW-Vorschaubilder, PDF-OCR (Tesseract) & FFmpeg-Integritätsprüfung mit Pfad-Schutz (`INVALID_PIPELINE_PATH`) und `/api/local-media-ocr/*`.
+- **Integration, Evidence Vault & Artwork**: Direkte Einbettung aller fünf neuen Studios in **Alltags-Fokus-Deck**, **Interaktive Live-Topologie** & **Circle Dock** mit `React.lazy` Code-Splitting (`arctis-studios-lazy`), fünf neue Nachweis-Kategorien (`security-hardening-guard`, `airgap-backup-vault`, `disk-migration-wizard`, `live-perf-bottleneck`, `local-media-ocr`) sowie neues monochromes 16:9-OLED-Hero-Artwork und 38×15 7-Bit-ASCII-TTY-Grafik für **Polusa Enanto** (Steinschmätzer).
+
+---
+
+## [3.21.0] — „Glacia Sterkorario“ (Falkenraubmöwe) — 2026-12-26
+### Neu
+- **Speicher-Kapazitäts-, Kosten- & RAID-Ausbau-Planer (`CapacityRaidPlannerModal`)**: Netto-/Brutto-Rechner für OpenZFS (`RAIDZ1/2/3`, `Mirror`, `dRAID`), Btrfs & mdadm, 5-Jahres-TCO (Laufwerke + Strom), Runway-Prognose, Ausbau-Skriptgenerator und `/api/capacity-raid-planner/*`.
+- **GPU-Transcoding- & Hardware-Passthrough-Studio (`GpuPassthroughStudioModal`)**: Einheitliche Zuordnung für Intel QuickSync/VA-API, NVIDIA NVENC, exklusives VFIO-KVM-Passthrough & SR-IOV vGPU mit Konfliktschutz (`GPU_PASSTHROUGH_CONFLICT`), Docker-/VFIO-Snippet-Generator und `/api/gpu-passthrough-studio/*`.
+- **Docker-Compose- & Reverse-Proxy-Studio mit Auto-TLS (`ComposeProxyTlsModal`)**: Stack-zu-Domain-Routing für Caddy & Nginx mit ACME Let’s Encrypt, DNS-01-Wildcard & interner CA, HSTS/WebSocket-Optionen, LAN-/Container-Upstream-Schutz und `/api/compose-proxy-tls/*`.
+- **Dual-NAS-Failover, Cluster-Quorum & DR-Übungs-Studio (`DualNasFailoverModal`)**: Primary/Standby-VIP-Steuerung, QDevice-/WireGuard-Arbiter-Quorum, automatisches Split-Brain-Fencing, Keepalived-Generator, bestätigungspflichtige DR-Umschalt-Übungen (`FAILOVER_CONFIRMATION_REQUIRED`) und `/api/dual-nas-failover/*`.
+- **Benachrichtigungs- & Webhook-Router (`WebhookNotifyRouterModal`)**: Mehrkanal-Routing für `ntfy`/Push, Matrix, Telegram (mit Token-Maskierung), Webhook & E-Mail, Ruhezeiten-Respektierung, externe HTTPS-Zielprüfung (`SSRF_URL_BLOCKED`) und `/api/webhook-notify-router/*`.
+- **Integration, Evidence Vault & Artwork**: Direkte Einbettung aller fünf neuen Studios in **Alltags-Fokus-Deck**, **Interaktive Live-Topologie** & **Circle Dock** mit `React.lazy` Code-Splitting (`arctis-studios-lazy`), fünf neue Nachweis-Kategorien (`capacity-raid-planner`, `gpu-passthrough-studio`, `compose-proxy-tls`, `dual-nas-failover`, `webhook-notify-router`) sowie neues monochromes 16:9-OLED-Hero-Artwork und 38×15 7-Bit-ASCII-TTY-Grafik für **Glacia Sterkorario** (Falkenraubmöwe).
+
+---
+
 ## [3.20.0] — „Norda Podicepo“ (Ohrentaucher) — 2026-12-25
 ### Neu
 - **NVMe-SMART-, PCIe-Lane- & ZFS-ARC-Tiefendiagnose (`HwNvmeZfsDiagnosticsModal`)**: NVMe-Wear/TBW-Restlebensdauer, PCIe-Link-Breiten- & Gen-Engpass-Audit, ZFS-ARC Min/Max-Tuning (`1–256 GiB`), `primarycache`, L2ARC-Schreiblimit, `/etc/modprobe.d/zfs.conf` Generator und `/api/hw-nvme-zfs/*`.

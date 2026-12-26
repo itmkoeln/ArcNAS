@@ -11,10 +11,12 @@ import {
   FileCheck2,
   GitBranch,
   GitCompareArrows,
+  HardDrive,
   LifeBuoy,
   Network,
   RefreshCw,
   Search,
+  Server,
   ShieldAlert,
   ShieldCheck,
   ArrowRightLeft,
@@ -116,6 +118,21 @@ export interface SreCommandCenterModalProps {
       | 'local-search'
       | 'family-quotas'
       | 'activity-timeline'
+      | 'capacity-raid-planner'
+      | 'gpu-passthrough'
+      | 'compose-proxy-tls'
+      | 'dual-nas-failover'
+      | 'webhook-router'
+      | 'security-hardening'
+      | 'airgap-vault'
+      | 'disk-migration'
+      | 'live-perf'
+      | 'local-media-ocr'
+      | 'zfs-tpm-keyescrow'
+      | 'client-backup-hub'
+      | 'lan-dns-adblock'
+      | 'local-registry-mirror'
+      | 'kvm-cloudinit-sandbox'
   ) => void;
   onNotify?: (message: string, type?: 'success' | 'info' | 'warning' | 'error') => void;
   connectionMode?: string;
@@ -1784,6 +1801,276 @@ export const SreCommandCenterModal: React.FC<SreCommandCenterModalProps> = ({
                   className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
                 >
                   Zeitstrahl öffnen
+                </button>
+              </div>
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <HardDrive className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>Kapazitäts-, Kosten- &amp; RAID-Planer</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    Nettokapazität, 85-%-Reichweite, Stromkosten und 3-Jahres-TCO für ZFS-, Btrfs- &amp; mdadm-Ausbau.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('capacity-raid-planner')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  Ausbau-Planer öffnen
+                </button>
+              </div>
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <Server className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>GPU-Transcoding &amp; Passthrough</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    VA-API, NVIDIA NVENC, exklusives VFIO-KVM-Passthrough und SR-IOV vGPU-Zuweisungen steuern.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('gpu-passthrough')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  GPU-Studio öffnen
+                </button>
+              </div>
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <ShieldCheck className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>Compose &amp; Reverse-Proxy Auto-TLS</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    Caddy- und Nginx-HTTPS-Routen mit Let’s Encrypt, interner CA und sicherer LAN-Upstream-Prüfung.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('compose-proxy-tls')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  Proxy-Studio öffnen
+                </button>
+              </div>
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <Activity className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>Dual-NAS Failover &amp; Quorum</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    Keepalived VIP, QDevice-/WireGuard-Quorum, Split-Brain-Fencing und bestätigte DR-Übungen.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('dual-nas-failover')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  Failover-Studio öffnen
+                </button>
+              </div>
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <ShieldCheck className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>Benachrichtigungs- &amp; Webhook-Router</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    ntfy, Matrix, Telegram, HTTPS-Webhooks und E-Mail mit Ruhezeiten-Regeln und HTTPS-Zielschutz.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('webhook-router')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  Webhook-Router öffnen
+                </button>
+              </div>
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <ShieldAlert className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>Sicherheits-Härtung &amp; Intrusion-Wächter</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    SSH/SMB3-Härtung, Port-Prüfung, Fail2ban-Sperrliste mit Loopback-Schutz und SHA-256 Nachweis.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('security-hardening')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  Härtungs-Wächter öffnen
+                </button>
+              </div>
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <HardDrive className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>3-2-1-Backup &amp; Air-Gap-USB-Tresor</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    3-2-1-1-0 Backup-Matrix, verschlüsselte LUKS2-USB-Wechselplatten und Offsite-Prüfsummen-Rotation.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('airgap-vault')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  Air-Gap-Tresor öffnen
+                </button>
+              </div>
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <ArrowRightLeft className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>Festplattentausch &amp; NAS-Migration</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    Geführter ZFS-Replace mit Boot-Disk-Schutz sowie Synology-, QNAP- und TrueNAS-Import.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('disk-migration')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  Migrations-Assistent öffnen
+                </button>
+              </div>
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <Activity className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>Performance- &amp; Netzwerk-Engpass</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    2.5/10GbE-Durchsatz, MTU, SMB3-Multichannel, ZFS-I/O-Wait und Container-RAM-Schutzgrenze.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('live-perf')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  Engpass-Detektor öffnen
+                </button>
+              </div>
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <Search className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>Lokale Foto-, Medien- &amp; OCR-Pipeline</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    100 % lokale Foto-Deduplizierung, RAW-Vorschaubilder, PDF-OCR und FFmpeg-Integritätsprüfung.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('local-media-ocr')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  Medien-Pipeline öffnen
+                </button>
+              </div>
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <ShieldCheck className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>ZFS-Verschlüsselung, TPM2 &amp; Key-Escrow</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    Native ZFS AES-256-GCM Datasets, TPM2-PCR-Autounlock, Sperrsteuerung und Notfall-Key-Escrow.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('zfs-tpm-keyescrow')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  ZFS-TPM2-Studio öffnen
+                </button>
+              </div>
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <HardDrive className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>Time-Machine-, Borg- &amp; Restic-Hub</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    Endgeräte-Backups mit ZFS-Quotas, Client-Setup-Befehlen und Prüfsummen-Verifikation zentral steuern.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('client-backup-hub')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  Client-Backup-Hub öffnen
+                </button>
+              </div>
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <Globe className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>Heimnetz-DNS, Ad-Blocker &amp; DHCP</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    Split-Horizon-DNS für .lan-Dienste, DNS-Blocklisten, DoT/DoH-Resolver und statische DHCP-Leases.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('lan-dns-adblock')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  Heimnetz-DNS öffnen
+                </button>
+              </div>
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <Box className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>Lokale Registry, Pacman-Cache &amp; Git</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    Lokale OCI-Container-Registry, Arch Pacman-LAN-Cache und Offline-Git-Spiegel mit SSRF-Schutz.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('local-registry-mirror')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  Registry &amp; Spiegel öffnen
+                </button>
+              </div>
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-white/[0.09] bg-slate-50/60 dark:bg-white/[0.02] flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                    <Server className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF]" />
+                    <span>KVM-Cloud-Init-Vorlagen &amp; Labor-Sandboxes</span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    ZFS-Copy-on-Write Test-Klone, gehärtetes Cloud-Init-YAML, Rollback und Produktiv-VM-Schutz.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onLaunchTool('kvm-cloudinit-sandbox')}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-[#0067C0] hover:bg-[#00549e]"
+                >
+                  KVM-Labor öffnen
                 </button>
               </div>
             </div>

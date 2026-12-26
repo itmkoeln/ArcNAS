@@ -20,7 +20,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
         type="button"
         onClick={() => void install()}
         title="ArctisOS NAS als App installieren"
-        className={`inline-flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/15 text-sky-700 dark:text-sky-300 hover:bg-sky-500/25 transition-colors whitespace-nowrap shrink-0 ${
+        className={`inline-flex items-center gap-1.5 rounded-lg border border-[#0067C0]/35 dark:border-[#4CC2FF]/35 bg-[#0067C0]/12 dark:bg-[#4CC2FF]/15 text-[#0067C0] dark:text-[#4CC2FF] hover:bg-[#0067C0]/20 dark:hover:bg-[#4CC2FF]/22 transition-colors whitespace-nowrap shrink-0 ${
           compact ? 'px-2.5 py-1.5 text-xs font-medium' : 'px-3.5 py-2 text-xs font-semibold'
         }`}
       >
@@ -37,7 +37,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
           type="button"
           onClick={() => setShowGuide(true)}
           title="Auf iPhone oder iPad zum Home-Bildschirm hinzufügen"
-          className={`inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-white/[0.05] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.1] transition-colors whitespace-nowrap shrink-0 ${
+          className={`inline-flex items-center gap-1.5 rounded-lg border border-slate-900/12 dark:border-white/15 bg-white/70 dark:bg-white/[0.06] text-slate-700 dark:text-zinc-200 hover:border-[#0067C0]/60 dark:hover:border-[#4CC2FF]/60 transition-colors whitespace-nowrap shrink-0 ${
             compact ? 'px-2.5 py-1.5 text-xs font-medium' : 'px-3.5 py-2 text-xs font-semibold'
           }`}
         >
@@ -46,8 +46,8 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
         </button>
 
         {showGuide && (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-            <div className="w-full max-w-sm rounded-2xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0A0A0A] p-6 shadow-2xl">
+          <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
+            <div className="w-full max-w-sm rounded-2xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0A0A0A] p-6 shadow-2xl arctis-surface-modal">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-base font-semibold text-slate-900 dark:text-white">
                   Auf iPhone / iPad installieren
@@ -61,7 +61,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <p className="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              <p className="mt-3 text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
                 1. Tippe in Safari unten auf das <strong>Teilen</strong>-Symbol.<br />
                 2. Scrolle nach unten und wähle <strong>Zum Home-Bildschirm</strong>.<br />
                 3. Tippe oben rechts auf <strong>Hinzufügen</strong>, um ArctisOS im Vollbild zu starten.
@@ -69,7 +69,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
               <button
                 type="button"
                 onClick={() => setShowGuide(false)}
-                className="mt-5 w-full min-h-[44px] rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold transition-colors"
+                className="mt-5 w-full min-h-[44px] rounded-xl bg-[#0067C0] hover:bg-[#0057a3] dark:bg-[#0077e6] dark:hover:bg-[#1688f5] text-white text-sm font-semibold transition-colors"
               >
                 Verstanden
               </button>

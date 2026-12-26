@@ -421,19 +421,20 @@ export const GlobalJobDrawer: React.FC<GlobalJobDrawerProps> = ({
           onClick={() => setOpen(false)}
         >
           <aside
-            className="w-full max-w-2xl h-full bg-white dark:bg-[#0A0A0A] border-l border-slate-200 dark:border-white/10 flex flex-col shadow-2xl"
+            data-arctis-drawer
+            className="w-full max-w-2xl h-full bg-white/92 dark:bg-[#0A0A0A]/92 border-l border-slate-200 dark:border-white/12 flex flex-col shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-white/10 flex items-center justify-between gap-3">
+            <div className="px-4 sm:px-5 py-3.5 border-b border-slate-900/10 dark:border-white/10 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <Terminal className="w-4 h-4 text-[#0077e6] dark:text-[#4CC2FF] shrink-0" />
+                  <Terminal className="w-4 h-4 text-[#0067C0] dark:text-[#4CC2FF] shrink-0" />
                   <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white truncate">
                     Live-Job-Monitor & Echtzeit-Konsole
                   </h2>
                 </div>
-                <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] font-mono tabular-nums text-slate-500 dark:text-zinc-400">
                   <span className="inline-flex items-center gap-1.5">
                     <Radio
                       className={`w-3 h-3 ${
@@ -463,7 +464,7 @@ export const GlobalJobDrawer: React.FC<GlobalJobDrawerProps> = ({
                   onClick={() => void loadJobs()}
                   title="Job-Liste synchronisieren"
                   aria-label="Job-Liste synchronisieren"
-                  className="min-w-[38px] min-h-[38px] rounded-lg border border-slate-200 dark:border-white/10 inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10"
+                  className="min-w-[38px] min-h-[38px] rounded-lg border border-slate-900/12 dark:border-white/14 inline-flex items-center justify-center text-slate-600 dark:text-zinc-300 hover:border-[#0067C0]/60 dark:hover:border-[#4CC2FF]/60 hover:bg-slate-900/[0.05] dark:hover:bg-white/10"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                 </button>
@@ -471,7 +472,7 @@ export const GlobalJobDrawer: React.FC<GlobalJobDrawerProps> = ({
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Schließen"
-                  className="min-w-[38px] min-h-[38px] rounded-lg border border-slate-200 dark:border-white/10 inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10"
+                  className="min-w-[38px] min-h-[38px] rounded-lg border border-slate-900/12 dark:border-white/14 inline-flex items-center justify-center text-slate-600 dark:text-zinc-300 hover:border-[#0067C0]/60 dark:hover:border-[#4CC2FF]/60 hover:bg-slate-900/[0.05] dark:hover:bg-white/10"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -479,8 +480,8 @@ export const GlobalJobDrawer: React.FC<GlobalJobDrawerProps> = ({
             </div>
 
             {/* Filter & Quick-Launch Toolbar */}
-            <div className="px-4 sm:px-5 py-3 border-b border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-white/[0.06]">
+            <div className="px-4 sm:px-5 py-3 border-b border-slate-900/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-900/[0.06] dark:bg-white/[0.06] border border-slate-900/10 dark:border-white/[0.12]">
                 {(['all', 'running', 'failed'] as const).map((tabId) => (
                   <button
                     key={tabId}
@@ -488,8 +489,8 @@ export const GlobalJobDrawer: React.FC<GlobalJobDrawerProps> = ({
                     onClick={() => setFilter(tabId)}
                     className={`px-2.5 py-1.5 text-xs rounded-md font-medium transition-colors whitespace-nowrap shrink-0 ${
                       filter === tabId
-                        ? 'bg-white dark:bg-[#171717] text-slate-900 dark:text-white shadow-xs'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        ? 'bg-white dark:bg-white/[0.14] text-[#0067C0] dark:text-[#4CC2FF] font-semibold shadow-2xs border border-slate-900/10 dark:border-[#4CC2FF]/35'
+                        : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     {tabId === 'all' ? 'Alle' : tabId === 'running' ? `Aktiv (${runningCount})` : `Fehler (${failedCount})`}

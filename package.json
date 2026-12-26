@@ -1,8 +1,8 @@
 {
   "name": "arctisos-nas",
   "private": true,
-  "version": "3.20.0",
-  "description": "ArctisOS NAS — Arch-Linux NAS Web Console & Live-Host Control Plane for OpenZFS, Btrfs, NVMe/PCIe/ZFS-ARC Deep Diagnostics, Local Fulltext OCR/EXIF Search, Family & Team Quotas, Global Live Activity & Audit Timeline, Mobile Quick Emergency Ops, SMB3/NFSv4/S3, WireGuard-Mesh Fleet, Docker, KVM/VFIO, iSCSI/NVMe-oF, Keepalived HA, GitHub OTA, Rclone Multi-Cloud, Observability, Zero-Trust FIDO2/SIEM, Snapshot-Diff Search, Maintenance & Energy/PV Autopilot, Daily Focus Deck, and Interactive Live Topology.",
+  "version": "3.24.0",
+  "description": "ArctisOS NAS — Arch-Linux NAS Web Console & Live-Host Control Plane for OpenZFS, Btrfs, Bare-Metal PXE Netboot/UEFI Secure Boot/Hardware Burn-In, Local NVR & Frigate Studio, Smart-Home MQTT/Zigbee/Matter Gateway, Local Edge AI Console (Ollama/Whisper/OCR), Desktop Window Tiling & Virtual Workspaces, ZFS Encryption/TPM2 Autounlock, Client Backup Hub, LAN DNS/Ad-Blocker, Daily Focus Deck, and Interactive Live Topology.",
   "license": "MIT",
   "author": "Thomas Müller (itm)",
   "keywords": [

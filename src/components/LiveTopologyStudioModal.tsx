@@ -276,6 +276,26 @@ export const LiveTopologyStudioModal: React.FC<LiveTopologyStudioModalProps> = (
               { label: 'Lokale Volltextsuche', eventName: 'arctis:open-local-search' },
               { label: 'Familien-Kontingente', eventName: 'arctis:open-family-quotas' },
               { label: 'Live-Zeitstrahl', eventName: 'arctis:open-activity-timeline' },
+              { label: 'Kapazitäts- & RAID-Planer', eventName: 'arctis:open-capacity-raid-planner' },
+              { label: 'GPU & Passthrough', eventName: 'arctis:open-gpu-passthrough' },
+              { label: 'Compose & Auto-TLS', eventName: 'arctis:open-compose-proxy-tls' },
+              { label: 'Dual-NAS Failover', eventName: 'arctis:open-dual-nas-failover' },
+              { label: 'Webhook-Router', eventName: 'arctis:open-webhook-router' },
+              { label: 'Sicherheits-Härtung', eventName: 'arctis:open-security-hardening' },
+              { label: '3-2-1 Air-Gap-Tresor', eventName: 'arctis:open-airgap-vault' },
+              { label: 'Disk-Tausch & Migration', eventName: 'arctis:open-disk-migration' },
+              { label: 'Performance-Engpass', eventName: 'arctis:open-live-perf' },
+              { label: 'Foto- & OCR-Pipeline', eventName: 'arctis:open-local-media-ocr' },
+              { label: 'ZFS-TPM2 & Key-Escrow', eventName: 'arctis:open-zfs-tpm-keyescrow' },
+              { label: 'Client-Backup-Hub', eventName: 'arctis:open-client-backup-hub' },
+              { label: 'Heimnetz-DNS & Adblock', eventName: 'arctis:open-lan-dns-adblock' },
+              { label: 'OCI-Registry & Cache', eventName: 'arctis:open-local-registry-mirror' },
+              { label: 'KVM-Cloud-Init-Labor', eventName: 'arctis:open-kvm-cloudinit-sandbox' },
+              { label: 'Bare-Metal-PXE & Burn-In', eventName: 'arctis:open-pxe-baremetal' },
+              { label: 'NVR & Frigate-Studio', eventName: 'arctis:open-nvr-frigate' },
+              { label: 'Smart-Home & Matter', eventName: 'arctis:open-smarthome-gateway' },
+              { label: 'Lokale Edge-KI-Konsole', eventName: 'arctis:open-edge-ai-console' },
+              { label: 'Tiling & Shortcut-HUD', eventName: 'arctis:open-shortcut-hud' },
             ].map((ctl) => (
               <button
                 key={ctl.eventName}
@@ -683,6 +703,81 @@ export const LiveTopologyStudioModal: React.FC<LiveTopologyStudioModalProps> = (
                             : selectedNode.layer === 'network'
                               ? 'Lokale Volltextsuche öffnen'
                               : 'Live-Aktivitäts-Zeitstrahl öffnen'}
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const evMapV321: Record<TopologyNode['layer'], string> = {
+                          hardware: 'arctis:open-gpu-passthrough',
+                          storage: 'arctis:open-capacity-raid-planner',
+                          network: 'arctis:open-dual-nas-failover',
+                          workload: 'arctis:open-compose-proxy-tls',
+                        };
+                        onClose();
+                        window.dispatchEvent(new CustomEvent(evMapV321[selectedNode.layer]));
+                      }}
+                      className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 py-2 rounded-lg border border-slate-200 dark:border-white/[0.14] bg-slate-50 dark:bg-[#111115] text-slate-900 dark:text-white text-xs font-medium hover:border-sky-500/60 whitespace-nowrap"
+                    >
+                      <span>
+                        {selectedNode.layer === 'hardware'
+                          ? 'GPU-Transcoding & Passthrough'
+                          : selectedNode.layer === 'storage'
+                            ? 'Kapazitäts- & RAID-Ausbau planen'
+                            : selectedNode.layer === 'network'
+                              ? 'Dual-NAS Failover & Quorum'
+                              : 'Compose & Reverse-Proxy Auto-TLS'}
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const evMapV322: Record<TopologyNode['layer'], string> = {
+                          hardware: 'arctis:open-disk-migration',
+                          storage: 'arctis:open-airgap-vault',
+                          network: 'arctis:open-live-perf',
+                          workload: 'arctis:open-security-hardening',
+                        };
+                        onClose();
+                        window.dispatchEvent(new CustomEvent(evMapV322[selectedNode.layer]));
+                      }}
+                      className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 py-2 rounded-lg border border-slate-200 dark:border-white/[0.14] bg-slate-50 dark:bg-[#111115] text-slate-900 dark:text-white text-xs font-medium hover:border-sky-500/60 whitespace-nowrap"
+                    >
+                      <span>
+                        {selectedNode.layer === 'hardware'
+                          ? 'Disk-Tausch & Migration starten'
+                          : selectedNode.layer === 'storage'
+                            ? '3-2-1 Air-Gap-Tresor öffnen'
+                            : selectedNode.layer === 'network'
+                              ? 'Netzwerk- & Performance-Engpass'
+                              : 'Sicherheits-Härtungs-Wächter'}
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const evMapV323: Record<TopologyNode['layer'], string> = {
+                          hardware: 'arctis:open-zfs-tpm-keyescrow',
+                          storage: 'arctis:open-client-backup-hub',
+                          network: 'arctis:open-lan-dns-adblock',
+                          workload: 'arctis:open-kvm-cloudinit-sandbox',
+                        };
+                        onClose();
+                        window.dispatchEvent(new CustomEvent(evMapV323[selectedNode.layer]));
+                      }}
+                      className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 py-2 rounded-lg border border-slate-200 dark:border-white/[0.14] bg-slate-50 dark:bg-[#111115] text-slate-900 dark:text-white text-xs font-medium hover:border-sky-500/60 whitespace-nowrap"
+                    >
+                      <span>
+                        {selectedNode.layer === 'hardware'
+                          ? 'ZFS-TPM2 & Key-Escrow prüfen'
+                          : selectedNode.layer === 'storage'
+                            ? 'Client-Backup-Zentrale öffnen'
+                            : selectedNode.layer === 'network'
+                              ? 'Heimnetz-DNS & Ad-Blocker'
+                              : 'KVM-Cloud-Init-Labor öffnen'}
                       </span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>

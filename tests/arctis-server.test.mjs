@@ -191,16 +191,16 @@ test('1. Release version & codename sync across package.json, server & releaseHi
   const rhVersions = [...rhSrc.matchAll(/version:\s*['"](\d+\.\d+\.\d+)['"]/g)].map((m) => m[1]);
   const latestRhVer = rhVersions[rhVersions.length - 1];
 
-  assert.equal(pkg.version, '3.20.0');
+  assert.equal(pkg.version, '3.24.0');
   assert.equal(srvVer, pkg.version);
   assert.equal(latestRhVer, pkg.version);
-  assert.equal(srvCodename, 'Norda Podicepo');
+  assert.equal(srvCodename, 'Glacia Kalcario');
 });
 
 test('2. Live inventory endpoint returns valid host schema & v3.20.0 apiVersion', async () => {
   const res = await apiFetch('/api/system/inventory');
   assert.equal(res.status, 200);
-  assert.equal(res.json?.apiVersion, '3.20.0');
+  assert.equal(res.json?.apiVersion, '3.24.0');
   assert.ok(typeof res.json?.hostname === 'string' && res.json.hostname.length > 0);
   assert.ok(Array.isArray(res.json?.disks));
   assert.ok(Array.isArray(res.json?.pools));
@@ -295,7 +295,7 @@ test('6. /api/system/stream pushes real-time ready + telemetry SSE frames via si
   assert.equal(sse.status, 200);
   assert.match(sse.contentType, /text\/event-stream/i);
   assert.equal(sse.events[0]?.event, 'ready');
-  assert.equal(sse.events[0]?.data?.version, '3.20.0');
+  assert.equal(sse.events[0]?.data?.version, '3.24.0');
   assert.equal(sse.events[0]?.data?.intervalMs, 1000);
   assert.equal(sse.events[1]?.event, 'telemetry');
   assert.ok(typeof sse.events[1]?.data?.memoryUsedPct === 'number');
@@ -1190,8 +1190,8 @@ test('34. v3.1.0 SMART & NVMe Wear Guard health_report allows non-root SHA-256 e
   assert.equal(reportRes.json?.ok, true);
   assert.match(reportRes.json?.healthReport?.reportId || '', /^SMART-RPT-[A-Z0-9]+$/);
   assert.match(reportRes.json?.healthReport?.sha256Digest || '', /^[a-f0-9]{64}$/);
-  assert.equal(reportRes.json?.healthReport?.version, '3.20.0');
-  assert.equal(reportRes.json?.healthReport?.codename, 'Norda Podicepo');
+  assert.equal(reportRes.json?.healthReport?.version, '3.24.0');
+  assert.equal(reportRes.json?.healthReport?.codename, 'Glacia Kalcario');
   assert.ok(Array.isArray(reportRes.json?.healthReport?.disks));
 
   const nonRootSched = await apiFetch('/api/smart-wear/action', {
@@ -1217,8 +1217,8 @@ test('35. v3.1.0 SSH-Bastion audit_report allows non-root SHA-256 export & enfor
   assert.match(reportRes.json?.auditReport?.reportId || '', /^SSH-AUDIT-[A-Z0-9]+$/);
   assert.match(reportRes.json?.auditReport?.sha256Digest || '', /^[a-f0-9]{64}$/);
   assert.equal(typeof reportRes.json?.auditReport?.auditScore, 'number');
-  assert.equal(reportRes.json?.auditReport?.version, '3.20.0');
-  assert.equal(reportRes.json?.auditReport?.codename, 'Norda Podicepo');
+  assert.equal(reportRes.json?.auditReport?.version, '3.24.0');
+  assert.equal(reportRes.json?.auditReport?.codename, 'Glacia Kalcario');
 
   const nonRootHarden = await apiFetch('/api/ssh-bastion/action', {
     method: 'POST',
@@ -1242,8 +1242,8 @@ test('36. v3.2.0 Live I/O Detective io_report allows non-root SHA-256 export & e
   assert.equal(reportRes.json?.ok, true);
   assert.match(reportRes.json?.ioReport?.reportId || '', /^io-[a-z0-9]+$/);
   assert.match(reportRes.json?.ioReport?.sha256Digest || '', /^[a-f0-9]{64}$/);
-  assert.equal(reportRes.json?.ioReport?.version, '3.20.0');
-  assert.equal(reportRes.json?.ioReport?.codename, 'Norda Podicepo');
+  assert.equal(reportRes.json?.ioReport?.version, '3.24.0');
+  assert.equal(reportRes.json?.ioReport?.codename, 'Glacia Kalcario');
   assert.equal(typeof reportRes.json?.ioReport?.smbSessionCount, 'number');
 
   const nonRootKill = await apiFetch('/api/io-detective/action', {
@@ -1268,8 +1268,8 @@ test('37. v3.2.0 Live WebGUI Updater integrity_check allows non-root SHA-256 che
   assert.equal(chkRes.json?.ok, true);
   assert.match(chkRes.json?.integrityReport?.checkId || '', /^webui-chk-[a-z0-9]+$/);
   assert.match(chkRes.json?.integrityReport?.sha256Digest || '', /^[a-f0-9]{64}$/);
-  assert.equal(chkRes.json?.integrityReport?.activeVersion, '3.20.0');
-  assert.equal(chkRes.json?.integrityReport?.activeCodename, 'Norda Podicepo');
+  assert.equal(chkRes.json?.integrityReport?.activeVersion, '3.24.0');
+  assert.equal(chkRes.json?.integrityReport?.activeCodename, 'Glacia Kalcario');
 
   const nonRootRollback = await apiFetch('/api/webui-updater/action', {
     method: 'POST',
@@ -1293,9 +1293,9 @@ test('38. v3.3.0 Hardware Audit hardware_report allows non-root SHA-256 export &
   assert.equal(rptRes.json?.ok, true);
   assert.match(rptRes.json?.hardwareReport?.reportId || '', /^HWAUDIT-\d{8}-[A-F0-9]{6}$/);
   assert.match(rptRes.json?.hardwareReport?.sha256 || '', /^[a-f0-9]{64}$/);
-  assert.equal(rptRes.json?.hardwareReport?.version, '3.20.0');
-  assert.equal(rptRes.json?.hardwareReport?.codename, 'Norda Podicepo');
-  assert.match(rptRes.json?.hardwareReport?.reportText || '', /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.equal(rptRes.json?.hardwareReport?.version, '3.24.0');
+  assert.equal(rptRes.json?.hardwareReport?.codename, 'Glacia Kalcario');
+  assert.match(rptRes.json?.hardwareReport?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
 
   const nonRootLed = await apiFetch('/api/enclosure-bmc/led', {
     method: 'POST',
@@ -1319,9 +1319,9 @@ test('39. v3.3.0 Bit-Rot Guard integrity_report allows non-root SHA-256 export &
   assert.equal(rptRes.json?.ok, true);
   assert.match(rptRes.json?.integrityReport?.reportId || '', /^BITROT-\d{8}-[A-F0-9]{6}$/);
   assert.match(rptRes.json?.integrityReport?.sha256 || '', /^[a-f0-9]{64}$/);
-  assert.equal(rptRes.json?.integrityReport?.version, '3.20.0');
-  assert.equal(rptRes.json?.integrityReport?.codename, 'Norda Podicepo');
-  assert.match(rptRes.json?.integrityReport?.reportText || '', /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.equal(rptRes.json?.integrityReport?.version, '3.24.0');
+  assert.equal(rptRes.json?.integrityReport?.codename, 'Glacia Kalcario');
+  assert.match(rptRes.json?.integrityReport?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
 
   const nonRootSeal = await apiFetch('/api/bitrot-guard/scan', {
     method: 'POST',
@@ -1439,8 +1439,8 @@ test('42. v3.12.0 Glacia Mergulo: Desktop Circle Dock state sync & SHA-256 Evide
   const dockGet = await apiFetch('/api/circle-dock/state', { token: stdToken });
   assert.equal(dockGet.status, 200);
   assert.equal(dockGet.json?.ok, true);
-  assert.equal(dockGet.json?.version, '3.20.0');
-  assert.equal(dockGet.json?.codename, 'Norda Podicepo');
+  assert.equal(dockGet.json?.version, '3.24.0');
+  assert.equal(dockGet.json?.codename, 'Glacia Kalcario');
 
   const dockSave = await apiFetch('/api/circle-dock/state', {
     method: 'POST',
@@ -1535,8 +1535,8 @@ test('43. v3.12.0 Real Arch-Host APIs for DR-Simulator, /etc/arctisos Diff & Fle
   // 1. DR-Simulator status & SHA-256 report + root RBAC
   const drStatus = await apiFetch('/api/dr-simulator/status', { token: stdToken });
   assert.equal(drStatus.status, 200);
-  assert.equal(drStatus.json?.version, '3.20.0');
-  assert.equal(drStatus.json?.codename, 'Norda Podicepo');
+  assert.equal(drStatus.json?.version, '3.24.0');
+  assert.equal(drStatus.json?.codename, 'Glacia Kalcario');
 
   const drReport = await apiFetch('/api/dr-simulator/action', {
     method: 'POST',
@@ -1640,8 +1640,8 @@ test('44. v3.13.0 Norda Arenario: Circle Dock 2.0 HUD/Stacks/Glass state persist
 
   const getRes = await apiFetch('/api/circle-dock/state', { token: stdToken });
   assert.equal(getRes.status, 200);
-  assert.equal(getRes.json?.version, '3.20.0');
-  assert.equal(getRes.json?.codename, 'Norda Podicepo');
+  assert.equal(getRes.json?.version, '3.24.0');
+  assert.equal(getRes.json?.codename, 'Glacia Kalcario');
   assert.equal(getRes.json?.state?.glassPreset, 'obsidian');
   assert.equal(getRes.json?.state?.activeSubRingId, 'stack-security');
 
@@ -1679,8 +1679,8 @@ test('45. v3.13.0 Real Arch-Host APIs for Dataset Tree, Pacman CVE Radar & WireG
   // 2. Dataset Tree status, SHA-256 report + root RBAC on snapshot_dataset
   const dsStatus = await apiFetch('/api/dataset-tree/status', { token: stdToken });
   assert.equal(dsStatus.status, 200);
-  assert.equal(dsStatus.json?.version, '3.20.0');
-  assert.equal(dsStatus.json?.codename, 'Norda Podicepo');
+  assert.equal(dsStatus.json?.version, '3.24.0');
+  assert.equal(dsStatus.json?.codename, 'Glacia Kalcario');
   assert.ok(Array.isArray(dsStatus.json?.datasets));
 
   const dsReport = await apiFetch('/api/dataset-tree/action', {
@@ -1702,8 +1702,8 @@ test('45. v3.13.0 Real Arch-Host APIs for Dataset Tree, Pacman CVE Radar & WireG
   // 3. Pacman & CVE Radar status, SHA-256 report + root RBAC on pre_update_snapshot
   const cveStatus = await apiFetch('/api/pacman-cve/status', { token: stdToken });
   assert.equal(cveStatus.status, 200);
-  assert.equal(cveStatus.json?.version, '3.20.0');
-  assert.equal(cveStatus.json?.codename, 'Norda Podicepo');
+  assert.equal(cveStatus.json?.version, '3.24.0');
+  assert.equal(cveStatus.json?.codename, 'Glacia Kalcario');
   assert.ok(Array.isArray(cveStatus.json?.packages));
   assert.ok(Array.isArray(cveStatus.json?.preUpdateSnapshots));
 
@@ -1726,8 +1726,8 @@ test('45. v3.13.0 Real Arch-Host APIs for Dataset Tree, Pacman CVE Radar & WireG
   // 4. WireGuard & nftables Composer status, SHA-256 report + root RBAC on add_wg_peer & stage_nft_ruleset
   const netStatus = await apiFetch('/api/net-composer/status', { token: stdToken });
   assert.equal(netStatus.status, 200);
-  assert.equal(netStatus.json?.version, '3.20.0');
-  assert.equal(netStatus.json?.codename, 'Norda Podicepo');
+  assert.equal(netStatus.json?.version, '3.24.0');
+  assert.equal(netStatus.json?.codename, 'Glacia Kalcario');
   assert.ok(Array.isArray(netStatus.json?.livePeers));
   assert.ok(Array.isArray(netStatus.json?.customPeers));
 
@@ -1788,8 +1788,8 @@ test('46. v3.14.0 Polusa Cepfo: Desktop Workspace Profiles state persistence & v
     },
   });
   assert.equal(postWs.status, 200);
-  assert.equal(postWs.json?.version, '3.20.0');
-  assert.equal(postWs.json?.codename, 'Norda Podicepo');
+  assert.equal(postWs.json?.version, '3.24.0');
+  assert.equal(postWs.json?.codename, 'Glacia Kalcario');
   assert.equal(postWs.json?.activeProfileId, 'ws-custom-test');
 
   const getWs = await apiFetch('/api/workspace-profiles/state', { token });
@@ -1833,8 +1833,8 @@ test('47. v3.14.0 Real Arch-Host APIs for ZFS Replication, Compose Studio, Backu
   // 2. ZFS Replication
   const replStatus = await apiFetch('/api/zfs-replication/status', { token: stdToken });
   assert.equal(replStatus.status, 200);
-  assert.equal(replStatus.json?.version, '3.20.0');
-  assert.equal(replStatus.json?.codename, 'Norda Podicepo');
+  assert.equal(replStatus.json?.version, '3.24.0');
+  assert.equal(replStatus.json?.codename, 'Glacia Kalcario');
   assert.ok(Array.isArray(replStatus.json?.jobs));
   const replRpt = await apiFetch('/api/zfs-replication/action', {
     method: 'POST',
@@ -1934,8 +1934,8 @@ test('48. v3.15.0 Arktika Harlekeno: Desktop Glass Widgets state persistence & v
 
   const getInitial = await apiFetch('/api/desktop-widgets/state', { token: adminToken });
   assert.equal(getInitial.status, 200);
-  assert.equal(getInitial.json?.version, '3.20.0');
-  assert.equal(getInitial.json?.codename, 'Norda Podicepo');
+  assert.equal(getInitial.json?.version, '3.24.0');
+  assert.equal(getInitial.json?.codename, 'Glacia Kalcario');
 
   const postWidgets = await apiFetch('/api/desktop-widgets/state', {
     method: 'POST',
@@ -1980,8 +1980,8 @@ test('49. v3.15.0 Real Arch-Host APIs for Reverse Proxy/ACME, SMB/NFSv4/S3, RBAC
   // 1. Reverse Proxy & ACME-TLS
   const prxStatus = await apiFetch('/api/proxy-acme/status', { token: stdToken });
   assert.equal(prxStatus.status, 200);
-  assert.equal(prxStatus.json?.version, '3.20.0');
-  assert.equal(prxStatus.json?.codename, 'Norda Podicepo');
+  assert.equal(prxStatus.json?.version, '3.24.0');
+  assert.equal(prxStatus.json?.codename, 'Glacia Kalcario');
   const prxRpt = await apiFetch('/api/proxy-acme/action', {
     method: 'POST',
     token: stdToken,
@@ -2114,8 +2114,8 @@ test('51. v3.16.0 Real Arch-Host APIs for Self-Hosted App Catalog/GPU, VFIO, Blo
   // 1. Self-Hosted App Catalog & GPU
   const catStatus = await apiFetch('/api/selfhosted-catalog/status', { token: stdToken });
   assert.equal(catStatus.status, 200);
-  assert.equal(catStatus.json?.version, '3.20.0');
-  assert.equal(catStatus.json?.codename, 'Norda Podicepo');
+  assert.equal(catStatus.json?.version, '3.24.0');
+  assert.equal(catStatus.json?.codename, 'Glacia Kalcario');
   const catRpt = await apiFetch('/api/selfhosted-catalog/action', {
     method: 'POST',
     token: stdToken,
@@ -2272,8 +2272,8 @@ test('53. v3.17.0 Real Arch-Host APIs for GitHub-OTA, Rclone-Cloud, KVM-Snapshot
   // 1. GitHub-OTA-Updater & Mainline Update-Check
   const otaStatus = await apiFetch('/api/github-ota/status', { token: stdToken });
   assert.equal(otaStatus.status, 200);
-  assert.equal(otaStatus.json?.version, '3.20.0');
-  assert.equal(otaStatus.json?.codename, 'Norda Podicepo');
+  assert.equal(otaStatus.json?.version, '3.24.0');
+  assert.equal(otaStatus.json?.codename, 'Glacia Kalcario');
   const otaRpt = await apiFetch('/api/github-ota/action', {
     method: 'POST',
     token: stdToken,
@@ -2498,7 +2498,7 @@ test('53. v3.17.0 Real Arch-Host APIs for GitHub-OTA, Rclone-Cloud, KVM-Snapshot
     body: { action: 'test_siem_syslog', host: 'siem.corp.local', port: 6514, protocol: 'tls-rfc5424' },
   });
   assert.equal(ztGoodSiem.status, 200);
-  assert.match(ztGoodSiem.json?.testRecord?.sampleEvent || '', /CEF:0\|ArctisOS\|NAS\|3\.20\.0/);
+  assert.match(ztGoodSiem.json?.testRecord?.sampleEvent || '', /CEF:0\|ArctisOS\|NAS\|3\.24\.0/);
 });
 
 test('54. v3.18.0 Norda Numenio: Unauthenticated 401 checks & new Evidence Vault kinds', async () => {
@@ -2532,8 +2532,8 @@ test('55. v3.18.0 Real Arch-Host APIs for Live Topology & Daily Focus + root RBA
   // 1. Interactive Live Topology API
   const topoStatus = await apiFetch('/api/live-topology/status', { token: stdToken });
   assert.equal(topoStatus.status, 200);
-  assert.equal(topoStatus.json?.version, '3.20.0');
-  assert.equal(topoStatus.json?.codename, 'Norda Podicepo');
+  assert.equal(topoStatus.json?.version, '3.24.0');
+  assert.equal(topoStatus.json?.codename, 'Glacia Kalcario');
   assert.ok(Array.isArray(topoStatus.json?.discoveredInterfaces));
 
   const topoRpt = await apiFetch('/api/live-topology/action', {
@@ -2543,7 +2543,7 @@ test('55. v3.18.0 Real Arch-Host APIs for Live Topology & Daily Focus + root RBA
   });
   assert.equal(topoRpt.status, 200);
   assert.match(topoRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
-  assert.match(topoRpt.json?.reportText || '', /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(topoRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
 
   const topoBadNode = await apiFetch('/api/live-topology/action', {
     method: 'POST',
@@ -2579,8 +2579,8 @@ test('55. v3.18.0 Real Arch-Host APIs for Live Topology & Daily Focus + root RBA
   // 2. Daily Focus Deck API
   const dailyStatus = await apiFetch('/api/daily-focus/status', { token: stdToken });
   assert.equal(dailyStatus.status, 200);
-  assert.equal(dailyStatus.json?.version, '3.20.0');
-  assert.equal(dailyStatus.json?.codename, 'Norda Podicepo');
+  assert.equal(dailyStatus.json?.version, '3.24.0');
+  assert.equal(dailyStatus.json?.codename, 'Glacia Kalcario');
   assert.equal(dailyStatus.json?.totalTasks, 6);
 
   const dailyRpt = await apiFetch('/api/daily-focus/action', {
@@ -2590,7 +2590,7 @@ test('55. v3.18.0 Real Arch-Host APIs for Live Topology & Daily Focus + root RBA
   });
   assert.equal(dailyRpt.status, 200);
   assert.match(dailyRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
-  assert.match(dailyRpt.json?.reportText || '', /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(dailyRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
 
   const dailyToggleDeny = await apiFetch('/api/daily-focus/action', {
     method: 'POST',
@@ -2660,8 +2660,8 @@ test('57. v3.19.0 Real Arch-Host APIs for Snapshot-Diff, Maintenance Autopilot, 
   // 1. Snapshot-Diff & Deleted-File Recovery API
   const diffStatus = await apiFetch('/api/snapshot-diff/status', { token: stdToken });
   assert.equal(diffStatus.status, 200);
-  assert.equal(diffStatus.json?.version, '3.20.0');
-  assert.equal(diffStatus.json?.codename, 'Norda Podicepo');
+  assert.equal(diffStatus.json?.version, '3.24.0');
+  assert.equal(diffStatus.json?.codename, 'Glacia Kalcario');
 
   const diffRpt = await apiFetch('/api/snapshot-diff/action', {
     method: 'POST',
@@ -2670,7 +2670,7 @@ test('57. v3.19.0 Real Arch-Host APIs for Snapshot-Diff, Maintenance Autopilot, 
   });
   assert.equal(diffRpt.status, 200);
   assert.match(diffRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
-  assert.match(diffRpt.json?.reportText || '', /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(diffRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
 
   const diffBadSnap = await apiFetch('/api/snapshot-diff/action', {
     method: 'POST',
@@ -2721,7 +2721,7 @@ test('57. v3.19.0 Real Arch-Host APIs for Snapshot-Diff, Maintenance Autopilot, 
   // 2. Maintenance & Self-Healing Autopilot with Quiet Hours API
   const maintStatus = await apiFetch('/api/maintenance-autopilot/status', { token: stdToken });
   assert.equal(maintStatus.status, 200);
-  assert.equal(maintStatus.json?.version, '3.20.0');
+  assert.equal(maintStatus.json?.version, '3.24.0');
 
   const maintRpt = await apiFetch('/api/maintenance-autopilot/action', {
     method: 'POST',
@@ -2730,7 +2730,7 @@ test('57. v3.19.0 Real Arch-Host APIs for Snapshot-Diff, Maintenance Autopilot, 
   });
   assert.equal(maintRpt.status, 200);
   assert.match(maintRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
-  assert.match(maintRpt.json?.reportText || '', /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(maintRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
 
   const maintSim = await apiFetch('/api/maintenance-autopilot/action', {
     method: 'POST',
@@ -2766,7 +2766,7 @@ test('57. v3.19.0 Real Arch-Host APIs for Snapshot-Diff, Maintenance Autopilot, 
   // 3. Energy, HDD Spindown & Solar PV Load Control API
   const energyStatus = await apiFetch('/api/energy-pv/status', { token: stdToken });
   assert.equal(energyStatus.status, 200);
-  assert.equal(energyStatus.json?.version, '3.20.0');
+  assert.equal(energyStatus.json?.version, '3.24.0');
 
   const energyRpt = await apiFetch('/api/energy-pv/action', {
     method: 'POST',
@@ -2775,7 +2775,7 @@ test('57. v3.19.0 Real Arch-Host APIs for Snapshot-Diff, Maintenance Autopilot, 
   });
   assert.equal(energyRpt.status, 200);
   assert.match(energyRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
-  assert.match(energyRpt.json?.reportText || '', /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(energyRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
 
   const energyDeny = await apiFetch('/api/energy-pv/action', {
     method: 'POST',
@@ -2804,7 +2804,7 @@ test('57. v3.19.0 Real Arch-Host APIs for Snapshot-Diff, Maintenance Autopilot, 
   // 4. Multi-NAS WireGuard-Mesh & Fleet Update Rollout API
   const meshStatus = await apiFetch('/api/fleet-mesh/status', { token: stdToken });
   assert.equal(meshStatus.status, 200);
-  assert.equal(meshStatus.json?.version, '3.20.0');
+  assert.equal(meshStatus.json?.version, '3.24.0');
   assert.ok(Array.isArray(meshStatus.json?.peers) && meshStatus.json.peers.length >= 2);
 
   const meshRpt = await apiFetch('/api/fleet-mesh/action', {
@@ -2814,7 +2814,7 @@ test('57. v3.19.0 Real Arch-Host APIs for Snapshot-Diff, Maintenance Autopilot, 
   });
   assert.equal(meshRpt.status, 200);
   assert.match(meshRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
-  assert.match(meshRpt.json?.reportText || '', /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(meshRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
 
   const meshPeerDeny = await apiFetch('/api/fleet-mesh/action', {
     method: 'POST',
@@ -2900,8 +2900,8 @@ test('59. v3.20.0 Real Arch-Host APIs for NVMe/PCIe/ZFS-ARC, Local Search, Famil
   // 1. NVMe SMART, PCIe Lane & ZFS-ARC Deep Diagnostics API
   const hwStatus = await apiFetch('/api/hw-nvme-zfs/status', { token: stdToken });
   assert.equal(hwStatus.status, 200);
-  assert.equal(hwStatus.json?.version, '3.20.0');
-  assert.equal(hwStatus.json?.codename, 'Norda Podicepo');
+  assert.equal(hwStatus.json?.version, '3.24.0');
+  assert.equal(hwStatus.json?.codename, 'Glacia Kalcario');
   assert.ok(Array.isArray(hwStatus.json?.nvmeDevices) && hwStatus.json.nvmeDevices.length >= 2);
 
   const hwRpt = await apiFetch('/api/hw-nvme-zfs/action', {
@@ -2911,7 +2911,7 @@ test('59. v3.20.0 Real Arch-Host APIs for NVMe/PCIe/ZFS-ARC, Local Search, Famil
   });
   assert.equal(hwRpt.status, 200);
   assert.match(hwRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
-  assert.match(hwRpt.json?.reportText || '', /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(hwRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
 
   const hwDeny = await apiFetch('/api/hw-nvme-zfs/action', {
     method: 'POST',
@@ -2941,7 +2941,7 @@ test('59. v3.20.0 Real Arch-Host APIs for NVMe/PCIe/ZFS-ARC, Local Search, Famil
   // 2. Local Fulltext OCR/EXIF Search API
   const searchStatus = await apiFetch('/api/local-search/status', { token: stdToken });
   assert.equal(searchStatus.status, 200);
-  assert.equal(searchStatus.json?.version, '3.20.0');
+  assert.equal(searchStatus.json?.version, '3.24.0');
 
   const searchRpt = await apiFetch('/api/local-search/action', {
     method: 'POST',
@@ -2950,7 +2950,7 @@ test('59. v3.20.0 Real Arch-Host APIs for NVMe/PCIe/ZFS-ARC, Local Search, Famil
   });
   assert.equal(searchRpt.status, 200);
   assert.match(searchRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
-  assert.match(searchRpt.json?.reportText || '', /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(searchRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
 
   const searchQuery = await apiFetch('/api/local-search/action', {
     method: 'POST',
@@ -2987,7 +2987,7 @@ test('59. v3.20.0 Real Arch-Host APIs for NVMe/PCIe/ZFS-ARC, Local Search, Famil
   // 3. Family & Team Quotas API
   const quotaStatus = await apiFetch('/api/family-quotas/status', { token: stdToken });
   assert.equal(quotaStatus.status, 200);
-  assert.equal(quotaStatus.json?.version, '3.20.0');
+  assert.equal(quotaStatus.json?.version, '3.24.0');
 
   const quotaRpt = await apiFetch('/api/family-quotas/action', {
     method: 'POST',
@@ -2996,7 +2996,7 @@ test('59. v3.20.0 Real Arch-Host APIs for NVMe/PCIe/ZFS-ARC, Local Search, Famil
   });
   assert.equal(quotaRpt.status, 200);
   assert.match(quotaRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
-  assert.match(quotaRpt.json?.reportText || '', /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(quotaRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
 
   const quotaDeny = await apiFetch('/api/family-quotas/action', {
     method: 'POST',
@@ -3026,7 +3026,7 @@ test('59. v3.20.0 Real Arch-Host APIs for NVMe/PCIe/ZFS-ARC, Local Search, Famil
   // 4. Global Activity & Audit Timeline API
   const tlStatus = await apiFetch('/api/activity-timeline/status', { token: stdToken });
   assert.equal(tlStatus.status, 200);
-  assert.equal(tlStatus.json?.version, '3.20.0');
+  assert.equal(tlStatus.json?.version, '3.24.0');
 
   const tlRpt = await apiFetch('/api/activity-timeline/action', {
     method: 'POST',
@@ -3035,7 +3035,7 @@ test('59. v3.20.0 Real Arch-Host APIs for NVMe/PCIe/ZFS-ARC, Local Search, Famil
   });
   assert.equal(tlRpt.status, 200);
   assert.match(tlRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
-  assert.match(tlRpt.json?.reportText || '', /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(tlRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
 
   const tlDeny = await apiFetch('/api/activity-timeline/action', {
     method: 'POST',
@@ -3064,7 +3064,7 @@ test('59. v3.20.0 Real Arch-Host APIs for NVMe/PCIe/ZFS-ARC, Local Search, Famil
   // 5. Mobile Emergency Quick-Ops API
   const mobStatus = await apiFetch('/api/mobile-emergency-ops/status', { token: stdToken });
   assert.equal(mobStatus.status, 200);
-  assert.equal(mobStatus.json?.version, '3.20.0');
+  assert.equal(mobStatus.json?.version, '3.24.0');
 
   const mobRpt = await apiFetch('/api/mobile-emergency-ops/action', {
     method: 'POST',
@@ -3073,7 +3073,7 @@ test('59. v3.20.0 Real Arch-Host APIs for NVMe/PCIe/ZFS-ARC, Local Search, Famil
   });
   assert.equal(mobRpt.status, 200);
   assert.match(mobRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
-  assert.match(mobRpt.json?.reportText || '', /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(mobRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
 
   const mobDeny = await apiFetch('/api/mobile-emergency-ops/action', {
     method: 'POST',
@@ -3099,6 +3099,1101 @@ test('59. v3.20.0 Real Arch-Host APIs for NVMe/PCIe/ZFS-ARC, Local Search, Famil
   assert.equal(mobOk.status, 200);
   assert.equal(mobOk.json?.state?.smbIsolated, true);
 });
+
+test('60. v3.21.0 Glacia Sterkorario: Unauthenticated 401 checks & five new Evidence Vault kinds', async () => {
+  for (const route of [
+    '/api/capacity-raid-planner/status',
+    '/api/gpu-passthrough-studio/status',
+    '/api/compose-proxy-tls/status',
+    '/api/dual-nas-failover/status',
+    '/api/webhook-notify-router/status',
+  ]) {
+    const res = await apiFetch(route);
+    assert.equal(res.status, 401, `${route} must require authentication`);
+  }
+
+  for (const kind of [
+    'capacity-raid-planner',
+    'gpu-passthrough-studio',
+    'compose-proxy-tls',
+    'dual-nas-failover',
+    'webhook-notify-router',
+  ]) {
+    const ev = await apiFetch('/api/evidence-vault/action', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        action: 'record',
+        kind,
+        title: `v3.21.0 ${kind} Audit`,
+        filename: `${kind}-v321.txt`,
+        summary: `Verifiziert für v3.21.0 Glacia Sterkorario`,
+        contentText: `ArctisOS NAS v3.21.0 (Glacia Sterkorario) ${kind} OK`,
+      },
+    });
+    assert.equal(ev.status, 200);
+    assert.equal(ev.json?.record?.kind, kind);
+  }
+});
+
+test('61. v3.21.0 Real Arch-Host APIs for Capacity/RAID Planner, GPU Passthrough, Compose/Auto-TLS Proxy, Dual-NAS Failover & Webhook Router + RBAC + guards', async () => {
+  const stdToken = nonRootToken;
+  assert.ok(stdToken);
+
+  // 1. Capacity, Cost & RAID Expansion Planner API
+  const capStatus = await apiFetch('/api/capacity-raid-planner/status', { token: stdToken });
+  assert.equal(capStatus.status, 200);
+  assert.equal(capStatus.json?.version, '3.24.0');
+  assert.equal(capStatus.json?.codename, 'Glacia Kalcario');
+  assert.ok(capStatus.json?.plan?.driveCount >= 1);
+
+  const capRpt = await apiFetch('/api/capacity-raid-planner/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'capacity_report' },
+  });
+  assert.equal(capRpt.status, 200);
+  assert.match(capRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  assert.match(capRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+
+  const capDeny = await apiFetch('/api/capacity-raid-planner/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'save_capacity_plan', driveCount: 8, driveTb: 16, raidLevel: 'raidz2' },
+  });
+  assert.equal(capDeny.status, 403);
+  assert.equal(capDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const capBad = await apiFetch('/api/capacity-raid-planner/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'save_capacity_plan', driveCount: 99, driveTb: 16, raidLevel: 'raidz2' },
+  });
+  assert.equal(capBad.status, 400);
+  assert.equal(capBad.json?.code, 'INVALID_CAPACITY_PLAN');
+
+  const capOk = await apiFetch('/api/capacity-raid-planner/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'save_capacity_plan', driveCount: 8, driveTb: 16, raidLevel: 'raidz2', hotSpares: 1 },
+  });
+  assert.equal(capOk.status, 200);
+  assert.equal(capOk.json?.plan?.driveCount, 8);
+  assert.equal(capOk.json?.plan?.driveTb, 16);
+
+  // 2. GPU Transcoding & Hardware Passthrough Studio API
+  const gpuStatus = await apiFetch('/api/gpu-passthrough-studio/status', { token: stdToken });
+  assert.equal(gpuStatus.status, 200);
+  assert.equal(gpuStatus.json?.version, '3.24.0');
+  assert.ok(Array.isArray(gpuStatus.json?.devices) && gpuStatus.json.devices.length >= 2);
+
+  const gpuRpt = await apiFetch('/api/gpu-passthrough-studio/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'gpu_report' },
+  });
+  assert.equal(gpuRpt.status, 200);
+  assert.match(gpuRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  assert.match(gpuRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+
+  const gpuDeny = await apiFetch('/api/gpu-passthrough-studio/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'update_gpu_assignment', pciAddress: '0000:01:00.0', mode: 'vfio-kvm', assignedTarget: 'win11-workstation', maxTranscodeStreams: 4 },
+  });
+  assert.equal(gpuDeny.status, 403);
+  assert.equal(gpuDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const gpuBad = await apiFetch('/api/gpu-passthrough-studio/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'update_gpu_assignment', pciAddress: 'invalid-pci', mode: 'vfio-kvm', assignedTarget: 'vm-1', maxTranscodeStreams: 4 },
+  });
+  assert.equal(gpuBad.status, 400);
+  assert.equal(gpuBad.json?.code, 'INVALID_GPU_PROFILE');
+
+  const gpuConflict = await apiFetch('/api/gpu-passthrough-studio/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'update_gpu_assignment', pciAddress: '0000:01:00.0', mode: 'vfio-kvm', assignedTarget: 'jellyfin', maxTranscodeStreams: 4 },
+  });
+  assert.equal(gpuConflict.status, 400);
+  assert.equal(gpuConflict.json?.code, 'GPU_PASSTHROUGH_CONFLICT');
+
+  const gpuOk = await apiFetch('/api/gpu-passthrough-studio/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'update_gpu_assignment', pciAddress: '0000:01:00.0', mode: 'vfio-kvm', assignedTarget: 'win11-workstation', maxTranscodeStreams: 8 },
+  });
+  assert.equal(gpuOk.status, 200);
+  assert.ok(gpuOk.json?.devices?.some((d) => d.pciAddress === '0000:01:00.0' && d.mode === 'vfio-kvm'));
+
+  // 3. Docker-Compose & Reverse-Proxy Auto-TLS Studio API
+  const prxStatus = await apiFetch('/api/compose-proxy-tls/status', { token: stdToken });
+  assert.equal(prxStatus.status, 200);
+  assert.equal(prxStatus.json?.version, '3.24.0');
+
+  const prxRpt = await apiFetch('/api/compose-proxy-tls/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'proxy_report' },
+  });
+  assert.equal(prxRpt.status, 200);
+  assert.match(prxRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  assert.match(prxRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+
+  const prxDeny = await apiFetch('/api/compose-proxy-tls/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'upsert_proxy_route', stackName: 'vaultwarden', domain: 'vault.nas.home.arpa', upstreamHost: '127.0.0.1', upstreamPort: 8222, tlsMode: 'acme-letsencrypt' },
+  });
+  assert.equal(prxDeny.status, 403);
+  assert.equal(prxDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const prxBadUpstream = await apiFetch('/api/compose-proxy-tls/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'upsert_proxy_route', stackName: 'evil', domain: 'evil.nas.home.arpa', upstreamHost: '169.254.169.254', upstreamPort: 80, tlsMode: 'acme-letsencrypt' },
+  });
+  assert.equal(prxBadUpstream.status, 400);
+  assert.equal(prxBadUpstream.json?.code, 'INVALID_PROXY_ROUTE');
+
+  const prxOk = await apiFetch('/api/compose-proxy-tls/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'upsert_proxy_route', stackName: 'vaultwarden', domain: 'vault.nas.home.arpa', upstreamHost: '127.0.0.1', upstreamPort: 8222, tlsMode: 'acme-letsencrypt' },
+  });
+  assert.equal(prxOk.status, 200);
+  assert.ok(prxOk.json?.routes?.some((r) => r.domain === 'vault.nas.home.arpa'));
+
+  // 4. Dual-NAS Failover, Cluster Quorum & DR Drill Studio API
+  const haStatus = await apiFetch('/api/dual-nas-failover/status', { token: stdToken });
+  assert.equal(haStatus.status, 200);
+  assert.equal(haStatus.json?.version, '3.24.0');
+
+  const haRpt = await apiFetch('/api/dual-nas-failover/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'failover_report' },
+  });
+  assert.equal(haRpt.status, 200);
+  assert.match(haRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  assert.match(haRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+
+  const haDeny = await apiFetch('/api/dual-nas-failover/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'run_failover_drill', confirmFailover: true },
+  });
+  assert.equal(haDeny.status, 403);
+  assert.equal(haDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const haBadCfg = await apiFetch('/api/dual-nas-failover/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'save_ha_config', vipCidr: 'not-a-cidr', peerHost: '169.254.169.254', quorumWitness: 'qdevice-lan', rpoMinutes: 10 },
+  });
+  assert.equal(haBadCfg.status, 400);
+  assert.equal(haBadCfg.json?.code, 'INVALID_HA_CONFIG');
+
+  const haNeedsConfirm = await apiFetch('/api/dual-nas-failover/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'run_failover_drill', confirmFailover: false },
+  });
+  assert.equal(haNeedsConfirm.status, 400);
+  assert.equal(haNeedsConfirm.json?.code, 'FAILOVER_CONFIRMATION_REQUIRED');
+
+  const haDrillOk = await apiFetch('/api/dual-nas-failover/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'run_failover_drill', confirmFailover: true, dryRun: true },
+  });
+  assert.equal(haDrillOk.status, 200);
+  assert.equal(haDrillOk.json?.drill?.status, 'PASS');
+
+  // 5. Notification & Webhook Router API
+  const whStatus = await apiFetch('/api/webhook-notify-router/status', { token: stdToken });
+  assert.equal(whStatus.status, 200);
+  assert.equal(whStatus.json?.version, '3.24.0');
+
+  const whRpt = await apiFetch('/api/webhook-notify-router/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'webhook_report' },
+  });
+  assert.equal(whRpt.status, 200);
+  assert.match(whRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  assert.match(whRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+
+  const whDeny = await apiFetch('/api/webhook-notify-router/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'save_channel', name: 'Ops Push', provider: 'ntfy', target: 'https://ntfy.sh/arctis-ops', minSeverity: 'warn' },
+  });
+  assert.equal(whDeny.status, 403);
+  assert.equal(whDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const whBlockedSsrf = await apiFetch('/api/webhook-notify-router/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'save_channel', name: 'Meta Probe', provider: 'webhook', target: 'http://169.254.169.254/latest/meta-data', minSeverity: 'warn' },
+  });
+  assert.equal(whBlockedSsrf.status, 400);
+  assert.equal(whBlockedSsrf.json?.code, 'SSRF_URL_BLOCKED');
+
+  const whBadEmail = await apiFetch('/api/webhook-notify-router/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'save_channel', name: 'Bad Mail', provider: 'email', target: 'not-an-email', minSeverity: 'warn' },
+  });
+  assert.equal(whBadEmail.status, 400);
+  assert.equal(whBadEmail.json?.code, 'INVALID_EMAIL_TARGET');
+
+  const whOk = await apiFetch('/api/webhook-notify-router/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'save_channel', name: 'Telegram Alarm', provider: 'telegram', target: 'https://api.telegram.org/bot123456:ABCDEF_secret/sendMessage', minSeverity: 'critical', categories: ['security', 'failover'] },
+  });
+  assert.equal(whOk.status, 200);
+  assert.ok(whOk.json?.channel?.target?.includes('***REDACTED***'));
+});
+
+test('62. v3.22.0 Polusa Enanto: 5 Live Host APIs enforce 401 auth + Evidence Vault accepts 5 new kinds', async () => {
+  const endpoints = [
+    '/api/security-hardening-guard',
+    '/api/airgap-backup-vault',
+    '/api/disk-migration-wizard',
+    '/api/live-perf-bottleneck',
+    '/api/local-media-ocr',
+  ];
+  for (const ep of endpoints) {
+    const getUnauth = await apiFetch(`${ep}/status`);
+    assert.equal(getUnauth.status, 401, `Expected 401 on GET ${ep}/status`);
+    const postUnauth = await apiFetch(`${ep}/action`, { method: 'POST', body: { action: 'noop' } });
+    assert.equal(postUnauth.status, 401, `Expected 401 on POST ${ep}/action`);
+  }
+
+  for (const kind of [
+    'security-hardening-guard',
+    'airgap-backup-vault',
+    'disk-migration-wizard',
+    'live-perf-bottleneck',
+    'local-media-ocr',
+  ]) {
+    const rec = await apiFetch('/api/evidence-vault/action', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        action: 'record',
+        kind,
+        title: `v3.22.0 Nachweis (${kind})`,
+        summary: `Verifiziertes v3.22.0 Polusa Enanto Artefakt für ${kind}`,
+        contentText: `ArctisOS NAS v3.22.0 (Polusa Enanto) — ${kind}`,
+      },
+    });
+    assert.equal(rec.status, 200, `Evidence Vault rejected kind ${kind}`);
+    assert.equal(rec.json?.record?.kind, kind);
+    assert.match(rec.json?.record?.sha256 || '', /^[a-f0-9]{64}$/);
+  }
+});
+
+test('63. v3.22.0 Polusa Enanto: Hardening, 3-2-1 Air-Gap Vault, Disk Migration, Perf Bottleneck & Local Media/OCR APIs (RBAC + Validation + Mutations)', async () => {
+  const stdToken = nonRootToken;
+  assert.ok(stdToken);
+
+  // 1. Security Hardening & Intrusion Guard API
+  const secStatus = await apiFetch('/api/security-hardening-guard/status', { token: stdToken });
+  assert.equal(secStatus.status, 200);
+  assert.equal(secStatus.json?.version, '3.24.0');
+  assert.equal(secStatus.json?.codename, 'Glacia Kalcario');
+
+  const secRpt = await apiFetch('/api/security-hardening-guard/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'hardening_report' },
+  });
+  assert.equal(secRpt.status, 200);
+  assert.match(secRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  assert.match(secRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+
+  const secDeny = await apiFetch('/api/security-hardening-guard/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'ban_ip', ip: '198.51.100.77', jail: 'sshd' },
+  });
+  assert.equal(secDeny.status, 403);
+  assert.equal(secDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const secBadCtrl = await apiFetch('/api/security-hardening-guard/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'toggle_control', controlId: 'non-existent-control', enabled: true },
+  });
+  assert.equal(secBadCtrl.status, 400);
+  assert.equal(secBadCtrl.json?.code, 'INVALID_HARDENING_CONTROL');
+
+  const secBadIp = await apiFetch('/api/security-hardening-guard/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'ban_ip', ip: '999.1.2.3', jail: 'sshd' },
+  });
+  assert.equal(secBadIp.status, 400);
+  assert.equal(secBadIp.json?.code, 'INVALID_BAN_IP');
+
+  const secLoopback = await apiFetch('/api/security-hardening-guard/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'ban_ip', ip: '127.0.0.1', jail: 'sshd' },
+  });
+  assert.equal(secLoopback.status, 400);
+  assert.equal(secLoopback.json?.code, 'LOOPBACK_BAN_BLOCKED');
+
+  const secBanOk = await apiFetch('/api/security-hardening-guard/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'ban_ip', ip: '198.51.100.77', jail: 'sshd', reason: 'SSH Scan Test' },
+  });
+  assert.equal(secBanOk.status, 200);
+  assert.ok(secBanOk.json?.bans?.some((b) => b.ip === '198.51.100.77'));
+
+  // 2. Offsite 3-2-1 Backup & Air-Gap USB Vault API
+  const agStatus = await apiFetch('/api/airgap-backup-vault/status', { token: stdToken });
+  assert.equal(agStatus.status, 200);
+  assert.equal(agStatus.json?.version, '3.24.0');
+
+  const agRpt = await apiFetch('/api/airgap-backup-vault/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'vault_report' },
+  });
+  assert.equal(agRpt.status, 200);
+  assert.match(agRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  assert.match(agRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+
+  const agDeny = await apiFetch('/api/airgap-backup-vault/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'register_usb_vault', label: 'Tresor-C', mountPath: '/mnt/usb-vault/c', retentionDays: 90 },
+  });
+  assert.equal(agDeny.status, 403);
+  assert.equal(agDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const agBadMount = await apiFetch('/api/airgap-backup-vault/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'register_usb_vault', label: 'Bad', mountPath: '/etc/shadow', retentionDays: 90 },
+  });
+  assert.equal(agBadMount.status, 400);
+  assert.equal(agBadMount.json?.code, 'INVALID_VAULT_MOUNT');
+
+  const agOk = await apiFetch('/api/airgap-backup-vault/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'register_usb_vault', label: 'Tresor-USB-C', mountPath: '/mnt/usb-vault/tresor-c', offsiteLocation: 'Safe', retentionDays: 180 },
+  });
+  assert.equal(agOk.status, 200);
+  assert.ok(agOk.json?.vaults?.some((v) => v.mountPath === '/mnt/usb-vault/tresor-c'));
+
+  // 3. Guided Disk Replacement & NAS Migration Wizard API
+  const migStatus = await apiFetch('/api/disk-migration-wizard/status', { token: stdToken });
+  assert.equal(migStatus.status, 200);
+  assert.equal(migStatus.json?.version, '3.24.0');
+
+  const migRpt = await apiFetch('/api/disk-migration-wizard/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'migration_report' },
+  });
+  assert.equal(migRpt.status, 200);
+  assert.match(migRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  assert.match(migRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+
+  const migDeny = await apiFetch('/api/disk-migration-wizard/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'plan_disk_replace', poolName: 'tank', oldDevice: '/dev/sdb', newDevice: '/dev/sdc' },
+  });
+  assert.equal(migDeny.status, 403);
+  assert.equal(migDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const migBadDev = await apiFetch('/api/disk-migration-wizard/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'plan_disk_replace', poolName: 'tank', oldDevice: '/etc/passwd', newDevice: '/dev/sdc' },
+  });
+  assert.equal(migBadDev.status, 400);
+  assert.equal(migBadDev.json?.code, 'INVALID_BLOCK_DEVICE');
+
+  const migBootProtect = await apiFetch('/api/disk-migration-wizard/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'plan_disk_replace', poolName: 'tank', oldDevice: '/dev/nvme0n1p1', newDevice: '/dev/sdc' },
+  });
+  assert.equal(migBootProtect.status, 400);
+  assert.equal(migBootProtect.json?.code, 'BOOT_DISK_PROTECTED');
+
+  const migBadTarget = await apiFetch('/api/disk-migration-wizard/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'start_nas_migration', sourceVendor: 'synology', sourceHost: '192.168.1.50', targetPath: '/etc/evil', protocol: 'rsync-ssh' },
+  });
+  assert.equal(migBadTarget.status, 400);
+  assert.equal(migBadTarget.json?.code, 'INVALID_MIGRATION_TARGET');
+
+  const migOk = await apiFetch('/api/disk-migration-wizard/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'start_nas_migration', sourceVendor: 'truenas', sourceHost: '192.168.178.55', targetPath: '/tank/import-truenas', protocol: 'zfs-send', estimatedGb: 2400 },
+  });
+  assert.equal(migOk.status, 200);
+  assert.ok(migOk.json?.migrations?.some((m) => m.targetPath === '/tank/import-truenas'));
+
+  // 4. Live Performance & Network Bottleneck Detector API
+  const perfStatus = await apiFetch('/api/live-perf-bottleneck/status', { token: stdToken });
+  assert.equal(perfStatus.status, 200);
+  assert.equal(perfStatus.json?.version, '3.24.0');
+
+  const perfRpt = await apiFetch('/api/live-perf-bottleneck/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'perf_report' },
+  });
+  assert.equal(perfRpt.status, 200);
+  assert.match(perfRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  assert.match(perfRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+
+  const perfDeny = await apiFetch('/api/live-perf-bottleneck/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'apply_perf_profile', mtu: 9000, containerMemGuardPct: 80 },
+  });
+  assert.equal(perfDeny.status, 403);
+  assert.equal(perfDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const perfBad = await apiFetch('/api/live-perf-bottleneck/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'apply_perf_profile', mtu: 12000, containerMemGuardPct: 20 },
+  });
+  assert.equal(perfBad.status, 400);
+  assert.equal(perfBad.json?.code, 'INVALID_PERF_PROFILE');
+
+  const perfOk = await apiFetch('/api/live-perf-bottleneck/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'apply_perf_profile', mtu: 9000, smbMultichannel: true, zfsPrefetch: true, containerMemGuardPct: 82 },
+  });
+  assert.equal(perfOk.status, 200);
+  assert.equal(perfOk.json?.profile?.mtu, 9000);
+  assert.equal(perfOk.json?.profile?.containerMemGuardPct, 82);
+
+  // 5. Local Photo, Media & OCR Ingest Pipeline API
+  const ocrStatus = await apiFetch('/api/local-media-ocr/status', { token: stdToken });
+  assert.equal(ocrStatus.status, 200);
+  assert.equal(ocrStatus.json?.version, '3.24.0');
+
+  const ocrRpt = await apiFetch('/api/local-media-ocr/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'pipeline_report' },
+  });
+  assert.equal(ocrRpt.status, 200);
+  assert.match(ocrRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  assert.match(ocrRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+
+  const ocrDeny = await apiFetch('/api/local-media-ocr/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'save_pipeline_rule', name: 'OCR Test', mode: 'paperless-ocr', watchPath: '/tank/documents/test' },
+  });
+  assert.equal(ocrDeny.status, 403);
+  assert.equal(ocrDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const ocrBadPath = await apiFetch('/api/local-media-ocr/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'save_pipeline_rule', name: 'Traversal', mode: 'paperless-ocr', watchPath: '/tank/../etc/shadow' },
+  });
+  assert.equal(ocrBadPath.status, 400);
+  assert.equal(ocrBadPath.json?.code, 'INVALID_PIPELINE_PATH');
+
+  const ocrOk = await apiFetch('/api/local-media-ocr/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'save_pipeline_rule', name: 'Steuer-OCR', mode: 'paperless-ocr', watchPath: '/tank/documents/steuer', schedule: 'Alle 30 Min', enabled: true },
+  });
+  assert.equal(ocrOk.status, 200);
+  assert.ok(ocrOk.json?.rules?.some((r) => r.watchPath === '/tank/documents/steuer'));
+});
+
+test('64. v3.23.0 Arktika Pluvio: 5 Live Host APIs enforce 401 auth + Evidence Vault accepts 5 new kinds', async () => {
+  const endpoints = [
+    '/api/zfs-tpm-keyescrow',
+    '/api/client-backup-hub',
+    '/api/lan-dns-adblock',
+    '/api/local-registry-mirror',
+    '/api/kvm-cloudinit-sandbox',
+  ];
+  for (const ep of endpoints) {
+    const getUnauth = await apiFetch(`${ep}/status`);
+    assert.equal(getUnauth.status, 401, `Expected 401 on GET ${ep}/status`);
+    const postUnauth = await apiFetch(`${ep}/action`, { method: 'POST', body: { action: 'noop' } });
+    assert.equal(postUnauth.status, 401, `Expected 401 on POST ${ep}/action`);
+  }
+
+  for (const kind of [
+    'zfs-tpm-keyescrow',
+    'client-backup-hub',
+    'lan-dns-adblock',
+    'local-registry-mirror',
+    'kvm-cloudinit-sandbox',
+  ]) {
+    const rec = await apiFetch('/api/evidence-vault/action', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        action: 'record',
+        kind,
+        title: `v3.23.0 Nachweis (${kind})`,
+        summary: `Verifiziertes v3.23.0 Arktika Pluvio Artefakt für ${kind}`,
+        contentText: `ArctisOS NAS v3.23.0 (Arktika Pluvio) — ${kind}`,
+      },
+    });
+    assert.equal(rec.status, 200, `Evidence Vault rejected kind ${kind}`);
+    assert.equal(rec.json?.record?.kind, kind);
+    assert.match(rec.json?.record?.sha256 || '', /^[a-f0-9]{64}$/);
+  }
+});
+
+test('65. v3.23.0 Arktika Pluvio: ZFS-TPM2 Key-Escrow, Client Backup Hub, LAN DNS/Adblock, Local Registry/Cache & KVM Cloud-Init Sandbox APIs (RBAC + Guards + Mutations)', async () => {
+  const stdToken = nonRootToken;
+  assert.ok(stdToken);
+
+  // 1. ZFS Encryption, TPM2 Autounlock & Key-Escrow Studio API
+  const zfsStatus = await apiFetch('/api/zfs-tpm-keyescrow/status', { token: stdToken });
+  assert.equal(zfsStatus.status, 200);
+  assert.equal(zfsStatus.json?.version, '3.24.0');
+  assert.equal(zfsStatus.json?.codename, 'Glacia Kalcario');
+  assert.ok(Array.isArray(zfsStatus.json?.datasets) && zfsStatus.json.datasets.length >= 3);
+
+  const zfsRpt = await apiFetch('/api/zfs-tpm-keyescrow/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'escrow_report' },
+  });
+  assert.equal(zfsRpt.status, 200);
+  assert.match(zfsRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  assert.match(zfsRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+
+  const zfsDeny = await apiFetch('/api/zfs-tpm-keyescrow/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'save_keyslot', dataset: 'tank/finance-encrypted', unlockMode: 'tpm2+passphrase', pcrBank: [0, 7] },
+  });
+  assert.equal(zfsDeny.status, 403);
+  assert.equal(zfsDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const zfsBadDs = await apiFetch('/api/zfs-tpm-keyescrow/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'save_keyslot', dataset: '../etc/shadow', unlockMode: 'tpm2+passphrase', pcrBank: [0, 7] },
+  });
+  assert.equal(zfsBadDs.status, 400);
+  assert.equal(zfsBadDs.json?.code, 'INVALID_ZFS_DATASET');
+
+  const zfsBadMode = await apiFetch('/api/zfs-tpm-keyescrow/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'save_keyslot', dataset: 'tank/vault-encrypted', unlockMode: 'plaintext', pcrBank: [0, 7] },
+  });
+  assert.equal(zfsBadMode.status, 400);
+  assert.equal(zfsBadMode.json?.code, 'INVALID_UNLOCK_MODE');
+
+  const zfsBadPcr = await apiFetch('/api/zfs-tpm-keyescrow/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'save_keyslot', dataset: 'tank/vault-encrypted', unlockMode: 'tpm2+passphrase', pcrBank: [0, 99] },
+  });
+  assert.equal(zfsBadPcr.status, 400);
+  assert.equal(zfsBadPcr.json?.code, 'INVALID_PCR_BANK');
+
+  const zfsWeakPhrase = await apiFetch('/api/zfs-tpm-keyescrow/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'rotate_escrow_key', dataset: 'tank/vault-encrypted', recoveryPhrase: 'short123' },
+  });
+  assert.equal(zfsWeakPhrase.status, 400);
+  assert.equal(zfsWeakPhrase.json?.code, 'WEAK_PASSPHRASE_ESCROW');
+
+  const zfsSaveOk = await apiFetch('/api/zfs-tpm-keyescrow/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'save_keyslot', dataset: 'tank/finance-encrypted', unlockMode: 'tpm2+passphrase', pcrBank: [0, 2, 7] },
+  });
+  assert.equal(zfsSaveOk.status, 200);
+  assert.ok(zfsSaveOk.json?.datasets?.some((d) => d.dataset === 'tank/finance-encrypted'));
+
+  const zfsRotateOk = await apiFetch('/api/zfs-tpm-keyescrow/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'rotate_escrow_key', dataset: 'tank/finance-encrypted', recoveryPhrase: 'Pluvialis-Apricaria-2026-Escrow!#' },
+  });
+  assert.equal(zfsRotateOk.status, 200);
+  assert.match(zfsRotateOk.json?.fingerprint || '', /^[a-f0-9]{64}$/);
+
+  // 2. Time-Machine, Borg & Restic Client Backup Hub API
+  const bkpStatus = await apiFetch('/api/client-backup-hub/status', { token: stdToken });
+  assert.equal(bkpStatus.status, 200);
+  assert.equal(bkpStatus.json?.version, '3.24.0');
+
+  const bkpRpt = await apiFetch('/api/client-backup-hub/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'client_backup_report' },
+  });
+  assert.equal(bkpRpt.status, 200);
+  assert.match(bkpRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  assert.match(bkpRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+
+  const bkpDeny = await apiFetch('/api/client-backup-hub/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'register_client', name: 'Studio-iMac', protocol: 'timemachine', repoPath: '/tank/backups/timemachine/imac', quotaGb: 1000 },
+  });
+  assert.equal(bkpDeny.status, 403);
+  assert.equal(bkpDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const bkpBadProto = await apiFetch('/api/client-backup-hub/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'register_client', name: 'Bad', protocol: 'ftp', repoPath: '/tank/backups/ftp/bad', quotaGb: 500 },
+  });
+  assert.equal(bkpBadProto.status, 400);
+  assert.equal(bkpBadProto.json?.code, 'INVALID_CLIENT_PROTOCOL');
+
+  const bkpBadQuota = await apiFetch('/api/client-backup-hub/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'register_client', name: 'Tiny', protocol: 'borg', repoPath: '/tank/backups/borg/tiny', quotaGb: 5 },
+  });
+  assert.equal(bkpBadQuota.status, 400);
+  assert.equal(bkpBadQuota.json?.code, 'INVALID_BACKUP_QUOTA');
+
+  const bkpBadPath = await apiFetch('/api/client-backup-hub/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'register_client', name: 'Evil', protocol: 'restic', repoPath: '/etc/shadow', quotaGb: 500 },
+  });
+  assert.equal(bkpBadPath.status, 400);
+  assert.equal(bkpBadPath.json?.code, 'INVALID_CLIENT_PATH');
+
+  const bkpMissing = await apiFetch('/api/client-backup-hub/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'verify_repo', clientId: 'cli-does-not-exist' },
+  });
+  assert.equal(bkpMissing.status, 400);
+  assert.equal(bkpMissing.json?.code, 'CLIENT_NOT_FOUND');
+
+  const bkpOk = await apiFetch('/api/client-backup-hub/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'register_client', name: 'Mac Mini M4', protocol: 'timemachine', repoPath: '/tank/backups/timemachine/mac-mini', quotaGb: 1200 },
+  });
+  assert.equal(bkpOk.status, 200);
+  assert.ok(bkpOk.json?.clients?.some((c) => c.repoPath === '/tank/backups/timemachine/mac-mini'));
+
+  const bkpVerifyOk = await apiFetch('/api/client-backup-hub/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'verify_repo', clientId: bkpOk.json.client.id },
+  });
+  assert.equal(bkpVerifyOk.status, 200);
+
+  // 3. LAN DNS, Ad-Blocker & Split-Horizon DHCP Studio API
+  const dnsStatus = await apiFetch('/api/lan-dns-adblock/status', { token: stdToken });
+  assert.equal(dnsStatus.status, 200);
+  assert.equal(dnsStatus.json?.version, '3.24.0');
+
+  const dnsRpt = await apiFetch('/api/lan-dns-adblock/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'dns_report' },
+  });
+  assert.equal(dnsRpt.status, 200);
+  assert.match(dnsRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  assert.match(dnsRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+
+  const dnsDeny = await apiFetch('/api/lan-dns-adblock/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'upsert_dns_record', hostname: 'photos.lan', ipv4: '192.168.10.25' },
+  });
+  assert.equal(dnsDeny.status, 403);
+  assert.equal(dnsDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const dnsBadHost = await apiFetch('/api/lan-dns-adblock/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'upsert_dns_record', hostname: 'google.com', ipv4: '192.168.10.25' },
+  });
+  assert.equal(dnsBadHost.status, 400);
+  assert.equal(dnsBadHost.json?.code, 'INVALID_DNS_HOSTNAME');
+
+  const dnsBadIp = await apiFetch('/api/lan-dns-adblock/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'upsert_dns_record', hostname: 'photos.lan', ipv4: '8.8.8.8' },
+  });
+  assert.equal(dnsBadIp.status, 400);
+  assert.equal(dnsBadIp.json?.code, 'INVALID_LAN_IPV4');
+
+  const dnsBadMac = await apiFetch('/api/lan-dns-adblock/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'save_dhcp_lease', hostname: 'printer-01', ipv4: '192.168.10.60', mac: 'not-a-mac' },
+  });
+  assert.equal(dnsBadMac.status, 400);
+  assert.equal(dnsBadMac.json?.code, 'INVALID_MAC_ADDRESS');
+
+  const dnsRecOk = await apiFetch('/api/lan-dns-adblock/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'upsert_dns_record', hostname: 'photos.lan', ipv4: '192.168.10.25', splitHorizon: true },
+  });
+  assert.equal(dnsRecOk.status, 200);
+  assert.ok(dnsRecOk.json?.records?.some((r) => r.hostname === 'photos.lan'));
+
+  const dnsLeaseOk = await apiFetch('/api/lan-dns-adblock/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'save_dhcp_lease', hostname: 'switch-core', ipv4: '192.168.10.2', mac: 'aa:bb:cc:dd:ee:02' },
+  });
+  assert.equal(dnsLeaseOk.status, 200);
+  assert.ok(dnsLeaseOk.json?.leases?.some((l) => l.mac === 'aa:bb:cc:dd:ee:02'));
+
+  // 4. Local Container Registry, Pacman LAN-Cache & Git Mirror API
+  const mirStatus = await apiFetch('/api/local-registry-mirror/status', { token: stdToken });
+  assert.equal(mirStatus.status, 200);
+  assert.equal(mirStatus.json?.version, '3.24.0');
+
+  const mirRpt = await apiFetch('/api/local-registry-mirror/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'mirror_report' },
+  });
+  assert.equal(mirRpt.status, 200);
+  assert.match(mirRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  assert.match(mirRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+
+  const mirDeny = await apiFetch('/api/local-registry-mirror/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'upsert_mirror', name: 'GHCR Proxy', kind: 'oci-registry', upstreamUrl: 'https://ghcr.io', cacheQuotaGb: 200 },
+  });
+  assert.equal(mirDeny.status, 403);
+  assert.equal(mirDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const mirBadKind = await apiFetch('/api/local-registry-mirror/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'upsert_mirror', name: 'Bad', kind: 'npm-proxy', upstreamUrl: 'https://registry.npmjs.org', cacheQuotaGb: 50 },
+  });
+  assert.equal(mirBadKind.status, 400);
+  assert.equal(mirBadKind.json?.code, 'INVALID_MIRROR_KIND');
+
+  const mirSsrf = await apiFetch('/api/local-registry-mirror/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'upsert_mirror', name: 'SSRF', kind: 'oci-registry', upstreamUrl: 'http://169.254.169.254/latest/meta-data', cacheQuotaGb: 100 },
+  });
+  assert.equal(mirSsrf.status, 400);
+  assert.equal(mirSsrf.json?.code, 'SSRF_UPSTREAM_BLOCKED');
+
+  const mirBadQuota = await apiFetch('/api/local-registry-mirror/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'upsert_mirror', name: 'Huge', kind: 'pacman-cache', upstreamUrl: 'https://geo.mirror.pkgbuild.com', cacheQuotaGb: 99999 },
+  });
+  assert.equal(mirBadQuota.status, 400);
+  assert.equal(mirBadQuota.json?.code, 'INVALID_CACHE_QUOTA');
+
+  const mirOk = await apiFetch('/api/local-registry-mirror/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'upsert_mirror', name: 'GHCR Pull-Through', kind: 'oci-registry', upstreamUrl: 'https://ghcr.io', cacheQuotaGb: 180 },
+  });
+  assert.equal(mirOk.status, 200);
+  assert.ok(mirOk.json?.mirrors?.some((m) => m.name === 'GHCR Pull-Through'));
+
+  // 5. KVM Cloud-Init Templates, Test Clones & Lab Sandboxes API
+  const sbxStatus = await apiFetch('/api/kvm-cloudinit-sandbox/status', { token: stdToken });
+  assert.equal(sbxStatus.status, 200);
+  assert.equal(sbxStatus.json?.version, '3.24.0');
+
+  const sbxRpt = await apiFetch('/api/kvm-cloudinit-sandbox/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'sandbox_report' },
+  });
+  assert.equal(sbxRpt.status, 200);
+  assert.match(sbxRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  assert.match(sbxRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+
+  const sbxDeny = await apiFetch('/api/kvm-cloudinit-sandbox/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'create_sandbox', name: 'arch-test-03', template: 'arch-minimal', vcpus: 2, ramMb: 2048, vlanId: 95 },
+  });
+  assert.equal(sbxDeny.status, 403);
+  assert.equal(sbxDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const sbxBadTpl = await apiFetch('/api/kvm-cloudinit-sandbox/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'create_sandbox', name: 'bad-tpl', template: 'windows-xp', vcpus: 2, ramMb: 2048, vlanId: 95 },
+  });
+  assert.equal(sbxBadTpl.status, 400);
+  assert.equal(sbxBadTpl.json?.code, 'INVALID_SANDBOX_TEMPLATE');
+
+  const sbxBadRes = await apiFetch('/api/kvm-cloudinit-sandbox/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'create_sandbox', name: 'too-big', template: 'debian-12', vcpus: 64, ramMb: 131072, vlanId: 95 },
+  });
+  assert.equal(sbxBadRes.status, 400);
+  assert.equal(sbxBadRes.json?.code, 'INVALID_SANDBOX_RESOURCES');
+
+  const sbxProdProtect = await apiFetch('/api/kvm-cloudinit-sandbox/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'destroy_sandbox', sandboxId: 'vm-prod-erp-01' },
+  });
+  assert.equal(sbxProdProtect.status, 400);
+  assert.equal(sbxProdProtect.json?.code, 'PRODUCTION_VM_PROTECTED');
+
+  const sbxOk = await apiFetch('/api/kvm-cloudinit-sandbox/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'create_sandbox', name: 'arch-test-03', template: 'arch-minimal', vcpus: 2, ramMb: 2048, vlanId: 95 },
+  });
+  assert.equal(sbxOk.status, 200);
+  assert.ok(sbxOk.json?.sandbox?.id?.startsWith('sbx-'));
+
+  const sbxRollback = await apiFetch('/api/kvm-cloudinit-sandbox/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'rollback_sandbox', sandboxId: sbxOk.json.sandbox.id },
+  });
+  assert.equal(sbxRollback.status, 200);
+});
+
+test('66. v3.24.0 Glacia Kalcario: Bare-Metal-PXE/Burn-In, NVR/Frigate, Smart-Home Gateway & Edge AI Console APIs (401 Auth + Root RBAC + Safety Guards + Mutations)', async () => {
+  const stdToken = nonRootToken;
+  assert.ok(stdToken);
+
+  // 0. Unauthenticated requests must fail with 401
+  for (const ep of [
+    '/api/pxe-baremetal/status',
+    '/api/nvr-frigate/status',
+    '/api/smarthome-gateway/status',
+    '/api/edge-ai-console/status',
+  ]) {
+    const unauth = await apiFetch(ep);
+    assert.equal(unauth.status, 401, `Expected 401 on ${ep}`);
+  }
+
+  // 1. Bare-Metal-PXE-Netboot, UEFI-Secure-Boot & Hardware-Burn-In API
+  const pxeStatus = await apiFetch('/api/pxe-baremetal/status', { token: stdToken });
+  assert.equal(pxeStatus.status, 200);
+  assert.equal(pxeStatus.json?.version, '3.24.0');
+  assert.equal(pxeStatus.json?.codename, 'Glacia Kalcario');
+
+  const pxeRpt = await apiFetch('/api/pxe-baremetal/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'baremetal_report' },
+  });
+  assert.equal(pxeRpt.status, 200);
+  assert.match(pxeRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  assert.match(pxeRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+
+  const pxeDeny = await apiFetch('/api/pxe-baremetal/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'upsert_pxe_client', hostname: 'node-pxe-03', mac: '52:54:00:aa:bb:33', ip: '192.168.10.93' },
+  });
+  assert.equal(pxeDeny.status, 403);
+  assert.equal(pxeDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const pxeBadClient = await apiFetch('/api/pxe-baremetal/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'upsert_pxe_client', hostname: 'bad-node', mac: 'not-a-mac', ip: '8.8.8.8' },
+  });
+  assert.equal(pxeBadClient.status, 400);
+  assert.equal(pxeBadClient.json?.code, 'INVALID_PXE_CLIENT');
+
+  const pxeBootProtect = await apiFetch('/api/pxe-baremetal/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'schedule_burnin', devicePath: '/dev/nvme0n1', profile: 'badblocks-destructive-new-disk' },
+  });
+  assert.equal(pxeBootProtect.status, 400);
+  assert.equal(pxeBootProtect.json?.code, 'BOOT_DISK_PROTECTED');
+
+  const pxeClientOk = await apiFetch('/api/pxe-baremetal/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'upsert_pxe_client', hostname: 'node-pxe-03', mac: '52:54:00:aa:bb:33', ip: '192.168.10.93', imageId: 'arch-linux-netboot' },
+  });
+  assert.equal(pxeClientOk.status, 200);
+  assert.ok(pxeClientOk.json?.clients?.some((c) => c.mac === '52:54:00:aa:bb:33'));
+
+  const pxeBurnOk = await apiFetch('/api/pxe-baremetal/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'schedule_burnin', devicePath: '/dev/disk/by-id/ata-ST16000NM001G-STAGING99', model: 'Seagate Exos 16TB', profile: 'smart-long-non-destructive' },
+  });
+  assert.equal(pxeBurnOk.status, 200);
+  assert.ok(pxeBurnOk.json?.burnInJobs?.some((j) => j.devicePath.includes('STAGING99')));
+
+  // 2. Lokales NVR-Kamera- & Frigate-Aufnahme-Studio API
+  const nvrStatus = await apiFetch('/api/nvr-frigate/status', { token: stdToken });
+  assert.equal(nvrStatus.status, 200);
+  assert.equal(nvrStatus.json?.version, '3.24.0');
+
+  const nvrRpt = await apiFetch('/api/nvr-frigate/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'nvr_report' },
+  });
+  assert.equal(nvrRpt.status, 200);
+  assert.match(nvrRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  assert.match(nvrRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+
+  const nvrDeny = await apiFetch('/api/nvr-frigate/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'upsert_camera', name: 'Terrasse', rtspUrl: 'rtsp://192.168.10.85:554/stream1' },
+  });
+  assert.equal(nvrDeny.status, 403);
+  assert.equal(nvrDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const nvrBadRtsp = await apiFetch('/api/nvr-frigate/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'upsert_camera', name: 'ExternalCam', rtspUrl: 'rtsp://8.8.8.8:554/stream1' },
+  });
+  assert.equal(nvrBadRtsp.status, 400);
+  assert.equal(nvrBadRtsp.json?.code, 'INVALID_LAN_RTSP');
+
+  const nvrCamOk = await apiFetch('/api/nvr-frigate/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'upsert_camera', name: 'Terrasse West', rtspUrl: 'rtsp://192.168.10.85:554/stream1', zfsDataset: 'tank/nvr-recordings/terrasse', retentionDays: 21 },
+  });
+  assert.equal(nvrCamOk.status, 200);
+  assert.ok(nvrCamOk.json?.cameras?.some((c) => c.name === 'Terrasse West'));
+
+  const nvrDetOk = await apiFetch('/api/nvr-frigate/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'set_detector', detector: 'coral-usb' },
+  });
+  assert.equal(nvrDetOk.status, 200);
+  assert.equal(nvrDetOk.json?.detector, 'coral-usb');
+
+  // 3. Smart-Home-, MQTT-, Zigbee- & Matter-Gateway-Zentrale API
+  const shStatus = await apiFetch('/api/smarthome-gateway/status', { token: stdToken });
+  assert.equal(shStatus.status, 200);
+  assert.equal(shStatus.json?.version, '3.24.0');
+
+  const shRpt = await apiFetch('/api/smarthome-gateway/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'smarthome_report' },
+  });
+  assert.equal(shRpt.status, 200);
+  assert.match(shRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  assert.match(shRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+
+  const shDeny = await apiFetch('/api/smarthome-gateway/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'save_broker', zigbeeChannel: 20 },
+  });
+  assert.equal(shDeny.status, 403);
+  assert.equal(shDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const shBadSerial = await apiFetch('/api/smarthome-gateway/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'save_broker', zigbeeCoordinatorPath: '/etc/passwd' },
+  });
+  assert.equal(shBadSerial.status, 400);
+  assert.equal(shBadSerial.json?.code, 'INVALID_SERIAL_PATH');
+
+  const shSaveOk = await apiFetch('/api/smarthome-gateway/action', {
+    method: 'POST',
+    token: adminToken,
+    body: {
+      action: 'save_broker',
+      zigbeeCoordinatorPath: '/dev/serial/by-id/usb-SMLIGHT_SLZB-06_Zigbee-if00-port0',
+      zigbeeChannel: 20,
+      matterOtbrEnabled: true,
+    },
+  });
+  assert.equal(shSaveOk.status, 200);
+  assert.equal(shSaveOk.json?.broker?.zigbeeChannel, 20);
+
+  // 4. Lokale Edge-KI-Konsole (Ollama, Whisper & OCR-Suche) API
+  const aiStatus = await apiFetch('/api/edge-ai-console/status', { token: stdToken });
+  assert.equal(aiStatus.status, 200);
+  assert.equal(aiStatus.json?.version, '3.24.0');
+
+  const aiRpt = await apiFetch('/api/edge-ai-console/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'edge_ai_report' },
+  });
+  assert.equal(aiRpt.status, 200);
+  assert.match(aiRpt.json?.sha256 || '', /^[a-f0-9]{64}$/);
+  assert.match(aiRpt.json?.reportText || '', /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+
+  const aiDeny = await apiFetch('/api/edge-ai-console/action', {
+    method: 'POST',
+    token: stdToken,
+    body: { action: 'queue_ocr_whisper', kind: 'ocr-index', sourcePath: '/mnt/storage/scans/2026' },
+  });
+  assert.equal(aiDeny.status, 403);
+  assert.equal(aiDeny.json?.error, 'ROOT_CONTEXT_REQUIRED');
+
+  const aiBadPath = await apiFetch('/api/edge-ai-console/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'queue_ocr_whisper', kind: 'ocr-index', sourcePath: '/etc/shadow' },
+  });
+  assert.equal(aiBadPath.status, 400);
+  assert.equal(aiBadPath.json?.code, 'INVALID_STORAGE_PATH');
+
+  const aiJobOk = await apiFetch('/api/edge-ai-console/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'queue_ocr_whisper', kind: 'whisper-audio', sourcePath: '/mnt/storage/meetings/2026-q4', language: 'de' },
+  });
+  assert.equal(aiJobOk.status, 200);
+  assert.ok(aiJobOk.json?.jobs?.some((j) => j.sourcePath === '/mnt/storage/meetings/2026-q4'));
+
+  const aiToggleOk = await apiFetch('/api/edge-ai-console/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'toggle_model', tag: 'llama3.2:8b-instruct-q4_K_M' },
+  });
+  assert.equal(aiToggleOk.status, 200);
+});
+
 
 
 

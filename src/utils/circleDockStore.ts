@@ -185,6 +185,26 @@ export const CIRCLE_DOCK_SUBRINGS: CircleDockSubRing[] = [
         iconKey: 'vault',
         kind: 'stack-item',
       },
+      {
+        id: 'st-zfs-tpm-keyescrow',
+        label: 'ZFS-TPM2 & Key-Escrow',
+        shortLabel: 'TPM2/ZFS',
+        description: 'Native ZFS-Verschlüsselung, TPM2-PCR-Autounlock und Key-Escrow-Studio.',
+        section: 'storage',
+        customEvent: 'arctis:open-zfs-tpm-keyescrow',
+        iconKey: 'shield',
+        kind: 'stack-item',
+      },
+      {
+        id: 'st-client-backup-hub',
+        label: 'Client-Backup-Zentrale',
+        shortLabel: 'Client-Bkp',
+        description: 'Time Machine (SMB), BorgBackup und Restic Client-Backups mit Quotas.',
+        section: 'backups',
+        customEvent: 'arctis:open-client-backup-hub',
+        iconKey: 'backup',
+        kind: 'stack-item',
+      },
     ],
   },
   {
@@ -238,6 +258,16 @@ export const CIRCLE_DOCK_SUBRINGS: CircleDockSubRing[] = [
         shortLabel: 'Netzwerk',
         description: 'Bonds, VLANs, Multichannel-SMB, Tailscale und DNS-Filter.',
         section: 'network',
+        iconKey: 'network',
+        kind: 'stack-item',
+      },
+      {
+        id: 'sec-lan-dns-adblock',
+        label: 'Heimnetz-DNS & Adblock',
+        shortLabel: 'LAN-DNS',
+        description: 'Split-Horizon-DNS, Werbeblocker, DoT/DoH und DHCP-Reservierungen.',
+        section: 'network',
+        customEvent: 'arctis:open-lan-dns-adblock',
         iconKey: 'network',
         kind: 'stack-item',
       },
@@ -635,6 +665,206 @@ export const CIRCLE_DOCK_SUBRINGS: CircleDockSubRing[] = [
         iconKey: 'sla',
         kind: 'stack-item',
       },
+      {
+        id: 'ops-capacity-raid-planner',
+        label: 'Kapazitäts- & RAID-Planer',
+        shortLabel: 'RAID-Planer',
+        description: 'Speicherausbau, RAID-Effizienz, Stromkosten und 3-Jahres-TCO berechnen.',
+        section: 'storage',
+        customEvent: 'arctis:open-capacity-raid-planner',
+        iconKey: 'calculator',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-gpu-passthrough',
+        label: 'GPU & Passthrough',
+        shortLabel: 'GPU/VFIO',
+        description: 'VA-API, NVENC, VFIO-KVM & SR-IOV GPU-Zuweisungen verwalten.',
+        section: 'docker',
+        customEvent: 'arctis:open-gpu-passthrough',
+        iconKey: 'sensors',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-compose-proxy-tls',
+        label: 'Compose & Auto-TLS',
+        shortLabel: 'Auto-TLS',
+        description: 'Docker-Compose-Stacks über Caddy/Nginx mit Auto-HTTPS veröffentlichen.',
+        section: 'docker',
+        customEvent: 'arctis:open-compose-proxy-tls',
+        iconKey: 'network',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-dual-nas-failover',
+        label: 'Dual-NAS Failover',
+        shortLabel: 'Failover',
+        description: 'Keepalived VIP, Cluster-Quorum und unterbrechungsfreie DR-Übungen steuern.',
+        section: 'operations',
+        customEvent: 'arctis:open-dual-nas-failover',
+        iconKey: 'dr',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-webhook-router',
+        label: 'Webhook-Router',
+        shortLabel: 'Webhooks',
+        description: 'Alarme über ntfy, Matrix, Telegram und E-Mail sicher routen.',
+        section: 'sensors',
+        customEvent: 'arctis:open-webhook-router',
+        iconKey: 'shield',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-security-hardening',
+        label: 'Sicherheits-Härtung',
+        shortLabel: 'Härtung',
+        description: 'SSH/SMB3-Härtung, Port-Prüfung und Intrusion-Sperrliste steuern.',
+        section: 'security',
+        customEvent: 'arctis:open-security-hardening',
+        iconKey: 'shield',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-airgap-vault',
+        label: '3-2-1 Air-Gap-Tresor',
+        shortLabel: 'Air-Gap',
+        description: 'Offsite 3-2-1-1-0 Backup-Matrix und LUKS2-USB-Wechselplatten verwalten.',
+        section: 'backups',
+        customEvent: 'arctis:open-airgap-vault',
+        iconKey: 'backup',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-disk-migration',
+        label: 'Disk-Tausch & Migration',
+        shortLabel: 'Migration',
+        description: 'Geführter ZFS-Festplattentausch und Synology/QNAP/TrueNAS-Import.',
+        section: 'storage',
+        customEvent: 'arctis:open-disk-migration',
+        iconKey: 'storage',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-live-perf',
+        label: 'Performance-Engpass',
+        shortLabel: 'Engpass',
+        description: 'Netzwerk-MTU, SMB3-Multichannel, ZFS-I/O und Container-RAM-Guard prüfen.',
+        section: 'network',
+        customEvent: 'arctis:open-live-perf',
+        iconKey: 'network',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-local-media-ocr',
+        label: 'Foto- & OCR-Pipeline',
+        shortLabel: 'Medien/OCR',
+        description: '100 % lokale Foto-Deduplizierung, RAW-Previews und PDF-OCR automatisieren.',
+        section: 'files',
+        customEvent: 'arctis:open-local-media-ocr',
+        iconKey: 'files',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-zfs-tpm-keyescrow',
+        label: 'ZFS-TPM2 & Key-Escrow',
+        shortLabel: 'TPM2/ZFS',
+        description: 'ZFS-Verschlüsselung, TPM2-PCR-Autounlock & Offline-Schlüssel-Escrow.',
+        section: 'storage',
+        customEvent: 'arctis:open-zfs-tpm-keyescrow',
+        iconKey: 'shield',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-client-backup-hub',
+        label: 'Client-Backup-Hub',
+        shortLabel: 'Client-Bkp',
+        description: 'Time Machine, Borg und Restic Clients zentral sichern & prüfen.',
+        section: 'backups',
+        customEvent: 'arctis:open-client-backup-hub',
+        iconKey: 'backup',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-lan-dns-adblock',
+        label: 'Heimnetz-DNS & Adblock',
+        shortLabel: 'LAN-DNS',
+        description: 'Lokales Split-Horizon-DNS, Ad-Blocker & statische DHCP-Leases.',
+        section: 'network',
+        customEvent: 'arctis:open-lan-dns-adblock',
+        iconKey: 'network',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-local-registry-mirror',
+        label: 'OCI-Registry & Cache',
+        shortLabel: 'Registry',
+        description: 'Lokale Container-Registry, Pacman-LAN-Cache & Offline-Git-Spiegel.',
+        section: 'docker',
+        customEvent: 'arctis:open-local-registry-mirror',
+        iconKey: 'docker',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-kvm-cloudinit-sandbox',
+        label: 'KVM-Cloud-Init-Labor',
+        shortLabel: 'KVM-Labor',
+        description: 'Cloud-Init-Vorlagen, ZFS-Test-Klone & kurzlebige Labor-Sandboxes.',
+        section: 'virtualization',
+        customEvent: 'arctis:open-kvm-cloudinit-sandbox',
+        iconKey: 'system',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-pxe-baremetal',
+        label: 'Bare-Metal-PXE & Burn-In',
+        shortLabel: 'PXE-Lab',
+        description: 'LAN iPXE-Netboot, UEFI Secure Boot (sbctl) & geschützter Hardware-Burn-In.',
+        section: 'pxe',
+        customEvent: 'arctis:open-pxe-baremetal',
+        iconKey: 'network',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-nvr-frigate',
+        label: 'NVR & Frigate-Studio',
+        shortLabel: 'NVR',
+        description: 'Lokale RTSP/ONVIF-Kameras, Objekterkennung & ZFS-Retention-Quotas.',
+        section: 'docker',
+        customEvent: 'arctis:open-nvr-frigate',
+        iconKey: 'sensors',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-smarthome-gateway',
+        label: 'Smart-Home & Matter',
+        shortLabel: 'SmartHome',
+        description: 'Lokaler Mosquitto-MQTT-Broker, Zigbee2MQTT & Matter/Thread-OTBR.',
+        section: 'network',
+        customEvent: 'arctis:open-smarthome-gateway',
+        iconKey: 'network',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-edge-ai-console',
+        label: 'Lokale Edge-KI-Konsole',
+        shortLabel: 'Edge-KI',
+        description: 'Lokale Ollama-Modelle, VRAM-Budget, Whisper-Audio & OCR-Suchindex.',
+        section: 'docker',
+        customEvent: 'arctis:open-edge-ai-console',
+        iconKey: 'system',
+        kind: 'stack-item',
+      },
+      {
+        id: 'ops-shortcut-hud',
+        label: 'Tiling & Shortcut-HUD',
+        shortLabel: 'Tiling',
+        description: '4 virtuelle Arbeitsbereiche, 65/35- & 2×2-Fenster-Tiling sowie Tastenkürzel.',
+        section: 'dashboard',
+        customEvent: 'arctis:open-shortcut-hud',
+        iconKey: 'split',
+        kind: 'stack-item',
+      },
     ],
   },
 ];
@@ -842,6 +1072,26 @@ export function mapSectionToCircleIcon(
   if (customEvent === 'arctis:open-local-search') return 'files';
   if (customEvent === 'arctis:open-family-quotas') return 'users';
   if (customEvent === 'arctis:open-activity-timeline') return 'sla';
+  if (customEvent === 'arctis:open-capacity-raid-planner') return 'calculator';
+  if (customEvent === 'arctis:open-gpu-passthrough') return 'sensors';
+  if (customEvent === 'arctis:open-compose-proxy-tls') return 'network';
+  if (customEvent === 'arctis:open-dual-nas-failover') return 'dr';
+  if (customEvent === 'arctis:open-webhook-router') return 'shield';
+  if (customEvent === 'arctis:open-security-hardening') return 'shield';
+  if (customEvent === 'arctis:open-airgap-vault') return 'backup';
+  if (customEvent === 'arctis:open-disk-migration') return 'storage';
+  if (customEvent === 'arctis:open-live-perf') return 'network';
+  if (customEvent === 'arctis:open-local-media-ocr') return 'files';
+  if (customEvent === 'arctis:open-zfs-tpm-keyescrow') return 'shield';
+  if (customEvent === 'arctis:open-client-backup-hub') return 'backup';
+  if (customEvent === 'arctis:open-lan-dns-adblock') return 'network';
+  if (customEvent === 'arctis:open-local-registry-mirror') return 'docker';
+  if (customEvent === 'arctis:open-kvm-cloudinit-sandbox') return 'system';
+  if (customEvent === 'arctis:open-pxe-baremetal') return 'network';
+  if (customEvent === 'arctis:open-nvr-frigate') return 'sensors';
+  if (customEvent === 'arctis:open-smarthome-gateway') return 'network';
+  if (customEvent === 'arctis:open-edge-ai-console') return 'system';
+  if (customEvent === 'arctis:open-shortcut-hud') return 'split';
   if (customEvent === 'arctis:toggle-split-view') return 'split';
   switch (section) {
     case 'storage':
@@ -887,11 +1137,15 @@ export function clampDockCoord(value: number, min: number, max: number, fallback
   return Math.max(min, Math.min(max, Math.round(value * 10) / 10));
 }
 
+export const CIRCLE_DOCK_DEFAULT_X_PCT = 86;
+export const CIRCLE_DOCK_DEFAULT_Y_PCT = 28;
+const CIRCLE_DOCK_TOPRIGHT_MIGRATION_KEY = 'arctis_circle_dock_topright_v322_migrated';
+
 export function createDefaultCircleDockState(firstRunCompleted: boolean): CircleDockState {
   return {
     mode: firstRunCompleted ? 'recent' : 'first-run',
-    xPct: 72,
-    yPct: 52,
+    xPct: CIRCLE_DOCK_DEFAULT_X_PCT,
+    yPct: CIRCLE_DOCK_DEFAULT_Y_PCT,
     rotationDeg: 0,
     visible: true,
     collapsed: false,
@@ -937,8 +1191,8 @@ export function sanitizeCircleDockState(
     : base.recentItems;
   return {
     mode,
-    xPct: clampDockCoord(Number(raw.xPct), 14, 86, base.xPct),
-    yPct: clampDockCoord(Number(raw.yPct), 18, 82, base.yPct),
+    xPct: clampDockCoord(Number(raw.xPct), 12, 90, base.xPct),
+    yPct: clampDockCoord(Number(raw.yPct), 16, 84, base.yPct),
     rotationDeg: Number.isFinite(Number(raw.rotationDeg)) ? Math.round(Number(raw.rotationDeg)) : 0,
     visible: typeof raw.visible === 'boolean' ? raw.visible : true,
     collapsed: typeof raw.collapsed === 'boolean' ? raw.collapsed : false,
@@ -964,7 +1218,24 @@ export function loadCircleDockState(firstRunCompleted: boolean): CircleDockState
     const raw = window.localStorage.getItem(CIRCLE_DOCK_STORAGE_KEY);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<CircleDockState>;
-    return sanitizeCircleDockState(parsed, firstRunCompleted);
+    const sanitized = sanitizeCircleDockState(parsed, firstRunCompleted);
+    const alreadyMigrated = window.localStorage.getItem(CIRCLE_DOCK_TOPRIGHT_MIGRATION_KEY) === '1';
+    if (!alreadyMigrated) {
+      window.localStorage.setItem(CIRCLE_DOCK_TOPRIGHT_MIGRATION_KEY, '1');
+      const isLegacyCenterDefault =
+        (Math.abs(sanitized.xPct - 72) <= 4 || Math.abs(sanitized.xPct - 50) <= 6 || Math.abs(sanitized.xPct - 76) <= 2) &&
+        Math.abs(sanitized.yPct - 52) <= 6;
+      if (isLegacyCenterDefault) {
+        const migrated = {
+          ...sanitized,
+          xPct: CIRCLE_DOCK_DEFAULT_X_PCT,
+          yPct: CIRCLE_DOCK_DEFAULT_Y_PCT,
+        };
+        saveCircleDockState(migrated);
+        return migrated;
+      }
+    }
+    return sanitized;
   } catch {
     return fallback;
   }

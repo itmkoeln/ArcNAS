@@ -417,6 +417,21 @@ export default defineConfig(() => {
               id.includes('LocalFulltextSearchModal') ||
               id.includes('FamilyQuotaSharesModal') ||
               id.includes('GlobalActivityTimelineModal') ||
+              id.includes('CapacityRaidPlannerModal') ||
+              id.includes('GpuPassthroughStudioModal') ||
+              id.includes('ComposeProxyTlsModal') ||
+              id.includes('DualNasFailoverModal') ||
+              id.includes('WebhookNotifyRouterModal') ||
+              id.includes('SecurityHardeningGuardModal') ||
+              id.includes('AirGapBackupVaultModal') ||
+              id.includes('DiskMigrationWizardModal') ||
+              id.includes('LivePerfBottleneckModal') ||
+              id.includes('LocalMediaOcrPipelineModal') ||
+              id.includes('ZfsTpmKeyEscrowModal') ||
+              id.includes('ClientBackupHubModal') ||
+              id.includes('LanDnsAdblockModal') ||
+              id.includes('LocalRegistryMirrorModal') ||
+              id.includes('KvmCloudInitSandboxModal') ||
               id.includes('LiveTopologyStudioModal') ||
               id.includes('GithubOtaUpdaterModal') ||
               id.includes('RcloneCloudSyncModal') ||

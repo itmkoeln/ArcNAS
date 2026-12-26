@@ -274,6 +274,7 @@ import { StorageIoArcProfilerPanel } from ${JSON.stringify(path.join(ROOT, 'src/
 import { WebPushLivePanel } from ${JSON.stringify(path.join(ROOT, 'src/components/views/WebPushLivePanel.tsx'))};
 import { GrayscaleAsciiStudio } from ${JSON.stringify(path.join(ROOT, 'src/components/views/GrayscaleAsciiStudio.tsx'))};
 import { DesktopCircleDock } from ${JSON.stringify(path.join(ROOT, 'src/components/DesktopCircleDock.tsx'))};
+import { DesktopIconRail, DEFAULT_DESKTOP_ICON_RAIL_POS } from ${JSON.stringify(path.join(ROOT, 'src/components/DesktopIconRail.tsx'))};
 import { SreCommandCenterModal } from ${JSON.stringify(path.join(ROOT, 'src/components/SreCommandCenterModal.tsx'))};
 import {
   CIRCLE_DOCK_SUBRINGS,
@@ -538,6 +539,185 @@ import {
   evaluateMobileQuickReadiness,
   buildMobileQuickOpsEvidenceReport,
 } from ${JSON.stringify(path.join(ROOT, 'src/utils/mobileQuickOpsEngine.ts'))};
+import { CapacityRaidPlannerModal } from ${JSON.stringify(path.join(ROOT, 'src/components/CapacityRaidPlannerModal.tsx'))};
+import { GpuPassthroughStudioModal } from ${JSON.stringify(path.join(ROOT, 'src/components/GpuPassthroughStudioModal.tsx'))};
+import { ComposeProxyTlsModal } from ${JSON.stringify(path.join(ROOT, 'src/components/ComposeProxyTlsModal.tsx'))};
+import { DualNasFailoverModal } from ${JSON.stringify(path.join(ROOT, 'src/components/DualNasFailoverModal.tsx'))};
+import { WebhookNotifyRouterModal } from ${JSON.stringify(path.join(ROOT, 'src/components/WebhookNotifyRouterModal.tsx'))};
+import {
+  DEFAULT_CAPACITY_RAID_PLAN,
+  evaluateCapacityRaidPlan,
+  generateRaidExpansionScript,
+  buildCapacityPlannerEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/capacityRaidPlannerEngine.ts'))};
+import {
+  DEFAULT_GPU_DEVICES,
+  evaluateGpuPassthrough,
+  generateGpuRuntimeSnippet,
+  buildGpuPassthroughEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/gpuPassthroughEngine.ts'))};
+import {
+  DEFAULT_COMPOSE_PROXY_ROUTES,
+  isValidProxyDomain,
+  generateReverseProxyConfig,
+  buildComposeProxyEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/composeProxyTlsEngine.ts'))};
+import {
+  DEFAULT_DUAL_NAS_FAILOVER,
+  evaluateFailoverReadiness,
+  generateKeepalivedQuorumConfig,
+  buildDualNasFailoverEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/dualNasFailoverEngine.ts'))};
+import {
+  DEFAULT_NOTIFY_CHANNELS,
+  validateExternalWebhookUrl,
+  matchChannelsForEvent,
+  buildWebhookRouterEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/webhookNotifyRouterEngine.ts'))};
+import { SecurityHardeningGuardModal } from ${JSON.stringify(path.join(ROOT, 'src/components/SecurityHardeningGuardModal.tsx'))};
+import { AirGapBackupVaultModal } from ${JSON.stringify(path.join(ROOT, 'src/components/AirGapBackupVaultModal.tsx'))};
+import { DiskMigrationWizardModal } from ${JSON.stringify(path.join(ROOT, 'src/components/DiskMigrationWizardModal.tsx'))};
+import { LivePerfBottleneckModal } from ${JSON.stringify(path.join(ROOT, 'src/components/LivePerfBottleneckModal.tsx'))};
+import { LocalMediaOcrPipelineModal } from ${JSON.stringify(path.join(ROOT, 'src/components/LocalMediaOcrPipelineModal.tsx'))};
+import {
+  DEFAULT_HARDENING_CONTROLS,
+  DEFAULT_OPEN_PORTS,
+  DEFAULT_INTRUSION_BANS,
+  isSafeBanIpv4,
+  evaluateSecurityHardeningScore,
+  generateHardeningScript,
+  buildSecurityHardeningEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/securityHardeningGuardEngine.ts'))};
+import {
+  DEFAULT_AIRGAP_VAULTS,
+  DEFAULT_AIRGAP_VERIFICATIONS,
+  isAllowedVaultMountPath,
+  evaluateRule32110,
+  generateAirGapRotationScript,
+  buildAirGapVaultEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/airGapBackupVaultEngine.ts'))};
+import {
+  DEFAULT_DISK_REPLACE_PLAN,
+  DEFAULT_NAS_MIGRATION_JOBS,
+  isProtectedBootDevice,
+  estimateResilverHours,
+  generateDiskReplaceAndMigrationScript,
+  buildDiskMigrationEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/diskMigrationWizardEngine.ts'))};
+import {
+  DEFAULT_PERF_PROFILE,
+  DEFAULT_PERF_PROBES,
+  evaluatePerfBottlenecks,
+  generatePerfTuningScript,
+  buildLivePerfEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/livePerfBottleneckEngine.ts'))};
+import {
+  DEFAULT_MEDIA_OCR_RULES,
+  isAllowedMediaWatchPath,
+  evaluateMediaPipelineSummary,
+  generateMediaOcrTimerScript,
+  buildLocalMediaOcrEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/localMediaOcrPipelineEngine.ts'))};
+import { ZfsTpmKeyEscrowModal } from ${JSON.stringify(path.join(ROOT, 'src/components/ZfsTpmKeyEscrowModal.tsx'))};
+import { ClientBackupHubModal } from ${JSON.stringify(path.join(ROOT, 'src/components/ClientBackupHubModal.tsx'))};
+import { LanDnsAdblockModal } from ${JSON.stringify(path.join(ROOT, 'src/components/LanDnsAdblockModal.tsx'))};
+import { LocalRegistryMirrorModal } from ${JSON.stringify(path.join(ROOT, 'src/components/LocalRegistryMirrorModal.tsx'))};
+import { KvmCloudInitSandboxModal } from ${JSON.stringify(path.join(ROOT, 'src/components/KvmCloudInitSandboxModal.tsx'))};
+import {
+  DEFAULT_ZFS_TPM_DATASETS,
+  isSafeZfsDatasetPath,
+  isValidTpmPcrBank,
+  evaluateZfsEscrowReadiness,
+  generateZfsTpmClevisScript,
+  buildZfsTpmEscrowEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/zfsTpmKeyEscrowEngine.ts'))};
+import {
+  DEFAULT_CLIENT_BACKUP_TARGETS,
+  isAllowedClientRepoPath,
+  evaluateClientBackupSummary,
+  generateClientBackupSetupSnippet,
+  buildClientBackupHubEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/clientBackupHubEngine.ts'))};
+import {
+  DEFAULT_LAN_DNS_BLOCKLISTS,
+  DEFAULT_LAN_DNS_RECORDS,
+  DEFAULT_LAN_DHCP_LEASES,
+  isValidLocalLanHostname,
+  isPrivateRfc1918Ipv4,
+  generateUnboundSplitHorizonConfig,
+  buildLanDnsAdblockEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/lanDnsAdblockEngine.ts'))};
+import {
+  DEFAULT_LOCAL_MIRROR_SERVICES,
+  isSafeExternalUpstreamUrl,
+  evaluateMirrorCacheSummary,
+  generatePacmanLanMirrorlistSnippet,
+  buildLocalRegistryMirrorEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/localRegistryMirrorEngine.ts'))};
+import {
+  DEFAULT_KVM_SANDBOXES,
+  isValidSandboxSpec,
+  isIsolatedSandboxId,
+  generateCloudInitUserDataYaml as generateSandboxCloudInitYaml,
+  buildKvmSandboxEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/kvmCloudInitSandboxEngine.ts'))};
+import {
+  ARCTIS_GLASS_TOKENS,
+  getArctisGlassTokens,
+  getUnifiedChromeIconBadgeClass,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/arctisUiTheme.ts'))};
+import { DualViewStudioBanner } from ${JSON.stringify(path.join(ROOT, 'src/components/DualViewStudioKit.tsx'))};
+import { PxeBaremetalBurninModal } from ${JSON.stringify(path.join(ROOT, 'src/components/PxeBaremetalBurninModal.tsx'))};
+import { NvrFrigateStudioModal } from ${JSON.stringify(path.join(ROOT, 'src/components/NvrFrigateStudioModal.tsx'))};
+import { SmarthomeGatewayModal } from ${JSON.stringify(path.join(ROOT, 'src/components/SmarthomeGatewayModal.tsx'))};
+import { EdgeAiConsoleModal } from ${JSON.stringify(path.join(ROOT, 'src/components/EdgeAiConsoleModal.tsx'))};
+import { DesktopShortcutHudModal } from ${JSON.stringify(path.join(ROOT, 'src/components/DesktopShortcutHudModal.tsx'))};
+import {
+  DEFAULT_PXE_IMAGES,
+  DEFAULT_PXE_CLIENTS,
+  DEFAULT_SECURE_BOOT_STATE,
+  DEFAULT_BURNIN_JOBS,
+  isValidPxeMacAddress,
+  isValidPrivateLanBootIp,
+  isAllowedTftpBootPath,
+  isProtectedBurnInDevice,
+  evaluateBaremetalReadiness,
+  generateIpxeBootMenu,
+  generateDnsmasqPxeConfig,
+  generateSecureBootAndBurnInScript,
+  buildPxeBaremetalEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/pxeBaremetalBurninEngine.ts'))};
+import {
+  DEFAULT_NVR_CAMERAS,
+  isAllowedLanRtspUrl,
+  isSafeNvrDatasetPath,
+  estimateNvrStorageFootprint,
+  generateFrigateYamlConfig,
+  buildNvrFrigateEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/nvrFrigateStudioEngine.ts'))};
+import {
+  DEFAULT_SMARTHOME_BROKER,
+  DEFAULT_SMARTHOME_DEVICES,
+  isAllowedSerialByIdPath,
+  isSafeMqttTopicPrefix,
+  evaluateSmarthomeHealth,
+  generateMosquittoAndZ2mConfig,
+  buildSmarthomeGatewayEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/smarthomeGatewayEngine.ts'))};
+import {
+  DEFAULT_EDGE_AI_MODELS,
+  DEFAULT_WHISPER_OCR_JOBS,
+  isSafeOllamaModelTag,
+  isAllowedEdgeOcrPath,
+  evaluateEdgeAiBudget,
+  generateEdgeAiComposeAndSystemd,
+  buildEdgeAiEvidenceReport,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/edgeAiConsoleEngine.ts'))};
+import {
+  DESKTOP_SHORTCUT_CATALOG,
+  createDefaultWorkspaceTilingState,
+  getTilingGridClass,
+} from ${JSON.stringify(path.join(ROOT, 'src/utils/workspaceTilingStore.ts'))};
 
 const noop = () => {};
 const wrap = (node: React.ReactElement, mode: 'daily' | 'expert' = 'expert') =>
@@ -778,6 +958,8 @@ export {
   WebPushLivePanel,
   GrayscaleAsciiStudio,
   DesktopCircleDock,
+  DesktopIconRail,
+  DEFAULT_DESKTOP_ICON_RAIL_POS,
   SreCommandCenterModal,
   CIRCLE_DOCK_SUBRINGS,
   computeCircleDockHudMetrics,
@@ -962,6 +1144,98 @@ export {
   validateWolMacAddress,
   evaluateMobileQuickReadiness,
   buildMobileQuickOpsEvidenceReport,
+  CapacityRaidPlannerModal,
+  GpuPassthroughStudioModal,
+  ComposeProxyTlsModal,
+  DualNasFailoverModal,
+  WebhookNotifyRouterModal,
+  DEFAULT_CAPACITY_RAID_PLAN,
+  evaluateCapacityRaidPlan,
+  generateRaidExpansionScript,
+  buildCapacityPlannerEvidenceReport,
+  DEFAULT_GPU_DEVICES,
+  evaluateGpuPassthrough,
+  generateGpuRuntimeSnippet,
+  buildGpuPassthroughEvidenceReport,
+  DEFAULT_COMPOSE_PROXY_ROUTES,
+  isValidProxyDomain,
+  generateReverseProxyConfig,
+  buildComposeProxyEvidenceReport,
+  DEFAULT_DUAL_NAS_FAILOVER,
+  evaluateFailoverReadiness,
+  generateKeepalivedQuorumConfig,
+  buildDualNasFailoverEvidenceReport,
+  DEFAULT_NOTIFY_CHANNELS,
+  validateExternalWebhookUrl,
+  matchChannelsForEvent,
+  buildWebhookRouterEvidenceReport,
+  SecurityHardeningGuardModal,
+  AirGapBackupVaultModal,
+  DiskMigrationWizardModal,
+  LivePerfBottleneckModal,
+  LocalMediaOcrPipelineModal,
+  DEFAULT_HARDENING_CONTROLS,
+  DEFAULT_OPEN_PORTS,
+  DEFAULT_INTRUSION_BANS,
+  isSafeBanIpv4,
+  evaluateSecurityHardeningScore,
+  generateHardeningScript,
+  buildSecurityHardeningEvidenceReport,
+  DEFAULT_AIRGAP_VAULTS,
+  DEFAULT_AIRGAP_VERIFICATIONS,
+  isAllowedVaultMountPath,
+  evaluateRule32110,
+  generateAirGapRotationScript,
+  buildAirGapVaultEvidenceReport,
+  DEFAULT_DISK_REPLACE_PLAN,
+  DEFAULT_NAS_MIGRATION_JOBS,
+  isProtectedBootDevice,
+  estimateResilverHours,
+  generateDiskReplaceAndMigrationScript,
+  buildDiskMigrationEvidenceReport,
+  DEFAULT_PERF_PROFILE,
+  DEFAULT_PERF_PROBES,
+  evaluatePerfBottlenecks,
+  generatePerfTuningScript,
+  buildLivePerfEvidenceReport,
+  DEFAULT_MEDIA_OCR_RULES,
+  isAllowedMediaWatchPath,
+  evaluateMediaPipelineSummary,
+  generateMediaOcrTimerScript,
+  buildLocalMediaOcrEvidenceReport,
+  ZfsTpmKeyEscrowModal,
+  ClientBackupHubModal,
+  LanDnsAdblockModal,
+  LocalRegistryMirrorModal,
+  KvmCloudInitSandboxModal,
+  DEFAULT_ZFS_TPM_DATASETS,
+  isSafeZfsDatasetPath,
+  isValidTpmPcrBank,
+  evaluateZfsEscrowReadiness,
+  generateZfsTpmClevisScript,
+  buildZfsTpmEscrowEvidenceReport,
+  DEFAULT_CLIENT_BACKUP_TARGETS,
+  isAllowedClientRepoPath,
+  evaluateClientBackupSummary,
+  generateClientBackupSetupSnippet,
+  buildClientBackupHubEvidenceReport,
+  DEFAULT_LAN_DNS_BLOCKLISTS,
+  DEFAULT_LAN_DNS_RECORDS,
+  DEFAULT_LAN_DHCP_LEASES,
+  isValidLocalLanHostname,
+  isPrivateRfc1918Ipv4,
+  generateUnboundSplitHorizonConfig,
+  buildLanDnsAdblockEvidenceReport,
+  DEFAULT_LOCAL_MIRROR_SERVICES,
+  isSafeExternalUpstreamUrl,
+  evaluateMirrorCacheSummary,
+  generatePacmanLanMirrorlistSnippet,
+  buildLocalRegistryMirrorEvidenceReport,
+  DEFAULT_KVM_SANDBOXES,
+  isValidSandboxSpec,
+  isIsolatedSandboxId,
+  generateSandboxCloudInitYaml,
+  buildKvmSandboxEvidenceReport,
   FirstRunWizard,
   LiveHostAdminModal,
   getArchUiLanguages,
@@ -970,6 +1244,51 @@ export {
   translateUiString,
   getMachineTranslationNotice,
   WORLD_KEYMAPS,
+  ARCTIS_GLASS_TOKENS,
+  getArctisGlassTokens,
+  getUnifiedChromeIconBadgeClass,
+  DualViewStudioBanner,
+  PxeBaremetalBurninModal,
+  NvrFrigateStudioModal,
+  SmarthomeGatewayModal,
+  EdgeAiConsoleModal,
+  DesktopShortcutHudModal,
+  DEFAULT_PXE_IMAGES,
+  DEFAULT_PXE_CLIENTS,
+  DEFAULT_SECURE_BOOT_STATE,
+  DEFAULT_BURNIN_JOBS,
+  isValidPxeMacAddress,
+  isValidPrivateLanBootIp,
+  isAllowedTftpBootPath,
+  isProtectedBurnInDevice,
+  evaluateBaremetalReadiness,
+  generateIpxeBootMenu,
+  generateDnsmasqPxeConfig,
+  generateSecureBootAndBurnInScript,
+  buildPxeBaremetalEvidenceReport,
+  DEFAULT_NVR_CAMERAS,
+  isAllowedLanRtspUrl,
+  isSafeNvrDatasetPath,
+  estimateNvrStorageFootprint,
+  generateFrigateYamlConfig,
+  buildNvrFrigateEvidenceReport,
+  DEFAULT_SMARTHOME_BROKER,
+  DEFAULT_SMARTHOME_DEVICES,
+  isAllowedSerialByIdPath,
+  isSafeMqttTopicPrefix,
+  evaluateSmarthomeHealth,
+  generateMosquittoAndZ2mConfig,
+  buildSmarthomeGatewayEvidenceReport,
+  DEFAULT_EDGE_AI_MODELS,
+  DEFAULT_WHISPER_OCR_JOBS,
+  isSafeOllamaModelTag,
+  isAllowedEdgeOcrPath,
+  evaluateEdgeAiBudget,
+  generateEdgeAiComposeAndSystemd,
+  buildEdgeAiEvidenceReport,
+  DESKTOP_SHORTCUT_CATALOG,
+  createDefaultWorkspaceTilingState,
+  getTilingGridClass,
 };
 `,
     'utf8'
@@ -2330,7 +2649,7 @@ test('UI-33. v3.2.0 Dual-View Live WebGUI-Updater & Systemd-Timer-Planer render 
   );
   assert.match(webuiGuided, /1-Klick Live-WebGUI-Updater &amp; Self-Healing Studio/);
   assert.match(webuiGuided, /Bundle-Integrität &amp; SHA-256 prüfen/);
-  assert.match(webuiGuided, /v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(webuiGuided, /v3\.24\.0 \(Glacia Kalcario\)/);
 
   const webuiExpert = wrap(
     React.createElement(LiveWebuiUpdaterPanel, {
@@ -2378,8 +2697,8 @@ test('UI-34. v3.3.0 Glacia Bombicilo Release Identity + Dual-View Enclosure/BMC 
     BtrfsWizardDiagnosticsPanel,
     wrap,
   } = harness;
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.20.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Podicepo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.24.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Kalcario');
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-enclosure-bmc-studio-v330'));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-btrfs-wizard-studio-v330'));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-hardware-kernel-audit-v330'));
@@ -2843,8 +3162,8 @@ test('UI-39. v3.5.0 Arktika Paruo: Dashboard Profiles (Heim/Homelab/Studio), i18
   } = harness;
 
   // Release Identity & Command Palette
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.20.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Podicepo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.24.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Kalcario');
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-private-vaults-studio-v350'));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-security-audit-syslog-v350'));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-zerotier-netdiag-jump-v350'));
@@ -3122,8 +3441,8 @@ test('UI-40. v3.6.0 Norda Kardelo: Unified Notification & Alert Center (Snooze/Q
   } = harness;
 
   // 1. Release Identity & Command Palette
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.20.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Podicepo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.24.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Kalcario');
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-unified-alert-center-v360'));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-zfs-topology-arc-import-v360'));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-smart-predictive-nvme-email-v360'));
@@ -3469,8 +3788,8 @@ test('UI-41. v3.7.0 Polusa Alaudo: HTML System Handover Passport (Profiles/Redac
   } = harness;
 
   // 1. Release Identity & Command Palette
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.20.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Podicepo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.24.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Kalcario');
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-system-handover-passport-v370'));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-automation-calendar-systemd-v370'));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-energy-schedule-wol-v370'));
@@ -3507,8 +3826,8 @@ test('UI-41. v3.7.0 Polusa Alaudo: HTML System Handover Passport (Profiles/Redac
   );
   assert.match(adminPassport.html, /^<!doctype html>/i);
   assert.match(adminPassport.html, /@media print/);
-  assert.match(adminPassport.html, /v3\.20\.0/);
-  assert.match(adminPassport.html, /Norda Podicepo/);
+  assert.match(adminPassport.html, /v3\.24\.0/);
+  assert.match(adminPassport.html, /Glacia Kalcario/);
   assert.match(adminPassport.sha256Seal, /^[a-f0-9]{64}$/);
   assert.equal(adminPassport.sectionCount, 6);
   assert.equal(adminPassport.redactedFieldCount, 0);
@@ -3785,8 +4104,8 @@ test('UI-42. v3.8.0 Arktika Lanio: Interactive Incident Runbook Assistant (Live 
   } = harness;
 
   // 1. Release Identity & Command Palette
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.20.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Podicepo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.24.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Kalcario');
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-incident-runbook-assistant-v380'));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-drivebays-drivers-passthrough-v380'));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-firewall-vpn-reverseproxy-v380'));
@@ -3823,7 +4142,7 @@ test('UI-42. v3.8.0 Arktika Lanio: Interactive Incident Runbook Assistant (Live 
   );
   assert.match(proto.filename, /^arctisos-runbook-hardware-driver-pci-.*\.txt$/);
   assert.match(proto.sha256, /^[a-f0-9]{64}$/);
-  assert.match(proto.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(proto.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
   assert.match(proto.text, /PCIe-Link-Prüfung erfolgreich abgeschlossen/);
   assert.equal(proto.completedCount, 1);
 
@@ -4088,8 +4407,8 @@ test('UI-43. v3.9.0 Glacia Pandiono: Maintenance Window & Risk Pre-Flight Gate (
   } = harness;
 
   // 1. Release Identity & Command Palette
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.20.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Podicepo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.24.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Kalcario');
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-maintenance-preflight-gate-v390'));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-storage-forensics-arc-forecast-v390'));
   assert.ok(COMMAND_CATALOG.some((c) => c.id === 'mod-live-process-thermal-traffic-v390'));
@@ -4128,7 +4447,7 @@ test('UI-43. v3.9.0 Glacia Pandiono: Maintenance Window & Risk Pre-Flight Gate (
   );
   assert.match(gateReport.filename, /^arctisos-preflight-pacman-kernel-upgrade-.*\.txt$/);
   assert.match(gateReport.sha256, /^[a-f0-9]{64}$/);
-  assert.match(gateReport.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(gateReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
   assert.match(gateReport.text, /Sa 02:00–03:30 MEZ/);
   assert.match(gateReport.text, /Kernel-Upgrade & Zero-Trust-Freigabe geprüft/);
   assert.equal(gateReport.completedSignoffs, 2);
@@ -4398,8 +4717,8 @@ test('UI-44. v3.10.0 Norda Tetrao: Baseline Compliance & Configuration Drift Aud
   } = harness;
 
   // 1. Release Identity, Artwork Metadata & Command Palette
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.20.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Podicepo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.24.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Kalcario');
   const rel310 = ARCTIS_RELEASE_HISTORY_ASC.find((r) => r.version === '3.10.0');
   assert.ok(rel310);
   assert.equal(rel310.animalNameDe, 'Auerhahn');
@@ -4713,8 +5032,8 @@ test('UI-45. v3.11.0 Arktika Somaterio: DR Bare-Metal Simulator, /etc/arctisos D
   } = harness;
 
   // 1. Release Identity, Artwork Metadata & Command Palette
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.20.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Podicepo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.24.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Kalcario');
   const v311Rel = ARCTIS_RELEASE_HISTORY_ASC.find((r) => r.version === '3.11.0');
   assert.ok(v311Rel);
   assert.equal(v311Rel.animalNameDe, 'Eiderente');
@@ -4765,7 +5084,7 @@ test('UI-45. v3.11.0 Arktika Somaterio: DR Bare-Metal Simulator, /etc/arctisos D
   );
   assert.match(drPlan.filename, /^arctisos-dr-plan-boot-nvme-loss-.*\.txt$/);
   assert.match(drPlan.sha256, /^[a-f0-9]{64}$/);
-  assert.match(drPlan.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(drPlan.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
   assert.match(drPlan.text, /Quartals-DR-Drill verifiziert/);
 
   const drModalHtml = wrap(
@@ -4780,7 +5099,7 @@ test('UI-45. v3.11.0 Arktika Somaterio: DR Bare-Metal Simulator, /etc/arctisos D
   );
   assert.match(drModalHtml, /Disaster-Recovery- &amp; Bare-Metal-Restore-Simulator/);
   assert.match(drModalHtml, /SHA-256 DR-Notfallplan \(\.txt\)/);
-  assert.match(drModalHtml, /v3\.20\.0 Norda Podicepo/);
+  assert.match(drModalHtml, /v3\.24\.0 Glacia Kalcario/);
 
   // 4. Live /etc/arctisos Config Diff & Rollback Engine + Modal SSR
   const snapshots = buildDefaultConfigSnapshots(INITIAL_NAS_STATE);
@@ -4792,7 +5111,7 @@ test('UI-45. v3.11.0 Arktika Somaterio: DR Bare-Metal Simulator, /etc/arctisos D
   const rollbackReport = buildConfigRollbackReport(snapshots[1], diffs, INITIAL_NAS_STATE.hostname);
   assert.match(rollbackReport.filename, /^arctisos-etc-rollback-.*\.txt$/);
   assert.match(rollbackReport.sha256, /^[a-f0-9]{64}$/);
-  assert.match(rollbackReport.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(rollbackReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
   assert.ok(rollbackReport.rollbackScript.includes('#!/usr/bin/env bash'));
 
   const configModalHtml = wrap(
@@ -4805,7 +5124,7 @@ test('UI-45. v3.11.0 Arktika Somaterio: DR Bare-Metal Simulator, /etc/arctisos D
   );
   assert.match(configModalHtml, /Live-Konfigurations-Diff- &amp; Rollback-Zentrale/);
   assert.match(configModalHtml, /SHA-256 Rollback-Protokoll \(\.txt\)/);
-  assert.match(configModalHtml, /v3\.20\.0 Norda Podicepo/);
+  assert.match(configModalHtml, /v3\.24\.0 Glacia Kalcario/);
 
   // 5. Fleet-Wide Compliance & Patch Drift Comparison + Modal SSR
   const fleetMatrix = evaluateFleetComplianceMatrix(INITIAL_NAS_STATE, 'studio-production', [
@@ -4818,7 +5137,7 @@ test('UI-45. v3.11.0 Arktika Somaterio: DR Bare-Metal Simulator, /etc/arctisos D
   const fleetReport = buildFleetComplianceReport(fleetMatrix, INITIAL_NAS_STATE.hostname);
   assert.match(fleetReport.filename, /^arctisos-fleet-compliance-studio-production-.*\.txt$/);
   assert.match(fleetReport.sha256, /^[a-f0-9]{64}$/);
-  assert.match(fleetReport.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(fleetReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
 
   const fleetModalHtml = wrap(
     React.createElement(FleetComplianceDriftModal, {
@@ -4831,7 +5150,7 @@ test('UI-45. v3.11.0 Arktika Somaterio: DR Bare-Metal Simulator, /etc/arctisos D
   );
   assert.match(fleetModalHtml, /Flottenweiter Compliance- &amp; Patch-Drift-Vergleich/);
   assert.match(fleetModalHtml, /SHA-256 Flotten-Audit \(\.txt\)/);
-  assert.match(fleetModalHtml, /v3\.20\.0 Norda Podicepo/);
+  assert.match(fleetModalHtml, /v3\.24\.0 Glacia Kalcario/);
 
   // 6. Customizable Dashboard Favorites & Quick Actions Store
   assert.ok(DASHBOARD_FAVORITE_CATALOG.filter((i) => i.kind === 'action').length >= 11);
@@ -4940,8 +5259,8 @@ test('UI-46. v3.12.0 Glacia Mergulo: Desktop Frosted-Glass Circle Dock, Unified 
   } = harness;
 
   // 1. Release metadata, artwork & 6 new Command Palette entries
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.20.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Podicepo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.24.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Kalcario');
   const v312Rel = ARCTIS_RELEASE_HISTORY_ASC.find((r) => r.version === '3.12.0');
   assert.ok(v312Rel);
   assert.equal(v312Rel.animalNameDe, 'Krabbentaucher');
@@ -5014,7 +5333,7 @@ test('UI-46. v3.12.0 Glacia Mergulo: Desktop Frosted-Glass Circle Dock, Unified 
   const bundle = buildEvidenceVaultBundle(records, INITIAL_NAS_STATE.hostname);
   assert.match(bundle.sha256, /^[a-f0-9]{64}$/);
   assert.equal(bundle.verifiedCount, 1);
-  assert.match(bundle.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(bundle.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
 
   // 5. Uptime & SLA Anomaly Ledger Engine
   const slaEval = evaluateSlaAnomalyLedger(INITIAL_NAS_STATE, 30, 99.9);
@@ -5022,7 +5341,7 @@ test('UI-46. v3.12.0 Glacia Mergulo: Desktop Frosted-Glass Circle Dock, Unified 
   assert.equal(slaEval.timeline.length, 7);
   const slaReport = buildSlaLedgerReport(slaEval, INITIAL_NAS_STATE);
   assert.match(slaReport.sha256, /^[a-f0-9]{64}$/);
-  assert.match(slaReport.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(slaReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
 
   // 6. ZFS/Btrfs RAID Capacity & IOPS Planner
   assert.ok(RAID_TOPOLOGY_CATALOG.length >= 11);
@@ -5055,7 +5374,7 @@ test('UI-46. v3.12.0 Glacia Mergulo: Desktop Frosted-Glass Circle Dock, Unified 
     INITIAL_NAS_STATE.hostname
   );
   assert.match(raidReport.sha256, /^[a-f0-9]{64}$/);
-  assert.match(raidReport.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(raidReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
 
   // 7. Unified SRE Command Center Modal SSR across Tabs
   const sreVaultHtml = wrap(
@@ -5069,7 +5388,7 @@ test('UI-46. v3.12.0 Glacia Mergulo: Desktop Frosted-Glass Circle Dock, Unified 
     })
   );
   assert.match(sreVaultHtml, /SRE-Kommandozentrale/);
-  assert.match(sreVaultHtml, /v3\.20\.0 Norda Podicepo/);
+  assert.match(sreVaultHtml, /v3\.24\.0 Glacia Kalcario/);
   assert.match(sreVaultHtml, /SHA-256 Gesamt-Bundle \(\.txt\)/);
 
   const sreSlaHtml = wrap(
@@ -5132,8 +5451,8 @@ test('UI-47. v3.13.0 Norda Arenario: Circle Dock 2.0 Live-HUD & Sub-Rings, Deskt
   } = harness;
 
   // 1. Release metadata, artwork & 5 v3.13.0 Command Palette entries
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.20.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Podicepo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.24.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Kalcario');
   const v313Rel = ARCTIS_RELEASE_HISTORY_ASC.find((r) => r.version === '3.13.0');
   assert.ok(v313Rel);
   assert.equal(v313Rel.animalNameDe, 'Steinwälzer');
@@ -5188,7 +5507,7 @@ test('UI-47. v3.13.0 Norda Arenario: Circle Dock 2.0 Live-HUD & Sub-Rings, Deskt
   assert.ok(dsTree.timeline.length >= 1);
   const dsRpt = buildDatasetTreeAuditReport(dsTree, INITIAL_NAS_STATE.hostname);
   assert.match(dsRpt.sha256, /^[a-f0-9]{64}$/);
-  assert.match(dsRpt.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(dsRpt.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
 
   const dsModalHtml = wrap(
     React.createElement(DatasetTreeTimelineModal, {
@@ -5198,7 +5517,7 @@ test('UI-47. v3.13.0 Norda Arenario: Circle Dock 2.0 Live-HUD & Sub-Rings, Deskt
     })
   );
   assert.match(dsModalHtml, /Dataset-Baum/);
-  assert.match(dsModalHtml, /v3\.20\.0 \(?Norda Podicepo\)?/);
+  assert.match(dsModalHtml, /v3\.24\.0 \(?Glacia Kalcario\)?/);
 
   // 5. Arch Pacman & CVE Security Radar Engine + Modal SSR
   const cveRadar = evaluatePacmanCveRadar(INITIAL_NAS_STATE);
@@ -5206,7 +5525,7 @@ test('UI-47. v3.13.0 Norda Arenario: Circle Dock 2.0 Live-HUD & Sub-Rings, Deskt
   assert.ok(cveRadar.safeUpgradeCommand.includes('pacman -Syu'));
   const cveRpt = buildPacmanCveReport(cveRadar, 'pre-syu-2026');
   assert.match(cveRpt.sha256, /^[a-f0-9]{64}$/);
-  assert.match(cveRpt.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(cveRpt.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
 
   const cveModalHtml = wrap(
     React.createElement(PacmanCveRadarModal, {
@@ -5247,7 +5566,7 @@ test('UI-47. v3.13.0 Norda Arenario: Circle Dock 2.0 Live-HUD & Sub-Rings, Deskt
 
   const netRpt = buildNetComposerAuditReport(wgPeers, DEFAULT_NFT_COMPOSER_RULES, INITIAL_NAS_STATE.hostname);
   assert.match(netRpt.sha256, /^[a-f0-9]{64}$/);
-  assert.match(netRpt.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(netRpt.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
 
   const netModalHtml = wrap(
     React.createElement(WireGuardNftComposerModal, {
@@ -5258,7 +5577,7 @@ test('UI-47. v3.13.0 Norda Arenario: Circle Dock 2.0 Live-HUD & Sub-Rings, Deskt
   );
   assert.match(netModalHtml, /WireGuard/);
   assert.match(netModalHtml, /nftables/);
-  assert.match(netModalHtml, /v3\.20\.0 \(?Norda Podicepo\)?/);
+  assert.match(netModalHtml, /v3\.24\.0 \(?Glacia Kalcario\)?/);
 });
 
 test('UI-48. v3.14.0 Polusa Cepfo: ZFS Replication, Docker Compose Studio, Backup Restore Drill, Thermal/UPS Guard, If-Then Rule Engine & Workspace Profiles', () => {
@@ -5302,8 +5621,8 @@ test('UI-48. v3.14.0 Polusa Cepfo: ZFS Replication, Docker Compose Studio, Backu
   } = harness;
 
   // 1. Release metadata, artwork, 38x15 pure 7-bit ASCII art & 5 Command Palette entries
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.20.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Podicepo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.24.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Kalcario');
   const rel314 = ARCTIS_RELEASE_HISTORY_ASC.find((r) => r.version === '3.14.0');
   assert.ok(rel314);
   assert.equal(rel314.animalNameDe, 'Gryllteiste');
@@ -5358,10 +5677,10 @@ test('UI-48. v3.14.0 Polusa Cepfo: ZFS Replication, Docker Compose Studio, Backu
   assert.match(buildReplicationSystemdTimer('Offsite', 'Stündlich'), /OnCalendar=hourly/);
   const replRpt = buildZfsReplicationAuditReport(replJobs, INITIAL_NAS_STATE.hostname);
   assert.match(replRpt.sha256, /^[a-f0-9]{64}$/);
-  assert.match(replRpt.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(replRpt.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
   const replHtml = wrap(React.createElement(ZfsReplicationPlannerModal, { open: true, onClose: () => {}, state: INITIAL_NAS_STATE }));
   assert.match(replHtml, /ZFS-Replikations-/);
-  assert.match(replHtml, /v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(replHtml, /v3\.24\.0 \(Glacia Kalcario\)/);
 
   // 5. Docker Compose Studio Engine (Port Conflict & Port 3000 Guard) + Modal SSR
   const stacks = buildInitialComposeStacks(INITIAL_NAS_STATE);
@@ -5376,7 +5695,7 @@ test('UI-48. v3.14.0 Polusa Cepfo: ZFS Replication, Docker Compose Studio, Backu
   assert.match(compRpt.sha256, /^[a-f0-9]{64}$/);
   const compHtml = wrap(React.createElement(DockerComposeStudioModal, { open: true, onClose: () => {}, state: INITIAL_NAS_STATE }));
   assert.match(compHtml, /Docker-Compose-Studio/);
-  assert.match(compHtml, /v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(compHtml, /v3\.24\.0 \(Glacia Kalcario\)/);
 
   // 6. Backup Restore Drill Engine + Modal SSR
   const drills = buildInitialBackupDrills(INITIAL_NAS_STATE);
@@ -5388,7 +5707,7 @@ test('UI-48. v3.14.0 Polusa Cepfo: ZFS Replication, Docker Compose Studio, Backu
   assert.match(drillRpt.sha256, /^[a-f0-9]{64}$/);
   const drillHtml = wrap(React.createElement(BackupRestoreDrillModal, { open: true, onClose: () => {}, state: INITIAL_NAS_STATE }));
   assert.match(drillHtml, /Backup-Restore-Drill/);
-  assert.match(drillHtml, /v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(drillHtml, /v3\.24\.0 \(Glacia Kalcario\)/);
 
   // 7. Thermal, PWM Fan-Curve & UPS Shutdown Guard + Modal SSR
   const pwmMid = interpolateFanPwm(FAN_CURVE_PRESETS.balanced, 48);
@@ -5413,7 +5732,7 @@ test('UI-48. v3.14.0 Polusa Cepfo: ZFS Replication, Docker Compose Studio, Backu
   assert.match(thRpt.sha256, /^[a-f0-9]{64}$/);
   const thHtml = wrap(React.createElement(ThermalUpsGuardModal, { open: true, onClose: () => {}, state: INITIAL_NAS_STATE }));
   assert.match(thHtml, /PWM-Lüfter-/);
-  assert.match(thHtml, /v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(thHtml, /v3\.24\.0 \(Glacia Kalcario\)/);
 
   // 8. If-Then Automation Rules Engine + Modal SSR
   assert.ok(DEFAULT_AUTOMATION_RULES.length >= 4);
@@ -5423,7 +5742,7 @@ test('UI-48. v3.14.0 Polusa Cepfo: ZFS Replication, Docker Compose Studio, Backu
   assert.match(ruleRpt.sha256, /^[a-f0-9]{64}$/);
   const ruleHtml = wrap(React.createElement(AutomationRulesEngineModal, { open: true, onClose: () => {}, state: INITIAL_NAS_STATE }));
   assert.match(ruleHtml, /Wenn-Dann-Regel-Engine/);
-  assert.match(ruleHtml, /v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(ruleHtml, /v3\.24\.0 \(Glacia Kalcario\)/);
 });
 
 test('UI-49. v3.15.0 Arktika Harlekeno: Draggable Desktop Glass Widgets, Multi-Tab Split-View & 5 Live Host Studios', () => {
@@ -5471,8 +5790,8 @@ test('UI-49. v3.15.0 Arktika Harlekeno: Draggable Desktop Glass Widgets, Multi-T
   } = harness;
 
   // 1. Release metadata, artwork, 38x15 pure 7-bit ASCII Kragenente & 5 Command Palette entries
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.20.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Podicepo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.24.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Kalcario');
   const rel315 = ARCTIS_RELEASE_HISTORY_ASC.find((r) => r.version === '3.15.0');
   assert.ok(rel315);
   assert.equal(rel315.animalNameDe, 'Kragenente');
@@ -5504,8 +5823,12 @@ test('UI-49. v3.15.0 Arktika Harlekeno: Draggable Desktop Glass Widgets, Multi-T
       onChangeState: () => {},
       onNavigateSection: () => {},
       onTriggerEvent: () => {},
+      iconColumnCount: 3,
+      reserveRightSidebar: true,
     })
   );
+  assert.match(widgetsHtml, /data-testid="desktop-widgets-zone"/);
+  assert.match(widgetsHtml, /sm:left-\[324px\]/);
   assert.match(widgetsHtml, /Speicher &amp; Pools/);
   assert.match(widgetsHtml, /Energie &amp; Thermik/);
 
@@ -5519,7 +5842,7 @@ test('UI-49. v3.15.0 Arktika Harlekeno: Draggable Desktop Glass Widgets, Multi-T
   assert.match(renderProxyEngineConfig('caddy', prxRoutes), /reverse_proxy/);
   const prxRpt = buildProxyAcmeReport(INITIAL_NAS_STATE.hostname, 'caddy', prxRoutes);
   assert.match(prxRpt.sha256, /^[a-f0-9]{64}$/);
-  assert.match(prxRpt.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(prxRpt.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
   const prxHtml = wrap(
     React.createElement(ReverseProxyAcmeStudioModal, {
       open: true,
@@ -5633,8 +5956,8 @@ test('UI-50. v3.16.0 Glacia Hematopo: Self-Hosted App-Catalog/GPU, IOMMU/VFIO, i
   } = harness;
 
   // 1. Release metadata, historical v3.16.0 artwork & 5 Command Palette entries
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.20.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Podicepo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.24.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Kalcario');
   const rel316 = ARCTIS_RELEASE_HISTORY_ASC.find((r) => r.version === '3.16.0');
   assert.ok(rel316, 'v3.16.0 release entry missing');
   assert.equal(rel316.animalNameDe, 'Austernfischer');
@@ -5684,7 +6007,7 @@ test('UI-50. v3.16.0 Glacia Hematopo: Self-Hosted App-Catalog/GPU, IOMMU/VFIO, i
     })
   );
   assert.match(appHtml, /Self-Hosted App-Katalog/);
-  assert.match(appHtml, /v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(appHtml, /v3\.24\.0 \(Glacia Kalcario\)/);
 
   // 4. IOMMU & VFIO GPU/HBA Passthrough Engine + Modal SSR
   const vfioPlan = evaluateVfioPlan(DEFAULT_IOMMU_DEVICES, 'intel', 'iommu=pt', INITIAL_NAS_STATE.hostname);
@@ -5795,8 +6118,8 @@ test('UI-51. v3.17.0 Polusa Riso: Zero-Trust FIDO2/SSH-CA/SIEM, GitHub-OTA, Rclo
   } = harness;
 
   // 1. Release metadata, artwork, 38x15 pure 7-bit ASCII Dreizehenmöwe & navigation registries
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.20.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Podicepo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.24.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Kalcario');
   const latestRel = ARCTIS_RELEASE_HISTORY_ASC.find((r) => r.version === '3.17.0');
   assert.ok(latestRel);
   assert.equal(latestRel.version, '3.17.0');
@@ -5844,7 +6167,7 @@ test('UI-51. v3.17.0 Polusa Riso: Zero-Trust FIDO2/SSH-CA/SIEM, GitHub-OTA, Rclo
   assert.equal(otaSnap.repo, 'itmkoeln/ArcNAS');
   assert.equal(otaSnap.isoReleaseTag, 'mainline-iso');
   const otaReport = buildGithubOtaEvidenceReport(INITIAL_NAS_STATE.hostname, DEFAULT_GITHUB_OTA_POLICY);
-  assert.match(otaReport.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(otaReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
   assert.match(otaReport.sha256, /^[a-f0-9]{64}$/);
   const otaHtml = wrap(
     React.createElement(GithubOtaUpdaterModal, {
@@ -5874,7 +6197,7 @@ test('UI-51. v3.17.0 Polusa Riso: Zero-Trust FIDO2/SSH-CA/SIEM, GitHub-OTA, Rclo
   assert.match(rclConf, /env_auth = true/);
   assert.match(rclConf, /--bwlimit/);
   const rclRpt = buildRcloneCloudEvidenceReport(INITIAL_NAS_STATE.hostname, DEFAULT_RCLONE_CLOUD_JOBS);
-  assert.match(rclRpt.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(rclRpt.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
   assert.match(rclRpt.sha256, /^[a-f0-9]{64}$/);
   const rclHtml = wrap(
     React.createElement(RcloneCloudSyncModal, {
@@ -5894,7 +6217,7 @@ test('UI-51. v3.17.0 Polusa Riso: Zero-Trust FIDO2/SSH-CA/SIEM, GitHub-OTA, Rclo
   const cloneCmd = buildKvmCloneCommand('arch-prod-01', 'arch-staging-01', 'zfs-thin-clone');
   assert.match(cloneCmd, /zfs clone/);
   const kvmRpt = buildKvmSnapshotsEvidenceReport(INITIAL_NAS_STATE.hostname, DEFAULT_KVM_SNAPSHOTS, DEFAULT_CLOUDINIT_TEMPLATE);
-  assert.match(kvmRpt.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(kvmRpt.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
   assert.match(kvmRpt.sha256, /^[a-f0-9]{64}$/);
   const kvmHtml = wrap(
     React.createElement(KvmSnapshotStudioModal, {
@@ -5912,7 +6235,7 @@ test('UI-51. v3.17.0 Polusa Riso: Zero-Trust FIDO2/SSH-CA/SIEM, GitHub-OTA, Rclo
   assert.match(obsYaml, /scrape_configs:/);
   assert.match(obsYaml, /receivers:/);
   const obsRpt = buildObservabilityEvidenceReport(INITIAL_NAS_STATE.hostname, DEFAULT_OBSERVABILITY_CONFIG);
-  assert.match(obsRpt.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(obsRpt.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
   assert.match(obsRpt.sha256, /^[a-f0-9]{64}$/);
   const obsHtml = wrap(
     React.createElement(ObservabilityStackModal, {
@@ -5930,7 +6253,7 @@ test('UI-51. v3.17.0 Polusa Riso: Zero-Trust FIDO2/SSH-CA/SIEM, GitHub-OTA, Rclo
   assert.match(ztCfg, /TrustedUserCAKeys/);
   assert.match(ztCfg, /rsyslog/);
   const ztRpt = buildZeroTrustSiemEvidenceReport(INITIAL_NAS_STATE.hostname, DEFAULT_FIDO2_KEYS, DEFAULT_ZERO_TRUST_SIEM);
-  assert.match(ztRpt.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(ztRpt.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
   assert.match(ztRpt.sha256, /^[a-f0-9]{64}$/);
   const ztHtml = wrap(
     React.createElement(ZeroTrustSiemModal, {
@@ -5970,8 +6293,8 @@ test('UI-52. v3.18.0 Norda Numenio: Daily Focus Deck, Interactive Live Topology 
   } = harness;
 
   // 1. Release metadata, 16:9 hero flag, 38x15 pure 7-bit ASCII & registries
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.20.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Podicepo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.24.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Kalcario');
   const latestRel = ARCTIS_RELEASE_HISTORY_ASC.find((r) => r.version === '3.18.0');
   assert.ok(latestRel, 'Expected v3.18.0 in release history');
   assert.equal(latestRel.version, '3.18.0');
@@ -6013,7 +6336,7 @@ test('UI-52. v3.18.0 Norda Numenio: Daily Focus Deck, Interactive Live Topology 
   assert.ok(filtered.nodes.every((n) => n.layer === 'storage'));
 
   const topoReport = buildLiveTopologyEvidenceReport(INITIAL_NAS_STATE.hostname, graph, impact);
-  assert.match(topoReport.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(topoReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
   assert.match(topoReport.sha256, /^[a-f0-9]{64}$/);
 
   const topoHtml = wrap(
@@ -6035,7 +6358,7 @@ test('UI-52. v3.18.0 Norda Numenio: Daily Focus Deck, Interactive Live Topology 
   assert.equal(tasks.length, 6);
   assert.equal(tasks.find((t) => t.id === 'storage-health')?.completed, true);
   const dailyReport = buildDailyFocusEvidenceReport(INITIAL_NAS_STATE.hostname, tasks);
-  assert.match(dailyReport.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(dailyReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
   assert.match(dailyReport.sha256, /^[a-f0-9]{64}$/);
 
   const deckHtml = wrap(
@@ -6105,8 +6428,8 @@ test('UI-53. v3.19.0 Arktika Limozo: Snapshot-Diff, Maintenance Autopilot, Energ
   } = harness;
 
   // 1. Release metadata, 16:9 hero flag, 38x15 pure 7-bit ASCII Pfuhlschnepfe & registries
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.20.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Podicepo');
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.24.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Kalcario');
   const rel = ARCTIS_RELEASE_HISTORY_ASC.find((r) => r.version === '3.19.0');
   assert.ok(rel);
   assert.equal(rel.version, '3.19.0');
@@ -6159,7 +6482,7 @@ test('UI-53. v3.19.0 Arktika Limozo: Snapshot-Diff, Maintenance Autopilot, Energ
   const restoreCmd = buildSnapshotRestoreCommand(deletedOnly[0], '/tank/restored');
   assert.match(restoreCmd, /\/tank\/restored/);
   const diffReport = buildSnapshotDiffEvidenceReport(INITIAL_NAS_STATE.hostname, pair, entries);
-  assert.match(diffReport.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(diffReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
   assert.match(diffReport.sha256, /^[a-f0-9]{64}$/);
 
   const diffHtml = wrap(
@@ -6180,7 +6503,7 @@ test('UI-53. v3.19.0 Arktika Limozo: Snapshot-Diff, Maintenance Autopilot, Energ
   assert.ok(timeline.length >= 3);
   assert.match(generateAutopilotSystemdBundle(DEFAULT_AUTOPILOT_POLICY), /\[Timer\]/);
   const maintReport = buildMaintenanceAutopilotEvidenceReport(INITIAL_NAS_STATE.hostname, DEFAULT_AUTOPILOT_POLICY, timeline);
-  assert.match(maintReport.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(maintReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
   assert.match(maintReport.sha256, /^[a-f0-9]{64}$/);
 
   const maintHtml = wrap(
@@ -6200,7 +6523,7 @@ test('UI-53. v3.19.0 Arktika Limozo: Snapshot-Diff, Maintenance Autopilot, Energ
   assert.ok(savings.annualSavedEur > 0);
   assert.match(generateEnergySpindownScript(DEFAULT_ENERGY_PV_POLICY), /hdparm/);
   const energyReport = buildEnergyPvEvidenceReport(INITIAL_NAS_STATE.hostname, DEFAULT_ENERGY_PV_POLICY, savings);
-  assert.match(energyReport.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(energyReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
   assert.match(energyReport.sha256, /^[a-f0-9]{64}$/);
 
   const energyHtml = wrap(
@@ -6219,7 +6542,7 @@ test('UI-53. v3.19.0 Arktika Limozo: Snapshot-Diff, Maintenance Autopilot, Energ
   assert.ok(meshHealth.totalPeers >= 2);
   assert.match(generateFleetMeshRolloutScript(DEFAULT_FLEET_MESH_PEERS, 'mainline', 'canary'), /itmkoeln\/ArcNAS/);
   const meshReport = buildFleetMeshEvidenceReport(INITIAL_NAS_STATE.hostname, DEFAULT_FLEET_MESH_PEERS, 'mainline', 'canary');
-  assert.match(meshReport.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(meshReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
   assert.match(meshReport.sha256, /^[a-f0-9]{64}$/);
 
   const meshHtml = wrap(
@@ -6314,9 +6637,10 @@ test('UI-54. v3.20.0 Norda Podicepo: NVMe/PCIe/ZFS-ARC, Local Fulltext Search, F
   } = harness;
 
   // 1. Release metadata, 16:9 hero flag, 38x15 pure 7-bit ASCII Ohrentaucher & registries
-  assert.equal(ARCTIS_CURRENT_VERSION, '3.20.0');
-  assert.equal(ARCTIS_CURRENT_CODENAME, 'Norda Podicepo');
-  const rel = ARCTIS_RELEASE_HISTORY_ASC[ARCTIS_RELEASE_HISTORY_ASC.length - 1];
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.24.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Kalcario');
+  const rel = ARCTIS_RELEASE_HISTORY_ASC.find((r) => r.version === '3.20.0');
+  assert.ok(rel);
   assert.equal(rel.version, '3.20.0');
   assert.equal(rel.codename, 'Norda Podicepo');
   assert.equal(rel.animalNameDe, 'Ohrentaucher');
@@ -6368,7 +6692,7 @@ test('UI-54. v3.20.0 Norda Podicepo: NVMe/PCIe/ZFS-ARC, Local Fulltext Search, F
     DEFAULT_ZFS_ARC_TUNING,
     96.4
   );
-  assert.match(hwReport.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(hwReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
   assert.match(hwReport.sha256, /^[a-f0-9]{64}$/);
   const hwHtml = wrap(
     React.createElement(HwNvmeZfsDiagnosticsModal, {
@@ -6391,7 +6715,7 @@ test('UI-54. v3.20.0 Norda Podicepo: NVMe/PCIe/ZFS-ARC, Local Fulltext Search, F
     SEED_LOCAL_SEARCH_INDEX.length,
     SEED_LOCAL_SEARCH_INDEX
   );
-  assert.match(searchReport.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(searchReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
   assert.match(searchReport.sha256, /^[a-f0-9]{64}$/);
   const searchHtml = wrap(
     React.createElement(LocalFulltextSearchModal, {
@@ -6412,7 +6736,7 @@ test('UI-54. v3.20.0 Norda Podicepo: NVMe/PCIe/ZFS-ARC, Local Fulltext Search, F
     INITIAL_NAS_STATE.hostname,
     DEFAULT_FAMILY_QUOTA_MEMBERS
   );
-  assert.match(quotaReport.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(quotaReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
   assert.match(quotaReport.sha256, /^[a-f0-9]{64}$/);
   const quotaHtml = wrap(
     React.createElement(FamilyQuotaSharesModal, {
@@ -6431,7 +6755,7 @@ test('UI-54. v3.20.0 Norda Podicepo: NVMe/PCIe/ZFS-ARC, Local Fulltext Search, F
   const filteredEvents = filterActivityTimeline(initialEvents, 'all', 'all', '');
   assert.equal(filteredEvents.length, initialEvents.length);
   const tlReport = buildActivityTimelineEvidenceReport(INITIAL_NAS_STATE.hostname, initialEvents, 90);
-  assert.match(tlReport.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(tlReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
   assert.match(tlReport.sha256, /^[a-f0-9]{64}$/);
   const tlHtml = wrap(
     React.createElement(GlobalActivityTimelineModal, {
@@ -6449,7 +6773,7 @@ test('UI-54. v3.20.0 Norda Podicepo: NVMe/PCIe/ZFS-ARC, Local Fulltext Search, F
   assert.equal(validateWolMacAddress('invalid-mac'), false);
   const readiness = evaluateMobileQuickReadiness(INITIAL_NAS_STATE, false, false);
   const mobReport = buildMobileQuickOpsEvidenceReport(INITIAL_NAS_STATE.hostname, readiness);
-  assert.match(mobReport.text, /ArctisOS NAS v3\.20\.0 \(Norda Podicepo\)/);
+  assert.match(mobReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
   assert.match(mobReport.sha256, /^[a-f0-9]{64}$/);
   const mobHtml = wrap(
     React.createElement(MobileEmergencyView, {
@@ -6500,6 +6824,1277 @@ test('UI-54. v3.20.0 Norda Podicepo: NVMe/PCIe/ZFS-ARC, Local Fulltext Search, F
   assert.match(layoutSrc, /FamilyQuotaSharesModal/);
   assert.match(layoutSrc, /GlobalActivityTimelineModal/);
 });
+
+test('UI-55. v3.21.0 Glacia Sterkorario: Capacity/RAID Planner, GPU Passthrough, Compose/Auto-TLS, Dual-NAS Failover, Webhook Router, 38x15 ASCII Falkenraubmöwe & Focus/Topology/Dock Embedding', () => {
+  const {
+    React,
+    INITIAL_NAS_STATE,
+    ARCTIS_CURRENT_VERSION,
+    ARCTIS_CURRENT_CODENAME,
+    ARCTIS_RELEASE_HISTORY_ASC,
+    COMMAND_CATALOG,
+    DASHBOARD_FAVORITE_CATALOG,
+    CIRCLE_DOCK_SUBRINGS,
+    GRAYSCALE_CURRENT_ANIMAL_LINES,
+    translateUiString,
+    DailyFocusDeckPanel,
+    LiveTopologyStudioModal,
+    CapacityRaidPlannerModal,
+    GpuPassthroughStudioModal,
+    ComposeProxyTlsModal,
+    DualNasFailoverModal,
+    WebhookNotifyRouterModal,
+    DEFAULT_CAPACITY_RAID_PLAN,
+    evaluateCapacityRaidPlan,
+    generateRaidExpansionScript,
+    buildCapacityPlannerEvidenceReport,
+    DEFAULT_GPU_DEVICES,
+    evaluateGpuPassthrough,
+    generateGpuRuntimeSnippet,
+    buildGpuPassthroughEvidenceReport,
+    DEFAULT_COMPOSE_PROXY_ROUTES,
+    isValidProxyDomain,
+    generateReverseProxyConfig,
+    buildComposeProxyEvidenceReport,
+    DEFAULT_DUAL_NAS_FAILOVER,
+    evaluateFailoverReadiness,
+    generateKeepalivedQuorumConfig,
+    buildDualNasFailoverEvidenceReport,
+    DEFAULT_NOTIFY_CHANNELS,
+    validateExternalWebhookUrl,
+    matchChannelsForEvent,
+    buildWebhookRouterEvidenceReport,
+    wrap,
+  } = harness;
+
+  // 1. Release metadata, 16:9 hero flag, 38x15 pure 7-bit ASCII Falkenraubmöwe & registries
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.24.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Kalcario');
+  const rel = ARCTIS_RELEASE_HISTORY_ASC.find((r) => r.version === '3.21.0');
+  assert.ok(rel);
+  assert.equal(rel.version, '3.21.0');
+  assert.equal(rel.codename, 'Glacia Sterkorario');
+  assert.equal(rel.animalNameDe, 'Falkenraubmöwe');
+  assert.equal(rel.isWidescreenHero, true);
+  assert.equal(GRAYSCALE_CURRENT_ANIMAL_LINES.length, 15);
+  assert.ok(GRAYSCALE_CURRENT_ANIMAL_LINES.every((l) => l.length === 38 && /^[\x20-\x7E]+$/.test(l)));
+
+  for (const id of [
+    'mod-capacity-raid-planner-v3210',
+    'mod-gpu-passthrough-v3210',
+    'mod-compose-proxy-tls-v3210',
+    'mod-dual-nas-failover-v3210',
+    'mod-webhook-router-v3210',
+  ]) {
+    assert.ok(COMMAND_CATALOG.some((c) => c.id === id), `Missing command ${id}`);
+  }
+  for (const id of [
+    'fav-capacity-raid-planner',
+    'fav-gpu-passthrough',
+    'fav-compose-proxy-tls',
+    'fav-dual-nas-failover',
+    'fav-webhook-router',
+  ]) {
+    assert.ok(DASHBOARD_FAVORITE_CATALOG.some((f) => f.id === id), `Missing favorite ${id}`);
+  }
+  const opsRing = CIRCLE_DOCK_SUBRINGS.find((r) => r.id === 'stack-ops');
+  for (const id of [
+    'ops-capacity-raid-planner',
+    'ops-gpu-passthrough',
+    'ops-compose-proxy-tls',
+    'ops-dual-nas-failover',
+    'ops-webhook-router',
+  ]) {
+    assert.ok(opsRing?.items.some((i) => i.id === id), `Missing Circle Dock item ${id}`);
+  }
+
+  // 2. Curated v3.21.0 i18n checks
+  assert.equal(
+    translateUiString('Speicher-Kapazitäts-, Kosten- & RAID-Ausbau-Planer', 'en'),
+    'Storage Capacity, Cost & RAID Expansion Planner'
+  );
+  assert.equal(
+    translateUiString('GPU-Transcoding- & Hardware-Passthrough-Studio', 'fr'),
+    'Studio transcodage GPU et passthrough matériel'
+  );
+  assert.equal(
+    translateUiString('Docker-Compose- & Reverse-Proxy-Studio mit Auto-TLS', 'it'),
+    'Studio Docker Compose e reverse proxy con Auto-TLS'
+  );
+  assert.equal(
+    translateUiString('Dual-NAS-Failover, Cluster-Quorum & DR-Übungs-Studio', 'en'),
+    'Dual-NAS Failover, Cluster Quorum & DR Drill Studio'
+  );
+  assert.equal(
+    translateUiString('Benachrichtigungs- & Webhook-Router', 'fr'),
+    'Routeur de notifications et webhooks'
+  );
+
+  // 3. Capacity, Cost & RAID Expansion Planner Engine + SHA-256 Report + Modal SSR
+  const capEval = evaluateCapacityRaidPlan(DEFAULT_CAPACITY_RAID_PLAN);
+  assert.ok(capEval.usableTb > 0 && capEval.tco3YearEur > 0);
+  assert.match(generateRaidExpansionScript(DEFAULT_CAPACITY_RAID_PLAN), /zpool/);
+  const capReport = buildCapacityPlannerEvidenceReport(INITIAL_NAS_STATE.hostname, DEFAULT_CAPACITY_RAID_PLAN, capEval);
+  assert.match(capReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+  assert.match(capReport.sha256, /^[a-f0-9]{64}$/);
+  const capHtml = wrap(
+    React.createElement(CapacityRaidPlannerModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(capHtml, /Speicher-Kapazitäts-, Kosten- &amp; RAID-Ausbau-Planer/);
+
+  // 4. GPU Transcoding & Passthrough Studio Engine + SHA-256 Report + Modal SSR
+  const gpuEval = evaluateGpuPassthrough(DEFAULT_GPU_DEVICES);
+  assert.ok(gpuEval.totalGpus >= 2 && gpuEval.totalMaxStreams > 0);
+  assert.match(generateGpuRuntimeSnippet(DEFAULT_GPU_DEVICES), /renderD128|vfio-pci|nvidia/);
+  const gpuReport = buildGpuPassthroughEvidenceReport(INITIAL_NAS_STATE.hostname, DEFAULT_GPU_DEVICES);
+  assert.match(gpuReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+  assert.match(gpuReport.sha256, /^[a-f0-9]{64}$/);
+  const gpuHtml = wrap(
+    React.createElement(GpuPassthroughStudioModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(gpuHtml, /GPU-Transcoding- &amp; Hardware-Passthrough-Studio/);
+
+  // 5. Docker-Compose & Reverse-Proxy Auto-TLS Studio Engine + SHA-256 Report + Modal SSR
+  assert.equal(isValidProxyDomain('fotos.nas.home.arpa'), true);
+  assert.equal(isValidProxyDomain('bad domain'), false);
+  assert.match(generateReverseProxyConfig('caddy', DEFAULT_COMPOSE_PROXY_ROUTES), /reverse_proxy/);
+  const prxReport = buildComposeProxyEvidenceReport(INITIAL_NAS_STATE.hostname, 'caddy', DEFAULT_COMPOSE_PROXY_ROUTES);
+  assert.match(prxReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+  assert.match(prxReport.sha256, /^[a-f0-9]{64}$/);
+  const prxHtml = wrap(
+    React.createElement(ComposeProxyTlsModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(prxHtml, /Docker-Compose- &amp; Reverse-Proxy-Studio mit Auto-TLS/);
+
+  // 6. Dual-NAS Failover, Cluster Quorum & DR Drill Engine + SHA-256 Report + Modal SSR
+  const haEval = evaluateFailoverReadiness(DEFAULT_DUAL_NAS_FAILOVER);
+  assert.ok(haEval.quorumVotesTotal >= 3 && haEval.splitBrainProtected);
+  assert.match(generateKeepalivedQuorumConfig(INITIAL_NAS_STATE.hostname, DEFAULT_DUAL_NAS_FAILOVER), /vrrp_instance/);
+  const haReport = buildDualNasFailoverEvidenceReport(INITIAL_NAS_STATE.hostname, DEFAULT_DUAL_NAS_FAILOVER);
+  assert.match(haReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+  assert.match(haReport.sha256, /^[a-f0-9]{64}$/);
+  const haHtml = wrap(
+    React.createElement(DualNasFailoverModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(haHtml, /Dual-NAS-Failover, Cluster-Quorum &amp; DR-Übungs-Studio/);
+
+  // 7. Notification & Webhook Router Engine + SHA-256 Report + Modal SSR
+  assert.equal(validateExternalWebhookUrl('https://ntfy.sh/arctis-alerts'), true);
+  assert.equal(validateExternalWebhookUrl('http://169.254.169.254/latest/meta-data'), false);
+  const matched = matchChannelsForEvent(DEFAULT_NOTIFY_CHANNELS, 'security', 'critical', false);
+  assert.ok(matched.length >= 1);
+  const whReport = buildWebhookRouterEvidenceReport(INITIAL_NAS_STATE.hostname, DEFAULT_NOTIFY_CHANNELS);
+  assert.match(whReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+  assert.match(whReport.sha256, /^[a-f0-9]{64}$/);
+  const whHtml = wrap(
+    React.createElement(WebhookNotifyRouterModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(whHtml, /Benachrichtigungs- &amp; Webhook-Router/);
+
+  // 8. Verify Direct Embedding inside DailyFocusDeckPanel & LiveTopologyStudioModal + Lazy-Loading in Layout.tsx
+  const focusHtml = wrap(
+    React.createElement(DailyFocusDeckPanel, {
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+      showAllExpertWidgets: false,
+      onToggleShowAllExpertWidgets: () => {},
+      onNavigate: () => {},
+    }),
+    'daily'
+  );
+  assert.match(focusHtml, /Kapazitäts- &amp; RAID-Planer/);
+  assert.match(focusHtml, /GPU &amp; Passthrough/);
+  assert.match(focusHtml, /Compose &amp; Auto-TLS/);
+  assert.match(focusHtml, /Dual-NAS Failover/);
+  assert.match(focusHtml, /Webhook- &amp; Alarm-Router/);
+
+  const topoEmbedHtml = wrap(
+    React.createElement(LiveTopologyStudioModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+      onNavigate: () => {},
+    })
+  );
+  assert.match(topoEmbedHtml, /Kapazitäts- &amp; RAID-Planer/);
+  assert.match(topoEmbedHtml, /GPU &amp; Passthrough/);
+  assert.match(topoEmbedHtml, /Compose &amp; Auto-TLS/);
+  assert.match(topoEmbedHtml, /Dual-NAS Failover/);
+  assert.match(topoEmbedHtml, /Webhook-Router/);
+
+  const layoutSrc = fs.readFileSync(path.join(ROOT, 'src/components/Layout.tsx'), 'utf8');
+  assert.match(layoutSrc, /CapacityRaidPlannerModal/);
+  assert.match(layoutSrc, /GpuPassthroughStudioModal/);
+  assert.match(layoutSrc, /ComposeProxyTlsModal/);
+  assert.match(layoutSrc, /DualNasFailoverModal/);
+  assert.match(layoutSrc, /WebhookNotifyRouterModal/);
+});
+
+test('UI-56. v3.22.0 Polusa Enanto: Security Hardening, 3-2-1 Air-Gap Vault, Disk/Migration, Live Perf, Local Media/OCR, 38x15 ASCII Steinschmätzer & Focus/Topology/Dock Embedding', () => {
+  const {
+    React,
+    INITIAL_NAS_STATE,
+    COMMAND_CATALOG,
+    DASHBOARD_FAVORITE_CATALOG,
+    CIRCLE_DOCK_SUBRINGS,
+    ARCTIS_CURRENT_VERSION,
+    ARCTIS_CURRENT_CODENAME,
+    ARCTIS_RELEASE_HISTORY_ASC,
+    GRAYSCALE_CURRENT_ANIMAL_LINES,
+    translateUiString,
+    DailyFocusDeckPanel,
+    LiveTopologyStudioModal,
+    SecurityHardeningGuardModal,
+    AirGapBackupVaultModal,
+    DiskMigrationWizardModal,
+    LivePerfBottleneckModal,
+    LocalMediaOcrPipelineModal,
+    DEFAULT_HARDENING_CONTROLS,
+    DEFAULT_OPEN_PORTS,
+    DEFAULT_INTRUSION_BANS,
+    isSafeBanIpv4,
+    evaluateSecurityHardeningScore,
+    generateHardeningScript,
+    buildSecurityHardeningEvidenceReport,
+    DEFAULT_AIRGAP_VAULTS,
+    DEFAULT_AIRGAP_VERIFICATIONS,
+    isAllowedVaultMountPath,
+    evaluateRule32110,
+    generateAirGapRotationScript,
+    buildAirGapVaultEvidenceReport,
+    DEFAULT_DISK_REPLACE_PLAN,
+    DEFAULT_NAS_MIGRATION_JOBS,
+    isProtectedBootDevice,
+    estimateResilverHours,
+    generateDiskReplaceAndMigrationScript,
+    buildDiskMigrationEvidenceReport,
+    DEFAULT_PERF_PROFILE,
+    DEFAULT_PERF_PROBES,
+    evaluatePerfBottlenecks,
+    generatePerfTuningScript,
+    buildLivePerfEvidenceReport,
+    DEFAULT_MEDIA_OCR_RULES,
+    isAllowedMediaWatchPath,
+    evaluateMediaPipelineSummary,
+    generateMediaOcrTimerScript,
+    buildLocalMediaOcrEvidenceReport,
+    wrap,
+  } = harness;
+
+  // 1. Release metadata, 16:9 hero flag, 38x15 pure 7-bit ASCII Steinschmätzer & registries
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.24.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Kalcario');
+  const rel = ARCTIS_RELEASE_HISTORY_ASC.find((r) => r.version === '3.22.0');
+  assert.ok(rel, 'Missing historical release 3.22.0');
+  assert.equal(rel.version, '3.22.0');
+  assert.equal(rel.codename, 'Polusa Enanto');
+  assert.equal(rel.animalNameDe, 'Steinschmätzer');
+  assert.equal(rel.isWidescreenHero, true);
+  assert.equal(GRAYSCALE_CURRENT_ANIMAL_LINES.length, 15);
+  assert.ok(GRAYSCALE_CURRENT_ANIMAL_LINES.every((l) => l.length === 38 && /^[\x20-\x7E]+$/.test(l)));
+
+  for (const id of [
+    'mod-security-hardening-v3220',
+    'mod-airgap-vault-v3220',
+    'mod-disk-migration-v3220',
+    'mod-live-perf-v3220',
+    'mod-local-media-ocr-v3220',
+  ]) {
+    assert.ok(COMMAND_CATALOG.some((c) => c.id === id), `Missing command ${id}`);
+  }
+  for (const id of [
+    'fav-security-hardening',
+    'fav-airgap-vault',
+    'fav-disk-migration',
+    'fav-live-perf',
+    'fav-local-media-ocr',
+  ]) {
+    assert.ok(DASHBOARD_FAVORITE_CATALOG.some((f) => f.id === id), `Missing favorite ${id}`);
+  }
+  const opsRing = CIRCLE_DOCK_SUBRINGS.find((r) => r.id === 'stack-ops');
+  for (const id of [
+    'ops-security-hardening',
+    'ops-airgap-vault',
+    'ops-disk-migration',
+    'ops-live-perf',
+    'ops-local-media-ocr',
+  ]) {
+    assert.ok(opsRing?.items.some((i) => i.id === id), `Missing Circle Dock item ${id}`);
+  }
+
+  // 2. Curated v3.22.0 i18n checks
+  assert.equal(
+    translateUiString('Proaktiver Sicherheits-Härtungs- & Intrusion-Wächter', 'en'),
+    'Proactive Security Hardening & Intrusion Guard'
+  );
+  assert.equal(
+    translateUiString('Offsite 3-2-1-Backup- & Air-Gap-USB-Tresor-Planer', 'fr'),
+    'Planificateur sauvegarde 3-2-1 et coffre USB Air-Gap'
+  );
+  assert.equal(
+    translateUiString('Geführter Festplattentausch- & NAS-Migrations-Assistent', 'it'),
+    'Procedura guidata sostituzione dischi e migrazione NAS'
+  );
+  assert.equal(
+    translateUiString('Live-Performance- & Netzwerk-Engpass-Detektor', 'en'),
+    'Live Performance & Network Bottleneck Detector'
+  );
+  assert.equal(
+    translateUiString('Lokale Foto-, Medien- & OCR-Eingangs-Pipeline', 'fr'),
+    'Pipeline locale photo, médias et OCR'
+  );
+
+  // 3. Security Hardening & Intrusion Guard Engine + SHA-256 Report + Modal SSR
+  assert.equal(isSafeBanIpv4('198.51.100.77').ok, true);
+  assert.equal(isSafeBanIpv4('127.0.0.1').code, 'LOOPBACK_BAN_BLOCKED');
+  const secScore = evaluateSecurityHardeningScore(DEFAULT_HARDENING_CONTROLS, DEFAULT_OPEN_PORTS, DEFAULT_INTRUSION_BANS);
+  assert.ok(secScore.score >= 85);
+  assert.match(generateHardeningScript(DEFAULT_HARDENING_CONTROLS, DEFAULT_INTRUSION_BANS), /fail2ban-client/);
+  const secReport = buildSecurityHardeningEvidenceReport(
+    INITIAL_NAS_STATE.hostname,
+    DEFAULT_HARDENING_CONTROLS,
+    DEFAULT_OPEN_PORTS,
+    DEFAULT_INTRUSION_BANS
+  );
+  assert.match(secReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+  assert.match(secReport.sha256, /^[a-f0-9]{64}$/);
+  const secHtml = wrap(
+    React.createElement(SecurityHardeningGuardModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(secHtml, /Proaktiver Sicherheits-Härtungs- &amp; Intrusion-Wächter/);
+
+  // 4. Offsite 3-2-1 Backup & Air-Gap USB Vault Engine + SHA-256 Report + Modal SSR
+  assert.equal(isAllowedVaultMountPath('/mnt/usb-vault/tresor-a'), true);
+  assert.equal(isAllowedVaultMountPath('/etc/shadow'), false);
+  const ruleEval = evaluateRule32110(DEFAULT_AIRGAP_VAULTS, DEFAULT_AIRGAP_VERIFICATIONS);
+  assert.equal(ruleEval.compliant, true);
+  assert.match(generateAirGapRotationScript(DEFAULT_AIRGAP_VAULTS[0]), /cryptsetup/);
+  const agReport = buildAirGapVaultEvidenceReport(
+    INITIAL_NAS_STATE.hostname,
+    DEFAULT_AIRGAP_VAULTS,
+    DEFAULT_AIRGAP_VERIFICATIONS
+  );
+  assert.match(agReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+  assert.match(agReport.sha256, /^[a-f0-9]{64}$/);
+  const agHtml = wrap(
+    React.createElement(AirGapBackupVaultModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(agHtml, /Offsite 3-2-1-Backup- &amp; Air-Gap-USB-Tresor-Planer/);
+
+  // 5. Guided Disk Replacement & NAS Migration Engine + SHA-256 Report + Modal SSR
+  assert.equal(isProtectedBootDevice('/dev/nvme0n1p1'), true);
+  assert.equal(isProtectedBootDevice('/dev/sdb'), false);
+  assert.ok(estimateResilverHours(4) > 0);
+  assert.match(
+    generateDiskReplaceAndMigrationScript(DEFAULT_DISK_REPLACE_PLAN, DEFAULT_NAS_MIGRATION_JOBS[0]),
+    /zpool replace/
+  );
+  const migReport = buildDiskMigrationEvidenceReport(
+    INITIAL_NAS_STATE.hostname,
+    DEFAULT_DISK_REPLACE_PLAN,
+    DEFAULT_NAS_MIGRATION_JOBS
+  );
+  assert.match(migReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+  assert.match(migReport.sha256, /^[a-f0-9]{64}$/);
+  const migHtml = wrap(
+    React.createElement(DiskMigrationWizardModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(migHtml, /Geführter Festplattentausch- &amp; NAS-Migrations-Assistent/);
+
+  // 6. Live Performance & Network Bottleneck Engine + SHA-256 Report + Modal SSR
+  const perfEval = evaluatePerfBottlenecks(DEFAULT_PERF_PROFILE, DEFAULT_PERF_PROBES);
+  assert.ok(perfEval.healthScore >= 85);
+  assert.match(generatePerfTuningScript(DEFAULT_PERF_PROFILE), /zfs_prefetch_disable/);
+  const perfReport = buildLivePerfEvidenceReport(
+    INITIAL_NAS_STATE.hostname,
+    DEFAULT_PERF_PROFILE,
+    DEFAULT_PERF_PROBES
+  );
+  assert.match(perfReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+  assert.match(perfReport.sha256, /^[a-f0-9]{64}$/);
+  const perfHtml = wrap(
+    React.createElement(LivePerfBottleneckModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(perfHtml, /Live-Performance- &amp; Netzwerk-Engpass-Detektor/);
+
+  // 7. Local Photo, Media & OCR Ingest Pipeline Engine + SHA-256 Report + Modal SSR
+  assert.equal(isAllowedMediaWatchPath('/tank/documents/inbox'), true);
+  assert.equal(isAllowedMediaWatchPath('/tank/../etc/passwd'), false);
+  const ocrSum = evaluateMediaPipelineSummary(DEFAULT_MEDIA_OCR_RULES);
+  assert.ok(ocrSum.enabledRules >= 3 && ocrSum.totalSavedGb > 0);
+  assert.match(generateMediaOcrTimerScript(DEFAULT_MEDIA_OCR_RULES), /ocrmypdf/);
+  const ocrReport = buildLocalMediaOcrEvidenceReport(INITIAL_NAS_STATE.hostname, DEFAULT_MEDIA_OCR_RULES);
+  assert.match(ocrReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+  assert.match(ocrReport.sha256, /^[a-f0-9]{64}$/);
+  const ocrHtml = wrap(
+    React.createElement(LocalMediaOcrPipelineModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(ocrHtml, /Lokale Foto-, Medien- &amp; OCR-Eingangs-Pipeline/);
+
+  // 8. Verify Direct Embedding inside DailyFocusDeckPanel & LiveTopologyStudioModal + Lazy-Loading in Layout.tsx
+  const focusHtml = wrap(
+    React.createElement(DailyFocusDeckPanel, {
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+      showAllExpertWidgets: false,
+      onToggleShowAllExpertWidgets: () => {},
+      onNavigate: () => {},
+    }),
+    'daily'
+  );
+  assert.match(focusHtml, /Sicherheits-Härtung/);
+  assert.match(focusHtml, /3-2-1 Air-Gap-Tresor/);
+  assert.match(focusHtml, /Disk-Tausch &amp; Migration/);
+  assert.match(focusHtml, /Performance-Engpass/);
+  assert.match(focusHtml, /Foto- &amp; OCR-Pipeline/);
+
+  const topoEmbedHtml = wrap(
+    React.createElement(LiveTopologyStudioModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+      onNavigate: () => {},
+    })
+  );
+  assert.match(topoEmbedHtml, /Sicherheits-Härtung/);
+  assert.match(topoEmbedHtml, /3-2-1 Air-Gap-Tresor/);
+  assert.match(topoEmbedHtml, /Disk-Tausch &amp; Migration/);
+  assert.match(topoEmbedHtml, /Performance-Engpass/);
+  assert.match(topoEmbedHtml, /Foto- &amp; OCR-Pipeline/);
+
+  const layoutSrc = fs.readFileSync(path.join(ROOT, 'src/components/Layout.tsx'), 'utf8');
+  assert.match(layoutSrc, /SecurityHardeningGuardModal/);
+  assert.match(layoutSrc, /AirGapBackupVaultModal/);
+  assert.match(layoutSrc, /DiskMigrationWizardModal/);
+  assert.match(layoutSrc, /LivePerfBottleneckModal/);
+  assert.match(layoutSrc, /LocalMediaOcrPipelineModal/);
+});
+
+test('UI-57. Desktop 4-Zone UI Separation: Top-Right Circle Dock, Collapsible Status Sidebar Below, 2x2 Draggable Widgets & Unified Glass Vertical Icon Rail', () => {
+  const {
+    React,
+    INITIAL_NAS_STATE,
+    createDefaultCircleDockState,
+    createDefaultDesktopWidgetsState,
+    DesktopCircleDock,
+    DesktopGlassWidgets,
+    DesktopIconRail,
+    DEFAULT_DESKTOP_ICON_RAIL_POS,
+    wrap,
+  } = harness;
+
+  // 1. Circle Dock defaults cleanly to top-right (86%, 28%) with top-right dock button
+  const defaultDock = createDefaultCircleDockState(true);
+  assert.equal(defaultDock.xPct, 86);
+  assert.equal(defaultDock.yPct, 28);
+  const dockHtml = wrap(
+    React.createElement(DesktopCircleDock, {
+      dockState: defaultDock,
+      nasState: INITIAL_NAS_STATE,
+      onChangeState: () => {},
+      onLaunchItem: () => {},
+    })
+  );
+  assert.match(dockHtml, /Circle Dock oben rechts andocken/);
+  assert.match(dockHtml, /clamp\(192px, 86%/);
+
+  // 2. Desktop Widgets default to a clean non-overlapping 2x2 grid
+  const defaultWidgets = createDefaultDesktopWidgetsState();
+  assert.equal(defaultWidgets.widgets.length, 4);
+  const coords = new Set(defaultWidgets.widgets.map((w) => `${w.xPct},${w.yPct}`));
+  assert.equal(coords.size, 4, 'All 4 default widgets must occupy distinct 2x2 grid positions');
+  const widgetsHtml = wrap(
+    React.createElement(DesktopGlassWidgets, {
+      nasState: INITIAL_NAS_STATE,
+      widgetsState: defaultWidgets,
+      onChangeState: () => {},
+      onNavigateSection: () => {},
+      onTriggerEvent: () => {},
+      reserveLeftIconRail: true,
+      reserveRightSidebar: true,
+    })
+  );
+  assert.match(widgetsHtml, /data-testid="desktop-widgets-zone"/);
+  assert.match(widgetsHtml, /sm:left-\[240px\]/);
+
+  // 3. Compact Vertical Frosted-Glass Desktop Icon Rail (icon left, label right, Circle Dock glass style)
+  const DummyIcon = () => React.createElement('svg', null);
+  const railHtml = wrap(
+    React.createElement(DesktopIconRail, {
+      apps: [
+        { id: 'dashboard', shortLabel: 'Ressourcen', label: 'Ressourcen-Monitor', icon: DummyIcon },
+        { id: 'storage', shortLabel: 'Speicher-Manager', label: 'Speicher-Manager', icon: DummyIcon },
+        { id: 'security', shortLabel: 'Abwehr & 2FA', label: 'Abwehr & 2FA', icon: DummyIcon },
+      ],
+      glassPreset: 'frost',
+      position: DEFAULT_DESKTOP_ICON_RAIL_POS,
+      onChangePosition: () => {},
+      onLaunchApp: () => {},
+    })
+  );
+  assert.match(railHtml, /data-testid="desktop-icons-zone"/);
+  assert.match(railHtml, /data-desktop-icon-style="circle-dock-glass"/);
+  assert.match(railHtml, /Desktop-Apps/);
+  assert.match(railHtml, /Ressourcen/);
+  assert.match(railHtml, /Speicher-Manager/);
+  assert.match(railHtml, /Abwehr &amp; 2FA/);
+
+  // 4. Layout docks collapsible System Status sidebar below top-right Circle Dock
+  const layoutSrc = fs.readFileSync(path.join(ROOT, 'src/components/Layout.tsx'), 'utf8');
+  assert.match(layoutSrc, /data-testid="desktop-status-sidebar"/);
+  assert.match(layoutSrc, /top-\[428px\]/);
+  assert.match(layoutSrc, /Systemstatus-Leiste einklappen/);
+  assert.match(layoutSrc, /<DesktopIconRail/);
+});
+
+test('UI-58. v3.23.0 Arktika Pluvio: ZFS-TPM2 Key-Escrow, Client Backup Hub, LAN DNS/Adblock, Local Registry/Cache, KVM Cloud-Init Lab, 38x15 ASCII Goldregenpfeifer & Focus/Topology/Dock Embedding', () => {
+  const {
+    React,
+    INITIAL_NAS_STATE,
+    COMMAND_CATALOG,
+    DASHBOARD_FAVORITE_CATALOG,
+    CIRCLE_DOCK_SUBRINGS,
+    ARCTIS_CURRENT_VERSION,
+    ARCTIS_CURRENT_CODENAME,
+    ARCTIS_RELEASE_HISTORY_ASC,
+    GRAYSCALE_CURRENT_ANIMAL_LINES,
+    translateUiString,
+    DailyFocusDeckPanel,
+    LiveTopologyStudioModal,
+    ZfsTpmKeyEscrowModal,
+    ClientBackupHubModal,
+    LanDnsAdblockModal,
+    LocalRegistryMirrorModal,
+    KvmCloudInitSandboxModal,
+    DEFAULT_ZFS_TPM_DATASETS,
+    isSafeZfsDatasetPath,
+    isValidTpmPcrBank,
+    evaluateZfsEscrowReadiness,
+    generateZfsTpmClevisScript,
+    buildZfsTpmEscrowEvidenceReport,
+    DEFAULT_CLIENT_BACKUP_TARGETS,
+    isAllowedClientRepoPath,
+    evaluateClientBackupSummary,
+    generateClientBackupSetupSnippet,
+    buildClientBackupHubEvidenceReport,
+    DEFAULT_LAN_DNS_BLOCKLISTS,
+    DEFAULT_LAN_DNS_RECORDS,
+    DEFAULT_LAN_DHCP_LEASES,
+    isValidLocalLanHostname,
+    isPrivateRfc1918Ipv4,
+    generateUnboundSplitHorizonConfig,
+    buildLanDnsAdblockEvidenceReport,
+    DEFAULT_LOCAL_MIRROR_SERVICES,
+    isSafeExternalUpstreamUrl,
+    evaluateMirrorCacheSummary,
+    generatePacmanLanMirrorlistSnippet,
+    buildLocalRegistryMirrorEvidenceReport,
+    DEFAULT_KVM_SANDBOXES,
+    isValidSandboxSpec,
+    isIsolatedSandboxId,
+    generateSandboxCloudInitYaml,
+    buildKvmSandboxEvidenceReport,
+    wrap,
+  } = harness;
+
+  // 1. Release metadata, 16:9 hero flag, 38x15 pure 7-bit ASCII Goldregenpfeifer & registries
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.24.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Kalcario');
+  const rel = ARCTIS_RELEASE_HISTORY_ASC.find((r) => r.version === '3.23.0');
+  assert.ok(rel, 'Missing historical release 3.23.0');
+  assert.equal(rel.version, '3.23.0');
+  assert.equal(rel.codename, 'Arktika Pluvio');
+  assert.equal(rel.animalNameDe, 'Goldregenpfeifer');
+  assert.equal(rel.isWidescreenHero, true);
+  assert.equal(GRAYSCALE_CURRENT_ANIMAL_LINES.length, 15);
+  assert.ok(GRAYSCALE_CURRENT_ANIMAL_LINES.every((l) => l.length === 38 && /^[\x20-\x7E]+$/.test(l)));
+
+  for (const id of [
+    'mod-zfs-tpm-keyescrow-v3230',
+    'mod-client-backup-hub-v3230',
+    'mod-lan-dns-adblock-v3230',
+    'mod-local-registry-mirror-v3230',
+    'mod-kvm-cloudinit-sandbox-v3230',
+  ]) {
+    assert.ok(COMMAND_CATALOG.some((c) => c.id === id), `Missing command ${id}`);
+  }
+  for (const id of [
+    'fav-zfs-tpm-keyescrow',
+    'fav-client-backup-hub',
+    'fav-lan-dns-adblock',
+    'fav-local-registry-mirror',
+    'fav-kvm-cloudinit-sandbox',
+  ]) {
+    assert.ok(DASHBOARD_FAVORITE_CATALOG.some((f) => f.id === id), `Missing favorite ${id}`);
+  }
+  const opsRing = CIRCLE_DOCK_SUBRINGS.find((r) => r.id === 'stack-ops');
+  for (const id of [
+    'ops-zfs-tpm-keyescrow',
+    'ops-client-backup-hub',
+    'ops-lan-dns-adblock',
+    'ops-local-registry-mirror',
+    'ops-kvm-cloudinit-sandbox',
+  ]) {
+    assert.ok(opsRing?.items.some((i) => i.id === id), `Missing Circle Dock item ${id}`);
+  }
+
+  // 2. Curated v3.23.0 i18n checks
+  assert.equal(
+    translateUiString('ZFS-Verschlüsselung, TPM2-Autounlock & Key-Escrow-Studio', 'en'),
+    'ZFS Encryption, TPM2 Autounlock & Key-Escrow Studio'
+  );
+  assert.equal(
+    translateUiString('Time-Machine-, Borg- & Restic-Client-Backup-Zentrale', 'fr'),
+    'Centrale de sauvegarde client Time Machine, Borg et Restic'
+  );
+  assert.equal(
+    translateUiString('Heimnetz-DNS, Ad-Blocker & Split-Horizon-DHCP-Studio', 'it'),
+    'Studio DNS locale, Ad-Blocker e DHCP Split-Horizon'
+  );
+  assert.equal(
+    translateUiString('Lokale Container-Registry, Pacman-LAN-Cache & Git-Spiegel', 'en'),
+    'Local Container Registry, Pacman LAN Cache & Git Mirror'
+  );
+  assert.equal(
+    translateUiString('KVM-Cloud-Init-Vorlagen, Test-Klone & Labor-Sandboxes', 'fr'),
+    'Modèles KVM Cloud-Init, clones de test et bacs à sable'
+  );
+
+  // 3. ZFS-TPM2 & Key-Escrow Engine + SHA-256 Report + Modal SSR
+  assert.equal(isSafeZfsDatasetPath('tank/vault-encrypted'), true);
+  assert.equal(isSafeZfsDatasetPath('../etc/passwd'), false);
+  assert.equal(isValidTpmPcrBank([0, 2, 7]), true);
+  assert.equal(isValidTpmPcrBank([0, 99]), false);
+  const zfsReady = evaluateZfsEscrowReadiness(DEFAULT_ZFS_TPM_DATASETS);
+  assert.ok(zfsReady.scorePct >= 70);
+  assert.match(generateZfsTpmClevisScript(DEFAULT_ZFS_TPM_DATASETS), /clevis|tpm2/);
+  const zfsReport = buildZfsTpmEscrowEvidenceReport(INITIAL_NAS_STATE.hostname, DEFAULT_ZFS_TPM_DATASETS);
+  assert.match(zfsReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+  assert.match(zfsReport.sha256, /^[a-f0-9]{64}$/);
+  const zfsHtml = wrap(
+    React.createElement(ZfsTpmKeyEscrowModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(zfsHtml, /ZFS-Verschlüsselung, TPM2-Autounlock &amp; Key-Escrow-Studio/);
+
+  // 4. Time-Machine, Borg & Restic Client Backup Hub Engine + SHA-256 Report + Modal SSR
+  assert.equal(isAllowedClientRepoPath('/tank/backups/borg/workstation'), true);
+  assert.equal(isAllowedClientRepoPath('/etc/shadow'), false);
+  const bkpSum = evaluateClientBackupSummary(DEFAULT_CLIENT_BACKUP_TARGETS);
+  assert.ok(bkpSum.totalQuotaGb > 0);
+  assert.match(generateClientBackupSetupSnippet(DEFAULT_CLIENT_BACKUP_TARGETS[1], INITIAL_NAS_STATE.hostname), /borg/);
+  const bkpReport = buildClientBackupHubEvidenceReport(INITIAL_NAS_STATE.hostname, DEFAULT_CLIENT_BACKUP_TARGETS);
+  assert.match(bkpReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+  assert.match(bkpReport.sha256, /^[a-f0-9]{64}$/);
+  const bkpHtml = wrap(
+    React.createElement(ClientBackupHubModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(bkpHtml, /Time-Machine-, Borg- &amp; Restic-Client-Backup-Zentrale/);
+
+  // 5. LAN DNS, Ad-Blocker & Split-Horizon DHCP Engine + SHA-256 Report + Modal SSR
+  assert.equal(isValidLocalLanHostname('nas.corp.local'), true);
+  assert.equal(isValidLocalLanHostname('example.com'), false);
+  assert.equal(isPrivateRfc1918Ipv4('192.168.10.20'), true);
+  assert.equal(isPrivateRfc1918Ipv4('8.8.8.8'), false);
+  assert.match(
+    generateUnboundSplitHorizonConfig(DEFAULT_LAN_DNS_RECORDS, '1.1.1.1@853'),
+    /local-data:/
+  );
+  const dnsReport = buildLanDnsAdblockEvidenceReport(
+    INITIAL_NAS_STATE.hostname,
+    DEFAULT_LAN_DNS_RECORDS,
+    DEFAULT_LAN_DHCP_LEASES,
+    DEFAULT_LAN_DNS_BLOCKLISTS
+  );
+  assert.match(dnsReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+  assert.match(dnsReport.sha256, /^[a-f0-9]{64}$/);
+  const dnsHtml = wrap(
+    React.createElement(LanDnsAdblockModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(dnsHtml, /Heimnetz-DNS, Ad-Blocker &amp; Split-Horizon-DHCP-Studio/);
+
+  // 6. Local Container Registry, Pacman LAN-Cache & Git Mirror Engine + SHA-256 Report + Modal SSR
+  assert.equal(isSafeExternalUpstreamUrl('https://ghcr.io'), true);
+  assert.equal(isSafeExternalUpstreamUrl('http://169.254.169.254/latest/meta-data'), false);
+  const mirSum = evaluateMirrorCacheSummary(DEFAULT_LOCAL_MIRROR_SERVICES);
+  assert.ok(mirSum.avgHitRatioPct >= 80);
+  assert.match(generatePacmanLanMirrorlistSnippet(DEFAULT_LOCAL_MIRROR_SERVICES), /Server =/);
+  const mirReport = buildLocalRegistryMirrorEvidenceReport(INITIAL_NAS_STATE.hostname, DEFAULT_LOCAL_MIRROR_SERVICES);
+  assert.match(mirReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+  assert.match(mirReport.sha256, /^[a-f0-9]{64}$/);
+  const mirHtml = wrap(
+    React.createElement(LocalRegistryMirrorModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(mirHtml, /Lokale Container-Registry, Pacman-LAN-Cache &amp; Git-Spiegel/);
+
+  // 7. KVM Cloud-Init Templates & Lab Sandboxes Engine + SHA-256 Report + Modal SSR
+  assert.equal(isValidSandboxSpec(4, 4096, 90), true);
+  assert.equal(isValidSandboxSpec(64, 131072, 90), false);
+  assert.equal(isIsolatedSandboxId('sbx-arch-lab-01'), true);
+  assert.equal(isIsolatedSandboxId('vm-prod-db'), false);
+  assert.match(generateSandboxCloudInitYaml('arch-lab', 'arch-minimal', 90), /#cloud-config/);
+  const sbxReport = buildKvmSandboxEvidenceReport(INITIAL_NAS_STATE.hostname, DEFAULT_KVM_SANDBOXES);
+  assert.match(sbxReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+  assert.match(sbxReport.sha256, /^[a-f0-9]{64}$/);
+  const sbxHtml = wrap(
+    React.createElement(KvmCloudInitSandboxModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(sbxHtml, /KVM-Cloud-Init-Vorlagen, Test-Klone &amp; Labor-Sandboxes/);
+
+  // 8. Verify Direct Embedding inside DailyFocusDeckPanel & LiveTopologyStudioModal + Lazy-Loading in Layout.tsx
+  const focusHtml = wrap(
+    React.createElement(DailyFocusDeckPanel, {
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+      showAllExpertWidgets: false,
+      onToggleShowAllExpertWidgets: () => {},
+      onNavigate: () => {},
+    }),
+    'daily'
+  );
+  assert.match(focusHtml, /ZFS-TPM2 &amp; Key-Escrow/);
+  assert.match(focusHtml, /Client-Backup-Hub/);
+  assert.match(focusHtml, /Heimnetz-DNS &amp; Adblock/);
+  assert.match(focusHtml, /OCI-Registry &amp; Cache/);
+  assert.match(focusHtml, /KVM-Cloud-Init-Labor/);
+
+  const topoEmbedHtml = wrap(
+    React.createElement(LiveTopologyStudioModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+      onNavigate: () => {},
+    })
+  );
+  assert.match(topoEmbedHtml, /ZFS-TPM2 &amp; Key-Escrow/);
+  assert.match(topoEmbedHtml, /Client-Backup-Hub/);
+  assert.match(topoEmbedHtml, /Heimnetz-DNS &amp; Adblock/);
+  assert.match(topoEmbedHtml, /OCI-Registry &amp; Cache/);
+  assert.match(topoEmbedHtml, /KVM-Cloud-Init-Labor/);
+
+  const layoutSrc = fs.readFileSync(path.join(ROOT, 'src/components/Layout.tsx'), 'utf8');
+  assert.match(layoutSrc, /ZfsTpmKeyEscrowModal/);
+  assert.match(layoutSrc, /ClientBackupHubModal/);
+  assert.match(layoutSrc, /LanDnsAdblockModal/);
+  assert.match(layoutSrc, /LocalRegistryMirrorModal/);
+  assert.match(layoutSrc, /KvmCloudInitSandboxModal/);
+});
+
+test('UI-59: Unified Glass Theme System (Frost/Crystal/Obsidian), Monochrome Medallions, Arch Blue Accent & Top-Bar Density Toggle (Circle Dock untouched)', () => {
+  const {
+    React,
+    wrap,
+    INITIAL_NAS_STATE,
+    ARCTIS_GLASS_TOKENS,
+    getArctisGlassTokens,
+    getUnifiedChromeIconBadgeClass,
+    DesktopIconRail,
+    DesktopGlassWidgets,
+    DualViewStudioBanner,
+    DailyFocusDeckPanel,
+  } = harness;
+
+  // 1. Central theme token contract across all 3 glass presets
+  for (const preset of ['frost', 'crystal', 'obsidian']) {
+    const tokens = getArctisGlassTokens(preset);
+    assert.ok(tokens && ARCTIS_GLASS_TOKENS[preset]);
+    assert.ok(tokens.bar.length > 10);
+    assert.ok(tokens.panel.length > 10);
+    assert.ok(tokens.popover.length > 10);
+    assert.ok(tokens.windowShell.length > 10);
+    assert.ok(tokens.iconMedallion.includes('border'));
+    assert.match(tokens.iconMedallion, /#4CC2FF/);
+    assert.match(tokens.primaryBtn, /#0067C0/);
+    assert.match(tokens.barBtnActiveSolid, /#0067C0/);
+
+    const inactiveMedallion = getUnifiedChromeIconBadgeClass(preset, false);
+    const activeMedallion = getUnifiedChromeIconBadgeClass(preset, true);
+    assert.ok(inactiveMedallion.includes('border'));
+    assert.match(inactiveMedallion, /#0067C0/);
+    assert.match(activeMedallion, /#0067C0/);
+  }
+
+  // 2. DesktopIconRail & DesktopGlassWidgets render cleanly with unified glass tokens for all 3 presets
+  const { createDefaultDesktopWidgetsState, DEFAULT_DESKTOP_ICON_RAIL_POS } = harness;
+  const DummyIcon = () => React.createElement('svg', null);
+  for (const preset of ['frost', 'crystal', 'obsidian']) {
+    const railHtml = wrap(
+      React.createElement(DesktopIconRail, {
+        apps: [
+          {
+            id: 'dashboard',
+            shortLabel: 'Ressourcen',
+            label: 'Ressourcen-Monitor',
+            icon: DummyIcon,
+          },
+          {
+            id: 'storage-pools',
+            shortLabel: 'Speicher',
+            label: 'Speicher-Manager',
+            icon: DummyIcon,
+          },
+        ],
+        glassPreset: preset,
+        position: DEFAULT_DESKTOP_ICON_RAIL_POS,
+        onChangePosition: () => {},
+        onLaunchApp: () => {},
+      })
+    );
+    assert.match(railHtml, /Ressourcen/);
+    assert.match(railHtml, /rounded-full/);
+
+    const widgetsHtml = wrap(
+      React.createElement(DesktopGlassWidgets, {
+        nasState: INITIAL_NAS_STATE,
+        widgetsState: { ...createDefaultDesktopWidgetsState(), glassPreset: preset },
+        onChangeState: () => {},
+        onNavigateSection: () => {},
+        onTriggerEvent: () => {},
+      })
+    );
+    assert.match(widgetsHtml, /Speicher &amp; Pools/);
+    assert.match(widgetsHtml, /#0067C0/);
+  }
+
+  // 3. DualViewStudioBanner & DailyFocusDeckPanel use unified surface card + Arch Blue accent
+  const bannerHtml = wrap(
+    React.createElement(DualViewStudioBanner, {
+      title: 'Speicher-Cockpit',
+      subtitle: 'Unified Glass Test',
+      mode: 'guided',
+      onModeChange: () => {},
+      kpis: [{ label: 'Pools', value: '4 aktiv', tone: 'ok' }],
+      templates: [],
+      expertChecks: [],
+    })
+  );
+  assert.match(bannerHtml, /arctis-surface-card/);
+  assert.match(bannerHtml, /#0067C0/);
+
+  const focusHtml = wrap(
+    React.createElement(DailyFocusDeckPanel, {
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+      showAllExpertWidgets: false,
+      onToggleShowAllExpertWidgets: () => {},
+      onNavigate: () => {},
+    }),
+    'daily'
+  );
+  assert.match(focusHtml, /arctis-surface-card/);
+
+  // 4. Global CSS glass preset tokens, surface utilities, compact density & Circle Dock exclusion
+  const indexCss = fs.readFileSync(path.join(ROOT, 'src/index.css'), 'utf8');
+  assert.match(indexCss, /:root\[data-arctis-glass="crystal"\]/);
+  assert.match(indexCss, /:root\[data-arctis-glass="obsidian"\]/);
+  assert.match(indexCss, /\.dark\[data-arctis-glass="frost"\]/);
+  assert.match(indexCss, /\.dark\[data-arctis-glass="crystal"\]/);
+  assert.match(indexCss, /\.dark\[data-arctis-glass="obsidian"\]/);
+  assert.match(indexCss, /\.arctis-surface-card/);
+  assert.match(indexCss, /\.arctis-surface-modal/);
+  assert.match(indexCss, /html\.arctis-compact/);
+  assert.match(indexCss, /ArctisOS Desktop Circle Dock 2\.0 Live-HUD/);
+
+  // 5. Layout.tsx wires preset + density sync, top-bar density toggle, monochrome medallions & keeps DesktopCircleDock
+  const layoutSrc = fs.readFileSync(path.join(ROOT, 'src/components/Layout.tsx'), 'utf8');
+  assert.match(layoutSrc, /applyArctisGlassPresetToDocument/);
+  assert.match(layoutSrc, /applyArctisDensityToDocument/);
+  assert.match(layoutSrc, /data-arctis-app-shell/);
+  assert.match(layoutSrc, /data-arctis-glass=/);
+  assert.match(layoutSrc, /data-arctis-density=/);
+  assert.match(layoutSrc, /data-testid="topbar-density-toggle"/);
+  assert.match(layoutSrc, /getUnifiedChromeIconBadgeClass/);
+  assert.match(layoutSrc, /<DesktopCircleDock/);
+
+  // 6. Global drawers carry data-arctis-drawer attribute
+  const jobDrawerSrc = fs.readFileSync(path.join(ROOT, 'src/components/GlobalJobDrawer.tsx'), 'utf8');
+  const consoleDrawerSrc = fs.readFileSync(path.join(ROOT, 'src/components/GlobalLiveConsoleDrawer.tsx'), 'utf8');
+  assert.match(jobDrawerSrc, /data-arctis-drawer/);
+  assert.match(consoleDrawerSrc, /data-arctis-drawer/);
+});
+
+test('UI-60. v3.24.0 Glacia Kalcario: Bare-Metal-PXE/Burn-In, NVR/Frigate, Smart-Home Gateway, Edge AI Console, Window Tiling/Workspaces/Shortcut-HUD & 38x15 ASCII Spornammer', () => {
+  const {
+    React,
+    wrap,
+    INITIAL_NAS_STATE,
+    COMMAND_CATALOG,
+    CIRCLE_DOCK_SUBRINGS,
+    ARCTIS_CURRENT_VERSION,
+    ARCTIS_CURRENT_CODENAME,
+    ARCTIS_RELEASE_HISTORY_ASC,
+    GRAYSCALE_CURRENT_ANIMAL_LINES,
+    translateUiString,
+    DailyFocusDeckPanel,
+    LiveTopologyStudioModal,
+    PxeBaremetalBurninModal,
+    NvrFrigateStudioModal,
+    SmarthomeGatewayModal,
+    EdgeAiConsoleModal,
+    DesktopShortcutHudModal,
+    DEFAULT_PXE_IMAGES,
+    DEFAULT_PXE_CLIENTS,
+    DEFAULT_SECURE_BOOT_STATE,
+    DEFAULT_BURNIN_JOBS,
+    isValidPxeMacAddress,
+    isValidPrivateLanBootIp,
+    isAllowedTftpBootPath,
+    isProtectedBurnInDevice,
+    evaluateBaremetalReadiness,
+    generateIpxeBootMenu,
+    generateDnsmasqPxeConfig,
+    generateSecureBootAndBurnInScript,
+    buildPxeBaremetalEvidenceReport,
+    DEFAULT_NVR_CAMERAS,
+    isAllowedLanRtspUrl,
+    isSafeNvrDatasetPath,
+    estimateNvrStorageFootprint,
+    generateFrigateYamlConfig,
+    buildNvrFrigateEvidenceReport,
+    DEFAULT_SMARTHOME_BROKER,
+    DEFAULT_SMARTHOME_DEVICES,
+    isAllowedSerialByIdPath,
+    isSafeMqttTopicPrefix,
+    evaluateSmarthomeHealth,
+    generateMosquittoAndZ2mConfig,
+    buildSmarthomeGatewayEvidenceReport,
+    DEFAULT_EDGE_AI_MODELS,
+    DEFAULT_WHISPER_OCR_JOBS,
+    isSafeOllamaModelTag,
+    isAllowedEdgeOcrPath,
+    evaluateEdgeAiBudget,
+    generateEdgeAiComposeAndSystemd,
+    buildEdgeAiEvidenceReport,
+    DESKTOP_SHORTCUT_CATALOG,
+    createDefaultWorkspaceTilingState,
+    getTilingGridClass,
+  } = harness;
+
+  // 1. Release metadata, 16:9 hero portrait, 38x15 pure 7-bit ASCII Spornammer & registries
+  assert.equal(ARCTIS_CURRENT_VERSION, '3.24.0');
+  assert.equal(ARCTIS_CURRENT_CODENAME, 'Glacia Kalcario');
+  const rel = ARCTIS_RELEASE_HISTORY_ASC[ARCTIS_RELEASE_HISTORY_ASC.length - 1];
+  assert.equal(rel.version, '3.24.0');
+  assert.equal(rel.codename, 'Glacia Kalcario');
+  assert.equal(rel.animalNameDe, 'Spornammer');
+  assert.equal(rel.isWidescreenHero, true);
+  assert.equal(GRAYSCALE_CURRENT_ANIMAL_LINES.length, 15);
+  assert.ok(GRAYSCALE_CURRENT_ANIMAL_LINES.every((l) => l.length === 38 && /^[\x20-\x7E]+$/.test(l)));
+
+  for (const id of [
+    'mod-pxe-baremetal-v3240',
+    'mod-nvr-frigate-v3240',
+    'mod-smarthome-gateway-v3240',
+    'mod-edge-ai-console-v3240',
+    'mod-desktop-tiling-hud-v3240',
+  ]) {
+    assert.ok(COMMAND_CATALOG.some((c) => c.id === id), `Missing v3.24.0 command ${id}`);
+  }
+  const opsRing = CIRCLE_DOCK_SUBRINGS.find((r) => r.id === 'stack-ops');
+  for (const id of [
+    'ops-pxe-baremetal',
+    'ops-nvr-frigate',
+    'ops-smarthome-gateway',
+    'ops-edge-ai-console',
+    'ops-shortcut-hud',
+  ]) {
+    assert.ok(opsRing?.items.some((i) => i.id === id), `Missing v3.24.0 Circle Dock item ${id}`);
+  }
+
+  // 2. Curated v3.24.0 i18n checks
+  assert.equal(
+    translateUiString('Bare-Metal-PXE-Netboot, UEFI-Secure-Boot & Hardware-Burn-In', 'en'),
+    'Bare-Metal PXE Netboot, UEFI Secure Boot & Hardware Burn-In'
+  );
+  assert.equal(
+    translateUiString('Lokales NVR-Kamera- & Frigate-Aufnahme-Studio', 'fr'),
+    'Studio NVR local et enregistrement Frigate'
+  );
+  assert.equal(
+    translateUiString('Smart-Home-, MQTT-, Zigbee- & Matter-Gateway-Zentrale', 'it'),
+    'Centrale Smart-Home MQTT, Zigbee e gateway Matter'
+  );
+  assert.equal(
+    translateUiString('Desktop-Fenster-Tiling, Arbeitsbereiche & Shortcut-HUD', 'en'),
+    'Desktop Window Tiling, Virtual Workspaces & Shortcut HUD'
+  );
+
+  // 3. Bare-Metal PXE, UEFI Secure Boot & Hardware Burn-In Engine + Modal SSR
+  assert.equal(isValidPxeMacAddress('52:54:00:aa:bb:cc'), true);
+  assert.equal(isValidPxeMacAddress('invalid'), false);
+  assert.equal(isValidPrivateLanBootIp('192.168.10.20'), true);
+  assert.equal(isValidPrivateLanBootIp('8.8.8.8'), false);
+  assert.equal(isAllowedTftpBootPath('/srv/tftp/arch/vmlinuz-linux'), true);
+  assert.equal(isAllowedTftpBootPath('/etc/shadow'), false);
+  assert.equal(isProtectedBurnInDevice('/dev/nvme0n1'), true);
+  assert.equal(isProtectedBurnInDevice('/dev/disk/by-id/ata-ST16000NM001G-STAGING'), false);
+  const bmReady = evaluateBaremetalReadiness(DEFAULT_PXE_IMAGES, DEFAULT_SECURE_BOOT_STATE, DEFAULT_BURNIN_JOBS);
+  assert.ok(bmReady.scorePct >= 70);
+  assert.match(generateIpxeBootMenu('192.168.10.20', DEFAULT_PXE_IMAGES), /#!ipxe/);
+  assert.match(generateDnsmasqPxeConfig('192.168.10.20', DEFAULT_PXE_CLIENTS), /dhcp-boot|pxe-service|enable-tftp/);
+  assert.match(generateSecureBootAndBurnInScript(DEFAULT_SECURE_BOOT_STATE, DEFAULT_BURNIN_JOBS), /sbctl/);
+  const pxeReport = buildPxeBaremetalEvidenceReport(
+    INITIAL_NAS_STATE.hostname,
+    DEFAULT_PXE_IMAGES,
+    DEFAULT_PXE_CLIENTS,
+    DEFAULT_SECURE_BOOT_STATE,
+    DEFAULT_BURNIN_JOBS
+  );
+  assert.match(pxeReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+  assert.match(pxeReport.sha256, /^[a-f0-9]{64}$/);
+  const pxeHtml = wrap(
+    React.createElement(PxeBaremetalBurninModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(pxeHtml, /Bare-Metal-PXE-Netboot/);
+
+  // 4. Local NVR & Frigate Studio Engine + Modal SSR
+  assert.equal(isAllowedLanRtspUrl('rtsp://192.168.10.81:554/stream1'), true);
+  assert.equal(isAllowedLanRtspUrl('rtsp://8.8.8.8:554/stream1'), false);
+  assert.equal(isSafeNvrDatasetPath('tank/nvr-recordings/front'), true);
+  assert.equal(isSafeNvrDatasetPath('../etc/passwd'), false);
+  const nvrFootprint = estimateNvrStorageFootprint(DEFAULT_NVR_CAMERAS);
+  assert.ok(nvrFootprint.estimatedTotalQuotaGb > 0);
+  assert.match(generateFrigateYamlConfig(DEFAULT_NVR_CAMERAS, 'intel-openvino'), /detectors:/);
+  const nvrReport = buildNvrFrigateEvidenceReport(INITIAL_NAS_STATE.hostname, DEFAULT_NVR_CAMERAS, 'intel-openvino');
+  assert.match(nvrReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+  assert.match(nvrReport.sha256, /^[a-f0-9]{64}$/);
+  const nvrHtml = wrap(
+    React.createElement(NvrFrigateStudioModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(nvrHtml, /Lokales NVR-Kamera- &amp; Frigate-Aufnahme-Studio/);
+
+  // 5. Smart-Home, MQTT, Zigbee & Matter Gateway Engine + Modal SSR
+  assert.equal(isAllowedSerialByIdPath('/dev/serial/by-id/usb-ITead_Sonoff-if00-port0'), true);
+  assert.equal(isAllowedSerialByIdPath('/etc/passwd'), false);
+  assert.equal(isSafeMqttTopicPrefix('zigbee2mqtt/technikraum/klima'), true);
+  assert.equal(isSafeMqttTopicPrefix('zigbee2mqtt/#'), false);
+  const shHealth = evaluateSmarthomeHealth(DEFAULT_SMARTHOME_BROKER, DEFAULT_SMARTHOME_DEVICES);
+  assert.equal(shHealth.localOnlyHardened, true);
+  assert.ok(shHealth.onlineDevices > 0);
+  assert.match(generateMosquittoAndZ2mConfig(DEFAULT_SMARTHOME_BROKER), /mosquitto|zigbee2mqtt/);
+  const shReport = buildSmarthomeGatewayEvidenceReport(
+    INITIAL_NAS_STATE.hostname,
+    DEFAULT_SMARTHOME_BROKER,
+    DEFAULT_SMARTHOME_DEVICES
+  );
+  assert.match(shReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+  assert.match(shReport.sha256, /^[a-f0-9]{64}$/);
+  const shHtml = wrap(
+    React.createElement(SmarthomeGatewayModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(shHtml, /Smart-Home-, MQTT-, Zigbee- &amp; Matter-Gateway-Zentrale/);
+
+  // 6. Local Edge AI Console Engine + Modal SSR
+  assert.equal(isSafeOllamaModelTag('llama3.2:8b-instruct-q4_K_M'), true);
+  assert.equal(isSafeOllamaModelTag('bad;rm -rf /'), false);
+  assert.equal(isAllowedEdgeOcrPath('/mnt/storage/documents/inbox'), true);
+  assert.equal(isAllowedEdgeOcrPath('/etc/shadow'), false);
+  const aiBudget = evaluateEdgeAiBudget(DEFAULT_EDGE_AI_MODELS, 16);
+  assert.ok(aiBudget.usedVramGb > 0);
+  assert.match(
+    generateEdgeAiComposeAndSystemd('intel-vulkan', DEFAULT_EDGE_AI_MODELS, '/mnt/storage/documents/inbox'),
+    /ollama/
+  );
+  const aiReport = buildEdgeAiEvidenceReport(
+    INITIAL_NAS_STATE.hostname,
+    'intel-vulkan',
+    16,
+    DEFAULT_EDGE_AI_MODELS,
+    DEFAULT_WHISPER_OCR_JOBS
+  );
+  assert.match(aiReport.text, /ArctisOS NAS v3\.24\.0 \(Glacia Kalcario\)/);
+  assert.match(aiReport.sha256, /^[a-f0-9]{64}$/);
+  const aiHtml = wrap(
+    React.createElement(EdgeAiConsoleModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+    })
+  );
+  assert.match(aiHtml, /Lokale Edge-KI-Konsole für Ollama, Whisper &amp; OCR-Suche/);
+
+  // 7. Desktop Window Tiling, Virtual Workspaces & Shortcut HUD + Modal SSR
+  const wsState = createDefaultWorkspaceTilingState();
+  assert.equal(wsState.workspaces.length, 4);
+  assert.ok(DESKTOP_SHORTCUT_CATALOG.length >= 10);
+  assert.equal(getTilingGridClass('split-65').primaryColClass, 'lg:w-[65%]');
+  assert.equal(getTilingGridClass('quad').isSplit, true);
+  const hudHtml = wrap(
+    React.createElement(DesktopShortcutHudModal, {
+      open: true,
+      onClose: () => {},
+      workspaceState: wsState,
+      onSelectWorkspace: () => {},
+      onSelectTilingPreset: () => {},
+      onRunShortcut: () => {},
+    })
+  );
+  assert.match(hudHtml, /Desktop-Fenster-Tiling, Arbeitsbereiche &amp; Shortcut-HUD/);
+
+  // 8. Focus Deck, Live Topology & Layout.tsx wiring verification
+  const focusHtml = wrap(
+    React.createElement(DailyFocusDeckPanel, {
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+      showAllExpertWidgets: false,
+      onToggleShowAllExpertWidgets: () => {},
+      onNavigate: () => {},
+    }),
+    'daily'
+  );
+  assert.match(focusHtml, /Bare-Metal-PXE &amp; Burn-In/);
+  assert.match(focusHtml, /NVR &amp; Frigate-Studio/);
+  assert.match(focusHtml, /Smart-Home &amp; Matter/);
+  assert.match(focusHtml, /Lokale Edge-KI-Konsole/);
+  assert.match(focusHtml, /Tiling &amp; Shortcut-HUD/);
+
+  const topoHtml = wrap(
+    React.createElement(LiveTopologyStudioModal, {
+      open: true,
+      onClose: () => {},
+      nasState: INITIAL_NAS_STATE,
+      connectionMode: 'demo',
+      adminToken: null,
+      onNavigate: () => {},
+    })
+  );
+  assert.match(topoHtml, /Bare-Metal-PXE &amp; Burn-In/);
+  assert.match(topoHtml, /NVR &amp; Frigate-Studio/);
+  assert.match(topoHtml, /Smart-Home &amp; Matter/);
+  assert.match(topoHtml, /Lokale Edge-KI-Konsole/);
+  assert.match(topoHtml, /Tiling &amp; Shortcut-HUD/);
+
+  const layoutSrc = fs.readFileSync(path.join(ROOT, 'src/components/Layout.tsx'), 'utf8');
+  assert.match(layoutSrc, /PxeBaremetalBurninModal/);
+  assert.match(layoutSrc, /NvrFrigateStudioModal/);
+  assert.match(layoutSrc, /SmarthomeGatewayModal/);
+  assert.match(layoutSrc, /EdgeAiConsoleModal/);
+  assert.match(layoutSrc, /DesktopShortcutHudModal/);
+  assert.match(layoutSrc, /data-testid="topbar-workspaces-switcher"/);
+  assert.match(layoutSrc, /data-testid="topbar-shortcut-hud-btn"/);
+});
+
+
 
 
 

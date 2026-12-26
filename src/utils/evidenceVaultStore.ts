@@ -43,6 +43,21 @@ export type EvidenceVaultKind =
   | 'family-quota-shares'
   | 'global-audit-timeline'
   | 'mobile-quick-ops'
+  | 'capacity-raid-planner'
+  | 'gpu-passthrough-studio'
+  | 'compose-proxy-tls'
+  | 'dual-nas-failover'
+  | 'webhook-notify-router'
+  | 'security-hardening-guard'
+  | 'airgap-backup-vault'
+  | 'disk-migration-wizard'
+  | 'live-perf-bottleneck'
+  | 'local-media-ocr'
+  | 'zfs-tpm-keyescrow'
+  | 'client-backup-hub'
+  | 'lan-dns-adblock'
+  | 'local-registry-mirror'
+  | 'kvm-cloudinit-sandbox'
   | 'handover-passport'
   | 'custom';
 
@@ -115,6 +130,21 @@ export const EVIDENCE_KIND_LABELS: Record<EvidenceVaultKind, string> = {
   'family-quota-shares': 'Familien- & Team-Kontingente',
   'global-audit-timeline': 'Live-Aktivitäts- & Audit-Zeitstrahl',
   'mobile-quick-ops': 'Mobile Notfall-Schnellsteuerung',
+  'capacity-raid-planner': 'Kapazitäts-, Kosten- & RAID-Planer',
+  'gpu-passthrough-studio': 'GPU-Transcoding & Passthrough',
+  'compose-proxy-tls': 'Docker-Compose & Reverse-Proxy Auto-TLS',
+  'dual-nas-failover': 'Dual-NAS-Failover & Cluster-Quorum',
+  'webhook-notify-router': 'Benachrichtigungs- & Webhook-Router',
+  'security-hardening-guard': 'Sicherheits-Härtung & Intrusion-Wächter',
+  'airgap-backup-vault': '3-2-1 Air-Gap-USB-Tresor',
+  'disk-migration-wizard': 'Festplattentausch & NAS-Migration',
+  'live-perf-bottleneck': 'Live-Performance & Engpass-Detektor',
+  'local-media-ocr': 'Lokale Foto-, Medien- & OCR-Pipeline',
+  'zfs-tpm-keyescrow': 'ZFS-Verschlüsselung & TPM2-Escrow',
+  'client-backup-hub': 'Time-Machine-, Borg- & Restic-Hub',
+  'lan-dns-adblock': 'Heimnetz-DNS, Ad-Blocker & DHCP',
+  'local-registry-mirror': 'OCI-Registry, Pacman-Cache & Git-Spiegel',
+  'kvm-cloudinit-sandbox': 'KVM-Cloud-Init & Labor-Sandboxes',
   'handover-passport': 'Übergabe-Pass',
   custom: 'Archiv-Nachweis',
 };

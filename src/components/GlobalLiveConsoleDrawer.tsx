@@ -441,22 +441,23 @@ export const GlobalLiveConsoleDrawer: React.FC<GlobalLiveConsoleDrawerProps> = (
 
   return (
     <aside
+      data-arctis-drawer
       role="region"
       aria-label="Andockbare globale Live-Konsole und Job-Leiste"
-      className={`fixed inset-x-0 bottom-0 z-[90] border-t border-slate-300 dark:border-white/[0.14] bg-white/95 dark:bg-[#050505]/98 backdrop-blur-md shadow-2xl flex flex-col transition-all ${
+      className={`fixed inset-x-0 bottom-0 z-[90] border-t border-slate-300 dark:border-white/[0.14] bg-white/95 dark:bg-[#050505]/94 backdrop-blur-2xl shadow-2xl flex flex-col transition-all ${
         tall ? 'h-[390px]' : 'h-[244px]'
       }`}
     >
       {/* Top Dock Bar */}
-      <div className="h-9 px-3 border-b border-slate-200 dark:border-white/[0.09] flex items-center justify-between gap-2 shrink-0 bg-slate-50 dark:bg-[#0A0A0A]">
+      <div className="h-9 px-3 border-b border-slate-900/10 dark:border-white/[0.1] flex items-center justify-between gap-2 shrink-0 bg-slate-900/[0.03] dark:bg-white/[0.03]">
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => setActiveTab('console')}
-            className={`h-7 px-2.5 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
+            className={`h-7 px-2.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
               activeTab === 'console'
-                ? 'bg-[#0067C0] dark:bg-[#0078D4] text-white'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-black/[0.05] dark:hover:bg-white/[0.08]'
+                ? 'bg-[#0067C0] dark:bg-[#0077e6] text-white font-semibold'
+                : 'text-slate-600 dark:text-zinc-300 hover:bg-black/[0.05] dark:hover:bg-white/[0.08]'
             }`}
           >
             <Terminal className="w-3.5 h-3.5" />
@@ -465,10 +466,10 @@ export const GlobalLiveConsoleDrawer: React.FC<GlobalLiveConsoleDrawerProps> = (
           <button
             type="button"
             onClick={() => setActiveTab('jobs')}
-            className={`h-7 px-2.5 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
+            className={`h-7 px-2.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
               activeTab === 'jobs'
-                ? 'bg-[#0067C0] dark:bg-[#0078D4] text-white'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-black/[0.05] dark:hover:bg-white/[0.08]'
+                ? 'bg-[#0067C0] dark:bg-[#0077e6] text-white font-semibold'
+                : 'text-slate-600 dark:text-zinc-300 hover:bg-black/[0.05] dark:hover:bg-white/[0.08]'
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
@@ -482,16 +483,16 @@ export const GlobalLiveConsoleDrawer: React.FC<GlobalLiveConsoleDrawerProps> = (
           <button
             type="button"
             onClick={() => setActiveTab('logs')}
-            className={`h-7 px-2.5 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
+            className={`h-7 px-2.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
               activeTab === 'logs'
-                ? 'bg-[#0067C0] dark:bg-[#0078D4] text-white'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-black/[0.05] dark:hover:bg-white/[0.08]'
+                ? 'bg-[#0067C0] dark:bg-[#0077e6] text-white font-semibold'
+                : 'text-slate-600 dark:text-zinc-300 hover:bg-black/[0.05] dark:hover:bg-white/[0.08]'
             }`}
           >
             <Search className="w-3.5 h-3.5" />
             Logs &amp; Audits Suche
           </button>
-          <span className="hidden md:inline text-[11px] font-mono text-slate-400 dark:text-slate-500 ml-2">
+          <span className="hidden md:inline text-[11px] font-mono text-slate-400 dark:text-zinc-500 ml-2">
             {isLive ? `Live-Host · ${hostname}` : `Vorschau · ${hostname}`} · Strg+J zum Umschalten
           </span>
         </div>

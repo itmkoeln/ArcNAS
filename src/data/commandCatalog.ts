@@ -65,7 +65,27 @@ export type CommandSpecialAction =
   | 'open_hw_nvme_zfs'
   | 'open_local_search'
   | 'open_family_quotas'
-  | 'open_activity_timeline';
+  | 'open_activity_timeline'
+  | 'open_capacity_raid_planner'
+  | 'open_gpu_passthrough'
+  | 'open_compose_proxy_tls'
+  | 'open_dual_nas_failover'
+  | 'open_webhook_router'
+  | 'open_security_hardening'
+  | 'open_airgap_vault'
+  | 'open_disk_migration'
+  | 'open_live_perf'
+  | 'open_local_media_ocr'
+  | 'open_zfs_tpm_keyescrow'
+  | 'open_client_backup_hub'
+  | 'open_lan_dns_adblock'
+  | 'open_local_registry_mirror'
+  | 'open_kvm_cloudinit_sandbox'
+  | 'open_pxe_baremetal'
+  | 'open_nvr_frigate'
+  | 'open_smarthome_gateway'
+  | 'open_edge_ai_console'
+  | 'open_shortcut_hud';
 
 export interface CommandCatalogEntry {
   id: string;
@@ -2574,6 +2594,206 @@ export const COMMAND_CATALOG: CommandCatalogEntry[] = [
     target: 'operations',
     specialAction: 'open_activity_timeline',
     keywords: 'aktivitaet zeitstrahl audit timeline live ereignisse chronik nachweis v3.20.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-capacity-raid-planner-v3210',
+    kind: 'action',
+    title: 'Speicher-Kapazitäts-, Kosten- & RAID-Ausbau-Planer',
+    subtitle: 'Interaktiver RAID-/ZFS-/Btrfs-Ausbau-Rechner mit 3-Jahres-TCO, Stromkosten & Reichweite',
+    target: 'storage',
+    specialAction: 'open_capacity_raid_planner',
+    keywords: 'kapazitaet kosten tco raid ausbau planer zfs raidz2 btrfs reichweite strom v3.21.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-gpu-passthrough-v3210',
+    kind: 'action',
+    title: 'GPU-Transcoding- & Hardware-Passthrough-Studio',
+    subtitle: 'Intel QuickSync VA-API, NVIDIA NVENC, VFIO-KVM-Exklusivmodus & SR-IOV vGPU-Zuweisung',
+    target: 'docker',
+    specialAction: 'open_gpu_passthrough',
+    keywords: 'gpu transcoding vaapi quicksync nvenc nvidia vfio kvm sriov passthrough iommu v3.21.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-compose-proxy-tls-v3210',
+    kind: 'action',
+    title: 'Docker-Compose- & Reverse-Proxy-Studio mit Auto-TLS',
+    subtitle: 'Caddy & Nginx Reverse-Proxy mit ACME Let’s Encrypt, interner CA, DNS-01 & Upstream-Schutz',
+    target: 'docker',
+    specialAction: 'open_compose_proxy_tls',
+    keywords: 'docker compose reverse proxy caddy nginx auto tls acme letsencrypt https domain v3.21.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-dual-nas-failover-v3210',
+    kind: 'action',
+    title: 'Dual-NAS-Failover, Cluster-Quorum & DR-Übungs-Studio',
+    subtitle: 'Keepalived VIP, Corosync QDevice/WireGuard-Zeuge, Split-Brain-Fencing & DR-Failover-Test',
+    target: 'operations',
+    specialAction: 'open_dual_nas_failover',
+    keywords: 'dual nas failover ha cluster quorum vip keepalived split brain fencing dr uebung v3.21.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-webhook-router-v3210',
+    kind: 'action',
+    title: 'Benachrichtigungs- & Webhook-Router',
+    subtitle: 'Push (ntfy), Matrix, Telegram, Webhook & E-Mail mit Ruhezeiten-Regeln & HTTPS-Zielprüfung',
+    target: 'sensors',
+    specialAction: 'open_webhook_router',
+    keywords: 'benachrichtigung alarm webhook router push ntfy matrix telegram email ruhezeiten v3.21.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-security-hardening-v3220',
+    kind: 'action',
+    title: 'Proaktiver Sicherheits-Härtungs- & Intrusion-Wächter',
+    subtitle: 'SSH/SMB3-Härtung, nftables-Port-Prüfung, Fail2ban-Sperrliste & SHA-256 Sicherheitsbericht',
+    target: 'security',
+    specialAction: 'open_security_hardening',
+    keywords: 'sicherheit haertung intrusion fail2ban crowdsec ssh nftables ports ban sperre v3.22.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-airgap-vault-v3220',
+    kind: 'action',
+    title: 'Offsite 3-2-1-Backup- & Air-Gap-USB-Tresor-Planer',
+    subtitle: '3-2-1-1-0 Backup-Matrix, LUKS2-USB-Wechselplatten-Rotation & Prüfsummen-Verifikation',
+    target: 'backups',
+    specialAction: 'open_airgap_vault',
+    keywords: 'backup 3-2-1 airgap usb tresor luks2 offsite rotation pruefsumme verify v3.22.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-disk-migration-v3220',
+    kind: 'action',
+    title: 'Geführter Festplattentausch- & NAS-Migrations-Assistent',
+    subtitle: 'ZFS-Replace mit Boot-Disk-Schutz, Resilver-Prognose & Synology/QNAP/TrueNAS-Import',
+    target: 'storage',
+    specialAction: 'open_disk_migration',
+    keywords: 'festplattentausch disk replace resilver zfs migration synology qnap truenas import v3.22.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-live-perf-v3220',
+    kind: 'action',
+    title: 'Live-Performance- & Netzwerk-Engpass-Detektor',
+    subtitle: '2.5/10GbE-Durchsatz, MTU, SMB3-Multichannel, ZFS-I/O-Wait & Container-RAM-Guard',
+    target: 'network',
+    specialAction: 'open_live_perf',
+    keywords: 'performance engpass bottleneck netzwerk mtu smb3 multichannel zfs prefetch ram guard v3.22.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-local-media-ocr-v3220',
+    kind: 'action',
+    title: 'Lokale Foto-, Medien- & OCR-Eingangs-Pipeline',
+    subtitle: '100 % lokale Foto-Deduplizierung, RAW-Vorschaubilder, PDF-OCR & Medien-Integritätsprüfung',
+    target: 'files',
+    specialAction: 'open_local_media_ocr',
+    keywords: 'foto medien ocr paperless tesseract exif duplikate raw heic lokal eingang pipeline v3.22.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-zfs-tpm-keyescrow-v3230',
+    kind: 'action',
+    title: 'ZFS-Verschlüsselung, TPM2-Autounlock & Key-Escrow-Studio',
+    subtitle: 'Native ZFS AES-256-GCM Datasets, TPM2-PCR-Bindung, Notfall-Escrow & Sperrsteuerung',
+    target: 'storage',
+    specialAction: 'open_zfs_tpm_keyescrow',
+    keywords: 'zfs verschluesselung encryption tpm2 pcr autounlock key escrow passphrase luks tresor v3.23.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-client-backup-hub-v3230',
+    kind: 'action',
+    title: 'Time-Machine-, Borg- & Restic-Client-Backup-Zentrale',
+    subtitle: 'Mac-, Linux- & Windows-Endgeräte mit Quotas, ZFS-Datasets, Setup-Snippets & Verify-Check',
+    target: 'backups',
+    specialAction: 'open_client_backup_hub',
+    keywords: 'time machine borg borgbackup restic client backup mac linux windows quota smb verify v3.23.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-lan-dns-adblock-v3230',
+    kind: 'action',
+    title: 'Heimnetz-DNS, Ad-Blocker & Split-Horizon-DHCP-Studio',
+    subtitle: 'Lokale .lan-A/AAAA-Records, DNS-Filterlisten, DoT/DoH-Upstream & statische DHCP-Leases',
+    target: 'network',
+    specialAction: 'open_lan_dns_adblock',
+    keywords: 'dns adblocker pihole adguard unbound split horizon dhcp lease mac rfc1918 dot doh heimnetz v3.23.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-local-registry-mirror-v3230',
+    kind: 'action',
+    title: 'Lokale Container-Registry, Pacman-LAN-Cache & Git-Spiegel',
+    subtitle: 'OCI-Registry, Arch Pacman-Cache & Offline-Git-Spiegel mit SSRF-Schutz & Cache-Quotas',
+    target: 'docker',
+    specialAction: 'open_local_registry_mirror',
+    keywords: 'container registry oci docker pacman lan cache git mirror spiegel offline zot harbor v3.23.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-kvm-cloudinit-sandbox-v3230',
+    kind: 'action',
+    title: 'KVM-Cloud-Init-Vorlagen, Test-Klone & Labor-Sandboxes',
+    subtitle: 'ZFS-Copy-on-Write Test-Klone, gehärtetes Cloud-Init-YAML, Snap-Rollback & Produktiv-VM-Schutz',
+    target: 'virtualization',
+    specialAction: 'open_kvm_cloudinit_sandbox',
+    keywords: 'kvm qemu libvirt cloud-init vorlagen template sandbox test klon clone zfs rollback labor v3.23.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-pxe-baremetal-v3240',
+    kind: 'action',
+    title: 'Bare-Metal-PXE-Netboot, UEFI-Secure-Boot & Hardware-Burn-In',
+    subtitle: 'LAN iPXE-Boot-Server, MAC-Profile, sbctl-Signierplan & geschützter SMART/badblocks-Prüfstand',
+    target: 'pxe',
+    specialAction: 'open_pxe_baremetal',
+    keywords: 'pxe ipxe netboot tftp secure boot sbctl uefi hardware burn-in smart badblocks bare-metal v3.24.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-nvr-frigate-v3240',
+    kind: 'action',
+    title: 'Lokales NVR-Kamera- & Frigate-Aufnahme-Studio',
+    subtitle: 'Lokale RTSP/ONVIF-Kameras, Coral/OpenVINO-Detektor, ZFS-Retention-Quotas & frigate.yml',
+    target: 'docker',
+    specialAction: 'open_nvr_frigate',
+    keywords: 'nvr frigate kamera camera rtsp onvif coral openvino zfs aufnahme video ueberwachung v3.24.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-smarthome-gateway-v3240',
+    kind: 'action',
+    title: 'Smart-Home-, MQTT-, Zigbee- & Matter-Gateway-Zentrale',
+    subtitle: 'Mosquitto-MQTT-Broker (TLS/ACL), Zigbee2MQTT USB-Koordinator & Matter/Thread OTBR-Bridge',
+    target: 'network',
+    specialAction: 'open_smarthome_gateway',
+    keywords: 'smarthome smart home mqtt mosquitto zigbee zigbee2mqtt matter thread otbr home assistant v3.24.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-edge-ai-console-v3240',
+    kind: 'action',
+    title: 'Lokale Edge-KI-Konsole für Ollama, Whisper & OCR-Suche',
+    subtitle: 'Lokale Ollama-Modelle, VRAM/RAM-Budget, Whisper-Audio-Transkription & lokale OCR-Suche',
+    target: 'docker',
+    specialAction: 'open_edge_ai_console',
+    keywords: 'edge ki ai ollama whisper ocr suche transkription vram gpu rocm cuda vulkan lokal v3.24.0',
+    adminOnly: false,
+  },
+  {
+    id: 'mod-desktop-tiling-hud-v3240',
+    kind: 'action',
+    title: 'Desktop-Fenster-Tiling, Virtuelle Arbeitsbereiche & Shortcut-HUD',
+    subtitle: '4 Arbeitsbereiche (Alt+1..4), Vollbild/50-50/65-35/2x2-Tiling & Tastenkürzel-HUD (? / Alt+K)',
+    target: 'dashboard',
+    specialAction: 'open_shortcut_hud',
+    keywords: 'tiling fenster split arbeitsbereiche workspace shortcut hud tastaturkuerzel multitasking v3.24.0',
     adminOnly: false,
   },
 ];
